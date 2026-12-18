@@ -56,9 +56,10 @@ export function cleanWarnings(raw) {
  */
 export function buildAlert({ build, deploy, warnings, runUrl, date, test = false }) {
   const results = { build: result(build), deploy: result(deploy) }
+  if (results.build === 'cancelled' || results.deploy === 'cancelled') return null
   const failed = results.build === 'failure' || results.deploy === 'failure'
   const warns = cleanWarnings(warnings)
-  if (!failed && !warns.length) return null // success, or cancelled/skipped: no alert
+  if (!failed && !warns.length) return null
   const lines = [
     failed
       ? 'The scheduled feed import or deploy **failed**. The previous site stays live (decision D26), so visitors still see the last good data.'
@@ -114,7 +115,7 @@ async function main(env) {
     test: env.TEST_ALERT === 'true',
   })
   if (!alert) {
-    console.log('Nothing to report (no failure and no store warning).')
+    console.log('Nothing to report.')
     return
   }
   const request = async (method, path, body) => {

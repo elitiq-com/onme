@@ -18,6 +18,13 @@ describe('buildAlert', () => {
     expect(buildAlert({ ...base, build: 'cancelled', deploy: 'skipped' })).toBeNull()
     expect(buildAlert({ ...base, build: 'success', deploy: 'cancelled', warnings: '[]' })).toBeNull()
   })
+  it.each([
+    ['cancelled', 'skipped'],
+    ['success', 'cancelled'],
+    ['failure', 'cancelled'],
+  ])('suppresses store warnings on cancellation (build %s, deploy %s)', (build, deploy) => {
+    expect(buildAlert({ ...base, build, deploy, warnings: JSON.stringify([stale]) })).toBeNull()
+  })
   it('reports store warnings even when the run succeeded', () => {
     const a = buildAlert({ ...base, build: 'success', deploy: 'success', warnings: JSON.stringify([stale]) })
     expect(a.failed).toBe(false)

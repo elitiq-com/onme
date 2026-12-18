@@ -74,7 +74,8 @@ jobs:
     needs: [build, deploy]
     # Scheduled runs only (and the manual test run). A cancelled run does not alert.
     if: >-
-      always() &&
+      always() && !cancelled() &&
+      needs.build.result != 'cancelled' && needs.deploy.result != 'cancelled' &&
       (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_alert)) &&
       (needs.build.result == 'failure' || needs.deploy.result == 'failure' ||
       (needs.build.outputs.health_warnings != '' && needs.build.outputs.health_warnings != '[]'))

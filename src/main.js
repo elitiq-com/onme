@@ -564,7 +564,7 @@ function openSaved() {
           <span>${esc(t('savedThen'))}: <b>${money(s.totalMinor)}</b> · ${esc(t('savedNow'))}: <b>${now == null ? '—' : money(now)}</b></span>
           <small>${esc(new Date(s.savedAt).toLocaleDateString(LANGS[state.lang].locale))}</small>
         </div>
-        <div class="mini">${items.map((i, k) => `<span>${esc(itemName(i))}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
+        <div class="mini">${items.map((i, k) => `<span>${itemHtml(i)}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
         <button type="button" data-remove="${idx}">${esc(t('remove'))}</button>
       </div>`
     })

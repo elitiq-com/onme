@@ -117,8 +117,8 @@ function renderShell() {
           <div class="field">
             <span class="label" id="lblMode">${esc(t('look'))}</span>
             <div class="seg" role="group" aria-labelledby="lblMode">
-              <button type="button" data-mode="full">${esc(t('modeFull'))}</button>
-              <button type="button" data-mode="basic">${esc(t('modeBasic'))}</button>
+              <button type="button" data-mode="full">${esc(t('modeFull', { n: t.number(5) }))}</button>
+              <button type="button" data-mode="basic">${esc(t('modeBasic', { n: t.number(3) }))}</button>
             </div>
           </div>
 
@@ -228,7 +228,7 @@ function syncPrefs() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.prefs.mode))
   for (const b of document.querySelectorAll('[data-cmode]')) b.setAttribute('aria-pressed', String(b.dataset.cmode === state.prefs.colorMode))
   for (const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
-  $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
+  $('#savedCount').textContent = state.saved.length ? `(${t.number(state.saved.length)})` : ''
 }
 
 function renderProfileChip() {
@@ -275,19 +275,19 @@ function renderResult() {
   const why = []
   if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
   if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
-  why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: o.stores.length }))
+  why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: t.number(o.stores.length) }))
   if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
-  why.push(t('whyScore', { score: Math.round(o.score) }))
+  why.push(t('whyScore', { score: t.number(Math.round(o.score)), max: t.number(100) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
   const ref = clickId(o.key)
 
   el.innerHTML = `
     <div class="result-head">
-      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('items'))}</h2>
+      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${t.number(o.items.length)} ${esc(t('items'))}</h2>
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
-    ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale')) : ''}</p>` : ''}
+    ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale', { hours: t.number(48) })) : ''}</p>` : ''}
     ${notice?.type === 'rebuilt' ? `<div class="notice" role="status">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
       o.swaps.length
@@ -368,7 +368,7 @@ function renderError(el) {
   if (e.code === 'SIZE_UNAVAILABLE' && Object.keys(stockOverride).length) fixes.push(`<button type="button" data-fix="reset">${esc(t('resetStock'))}</button>`)
   let basicNote = ''
   if (e.code === 'BUDGET_TOO_LOW' && e.basicCheapestMinor != null) {
-    if (e.basicFits) fixes.push(`<button type="button" class="primary" data-fix="basic">${esc(t('fixBasic', { price: money(e.basicCheapestMinor) }))}</button>`)
+    if (e.basicFits) fixes.push(`<button type="button" class="primary" data-fix="basic">${esc(t('fixBasic', { n: t.number(3), price: money(e.basicCheapestMinor) }))}</button>`)
     else basicNote = `<p style="margin:8px 0 0">${esc(t('fixBasicNo', { price: money(e.basicCheapestMinor) }))}</p>`
   }
   el.innerHTML = `

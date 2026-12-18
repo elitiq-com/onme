@@ -49,6 +49,14 @@ describe('UI languages', () => {
     expect(makeT('ar')('reasons.SIZE_OUT_OF_STOCK', { size: 'M' })).toContain('M')
   })
 
+  it('localizes counts and scores in Arabic while keeping catalog sizes exact', () => {
+    const t = makeT('ar')
+    expect(t('modeFull', { n: t.number(5) })).toContain('٥')
+    expect(t('whyStores', { n: t.number(2) })).toContain('٢')
+    expect(t('whyScore', { score: t.number(88), max: t.number(100) })).toContain('٨٨ من ١٠٠')
+    expect(t('reasons.SIZE_OUT_OF_STOCK', { size: 'EU 44' })).toContain('EU 44')
+  })
+
   it('formats ILS prices with the Arabic locale (ar-IL)', () => {
     const s = new Intl.NumberFormat(LANGS.ar.locale, { style: 'currency', currency: 'ILS' }).format(1234.5)
     expect(s).toContain('₪')

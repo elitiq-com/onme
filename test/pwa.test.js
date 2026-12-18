@@ -42,12 +42,20 @@ describe('service worker build step', () => {
 })
 
 // Runs the real public/sw.js against a small fake Cache API.
-function runWorker(version, files, { online = () => true } = {}) {
+function runWorker(version, files, { online = () => true, precacheBody = (req) => `body:${req.url}` } = {}) {
   const stores = runWorker.stores
   const listeners = {}
   const cache = (name) => (stores[name] ??= new Map())
   const caches = {
-    open: async (n) => ({ addAll: async (urls) => urls.forEach((u) => cache(n).set(u, `body:${u}`)), put: async (r, v) => cache(n).set(r.url, v) }),
+    open: async (n) => ({
+      addAll: async (inputs) => {
+        for (const input of inputs) {
+          const req = new Request(input)
+          cache(n).set(req.url, precacheBody(req))
+        }
+      },
+      put: async (r, v) => cache(n).set(r.url, v),
+    }),
     keys: async () => [...Object.keys(stores)],
     delete: async (k) => delete stores[k],
     match: async (r, o) => cache(o.cacheName).get(typeof r === 'string' ? r : r.url),
@@ -61,7 +69,7 @@ function runWorker(version, files, { online = () => true } = {}) {
     addEventListener: (n, f) => (listeners[n] = f),
   }
   const src = fillWorker(swSource, files, version)
-  vm.runInNewContext(src, { self, caches, URL, Response: { error: () => 'error' }, fetch: async () => { if (!online()) throw new Error('offline'); return 'network' } })
+  vm.runInNewContext(src, { self, caches, URL, Request, Response: { error: () => 'error' }, fetch: async () => { if (!online()) throw new Error('offline'); return 'network' } })
   const waits = []
   const ev = (extra) => ({ waitUntil: (p) => waits.push(p), ...extra })
   return { listeners, self, ev, waits, cache, scope }
@@ -95,6 +103,30 @@ describe('public/sw.js', () => {
     online = true
     respond({ method: 'GET', mode: 'navigate', url: w.scope })
     expect(await answer).toBe('network') // network first when online
+  })
+
+  it('precaches the new HTML and matching bundle even when the previous HTML is still fresh', async () => {
+    runWorker.stores = {}
+    const httpCache = new Map()
+    for (const version of ['v1', 'v2']) {
+      const bundle = 'assets/' + version + '.js'
+      const w = runWorker(version, ['index.html', bundle], {
+        precacheBody(req) {
+          if (req.cache !== 'reload' && httpCache.has(req.url)) return httpCache.get(req.url)
+          const body = req.url.endsWith('index.html') ? bundle : version
+          httpCache.set(req.url, body)
+          return body
+        },
+      })
+      w.listeners.install(w.ev())
+      await Promise.all(w.waits.splice(0))
+      w.listeners.activate(w.ev())
+      await Promise.all(w.waits.splice(0))
+      const cached = w.cache('onme-' + version)
+      const script = cached.get(w.scope + 'index.html')
+      expect(script).toBe(bundle)
+      expect(cached.get(w.scope + script)).toBe(version)
+    }
   })
 
   it('ignores other origins and non-GET requests, and skips waiting on request', () => {

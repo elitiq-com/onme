@@ -10,7 +10,9 @@ const scoped = (path) => new URL(path, self.registration.scope).href
 
 self.addEventListener('install', (event) => {
   // No skipWaiting here: a waiting worker lets the page offer "new catalog, reload".
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map(scoped))))
+  // A fresh HTTP cache entry may still point to the previous deployment's bundle.
+  const requests = PRECACHE.map((path) => new Request(scoped(path), { cache: 'reload' }))
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(requests)))
 })
 
 self.addEventListener('activate', (event) => {

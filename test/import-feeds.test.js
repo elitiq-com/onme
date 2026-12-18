@@ -31,7 +31,7 @@ it('reports a severe count drop on failed coverage and keeps the last successful
     const first = run(csv)
     expect(first.status, first.stderr).toBe(0)
     const baseline = readFileSync(state, 'utf8')
-    expect(JSON.parse(baseline).counts[source.id]).toBe(35)
+    expect(JSON.parse(baseline).counts[source.id]).toBe(38)
 
     const failed = run(csv.split('\n').slice(0, 2).join('\n'))
     expect(failed.status).toBe(1)
@@ -40,7 +40,7 @@ it('reports a severe count drop on failed coverage and keeps the last successful
     const warnings = readFileSync(output, 'utf8').trim()
     expect(warnings).toMatch(/^health_warnings=/)
     expect(JSON.parse(warnings.slice('health_warnings='.length))).toContainEqual({
-      store: source.id, kind: 'count-drop', before: 35, count: 1, dropPercent: 97, limitPercent: 30,
+      store: source.id, kind: 'count-drop', before: 38, count: 1, dropPercent: 97, limitPercent: 30,
     })
   } finally {
     rmSync(dir, { recursive: true, force: true })

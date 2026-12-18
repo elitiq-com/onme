@@ -1,8 +1,10 @@
 # ONME – outfit builder MVP
 
-Pick a budget and colors; ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
+Pick a budget and colors (and, with the ⊘ button next to each color, colors to avoid); ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
 **Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
+
+**Colors to avoid:** the ⊘ button next to a color in the picker keeps that color out of every look. The avoided color is shown struck through (and announced as "avoided" to screen readers). Avoided colors are saved with your preferences. A color cannot be both liked and avoided: marking one clears the other. If the avoided colors leave no item in some category, the app says so and offers to clear them (D33).
 
 ## Run it locally
 
@@ -26,7 +28,7 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors never appearing in any look, alternative or re-validated outfit, and the empty-category message), basic mode and "another look".
 
 ## Affiliate feeds (phase 2)
 

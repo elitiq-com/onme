@@ -67,7 +67,7 @@ function normPrefs(prefs = {}) {
     budgetMinor: prefs.budgetMinor,
     colors: [...new Set(prefs.colors || [])],
     colorMode: prefs.colorMode === 'prefer' ? 'prefer' : 'only',
-    forbiddenColors: prefs.forbiddenColors || [],
+    forbiddenColors: [...new Set(prefs.forbiddenColors || [])],
     mode: prefs.mode === 'basic' ? 'basic' : 'full',
     occasion: prefs.occasion || null,
   }
@@ -144,16 +144,15 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
   for (const category of MODES[prefs.mode]) {
     const size = sizeFor(category, profile)
     // A missing or invalid price is never treated as zero (spec §04 step 3).
-    const base = catalog.items.filter(
-      (i) =>
-        i.department === dept &&
-        i.category === category &&
-        Number.isInteger(i.priceMinor) &&
-        i.priceMinor > 0 &&
-        merchants[i.merchantId] &&
-        !i.colors.some((c) => prefs.forbiddenColors.includes(c)),
+    const listed = catalog.items.filter(
+      (i) => i.department === dept && i.category === category && Number.isInteger(i.priceMinor) && i.priceMinor > 0 && merchants[i.merchantId],
     )
-    if (!base.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    const base = listed.filter((i) => !i.colors.some((c) => prefs.forbiddenColors.includes(c)))
+    if (!base.length) {
+      // Say so when the avoided colors, not the catalog, are what empties the category.
+      if (listed.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+      return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    }
     const colored = prefs.colorMode === 'only' && prefs.colors.length ? base.filter((i) => hasColor(i, prefs.colors)) : base
     if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
     const sortKey = (a, b) => b._s - a._s || a.priceMinor - b.priceMinor || (a.id < b.id ? -1 : 1)

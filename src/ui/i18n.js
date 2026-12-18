@@ -52,7 +52,7 @@ const he = {
   whyMissing: 'לא נמצאו בלוק: {list}',
   whyOneStore: 'הכול מחנות אחת, משלוח אחד',
   whyStores: '{n} חנויות, {n} משלוחים',
-  whyUnverified: 'המידות לא נשמרו, לכן המידה לא אומתה. הזינו מידות לקבלת התאמה.',
+  whyUnverified: 'מידות שלא אומתו (אין מידה שמורה): {list}. הזינו מידות לקבלת התאמה.',
   whyScore: 'ציון התאמה {score} מתוך 100',
   noOutfit: 'אין לוק שמתאים',
   err: {
@@ -175,7 +175,7 @@ const en = {
   whyMissing: 'Not in this look: {list}',
   whyOneStore: 'All from one store, one delivery',
   whyStores: '{n} stores, {n} deliveries',
-  whyUnverified: 'No saved sizes, so sizes are not verified. Add your sizes for a real fit.',
+  whyUnverified: 'Sizes not verified (no saved size): {list}. Add your sizes for a real fit.',
   whyScore: 'Match score {score} / 100',
   noOutfit: 'No look fits',
   err: {

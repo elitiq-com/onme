@@ -48,7 +48,7 @@ Every run prints a report like this (sample feeds shown):
 |---|---|
 | currency is not ILS | Only shekel prices are used. There is no FX guessing; a currency feed needs a separate decision. |
 | missing or invalid price | Never treated as 0. |
-| category not used | Swimwear, underwear, socks, nightwear (also "night dress"), playsuits, bodysuits, gift cards, beauty, or not recognised. A dress word that contradicts the rest of the row's text (a "Tops" row named "Sweater dress") is dropped too (decision D36). |
+| category not used | Swimwear, underwear, socks, nightwear (also "night dress" and "sleep dress"), playsuits, bodysuits, gift cards, beauty, or not recognised. A dress word that contradicts the rest of the row's text (a "Tops" row named "Sweater dress") is dropped too (decision D36). "Dress" followed by another word ("Dress chinos") describes that word: the row is read as that garment or, when the word is unknown, dropped. |
 | not an adult men/women item | Kids, baby and maternity (D4). Unisex goes to both departments. |
 | color not recognised | Not in the 12-color list. Extend `COLOR_WORDS` in `normalize.js`. |
 | size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set, or a bare "10" for a dress (UK, US and EU cannot be told apart). |

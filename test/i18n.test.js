@@ -19,6 +19,11 @@ describe.each(Object.keys(LANGS))('UI strings (%s)', (lang) => {
     }
   })
 
+  it('names the pieces that have no saved size, for a profile that lacks only some sizes', () => {
+    const s = text('whyUnverified', { list: 'Dress / jumpsuit, Shoes' })
+    expect(s).toContain('Dress / jumpsuit, Shoes')
+  })
+
   it('shows the real piece count, and explains a look with a dress or jumpsuit', () => {
     text('pieces')
     // a full look has 5 pieces, or 4 with a dress; a basic look has 3, or 2 with a dress

@@ -98,7 +98,7 @@ The build is plain static files with relative paths, so any static host works.
 - Until a network account and feed secret exist, the site runs on the mock catalog (96 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
 - Adults only (men / women). Kids and baby profiles from the prototype are deferred.
-- A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D33–D36). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
+- A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D33–D36). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it.
 - Images are tinted category silhouettes, not product photos.

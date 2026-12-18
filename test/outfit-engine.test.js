@@ -376,8 +376,10 @@ describe('dresses and jumpsuits replace top + bottom', () => {
     })
 
     it('never reports a missing dress as the shortage', () => {
-      // there is no black accessory, with or without dresses
-      expect(buildOutfit(input({ colors: ['black'] })).error).toMatchObject({ code: 'COLOR_NO_MATCH', category: 'accessory' })
+      // No dress in the catalog and no black accessory: the shortage is the accessory, never the dress nobody asked for.
+      expect(buildOutfit(input({ colors: ['black'] }, smallCatalog())).error).toMatchObject({ code: 'COLOR_NO_MATCH', category: 'accessory' })
+      // A dress that exists but not in the colors is no shortage either: the first missing piece of the full look is named.
+      expect(buildOutfit(input({ colors: ['white'] })).error).toMatchObject({ code: 'COLOR_NO_MATCH', category: 'bottom' })
     })
 
     it('a dress still makes a look when top or bottom cannot be had', () => {
@@ -397,6 +399,21 @@ describe('dresses and jumpsuits replace top + bottom', () => {
       const swapped = ok(r) && r.ranked.find((o) => o.swaps.some((s) => s.category === 'onepiece'))
       expect(swapped.swaps.find((s) => s.category === 'onepiece')).toMatchObject({ size: 'M', reason: 'SIZE_OUT_OF_STOCK', from: { id: 'w-onepiece-02' } })
       expect(swapped.items[0].item.sizes.M).toBeGreaterThan(0)
+    })
+  })
+
+  describe('colors', () => {
+    const dressesIn = (r) => [...new Set(r.ranked.flatMap((o) => o.items.filter((x) => x.category === 'onepiece').map((x) => x.item.id)))].sort()
+
+    it('"only my colors" applies to the dress like to any other piece', () => {
+      const r = buildOutfit(input({ colors: ['black', 'white'], colorMode: 'only' }))
+      expect(dressesIn(r)).toEqual(['dress-black']) // not the red dress, not the navy jumpsuit
+      expect(r.ranked.some((o) => shape(o).join() === DRESS_LOOK.join())).toBe(true) // and the dress look is still offered
+    })
+
+    it('forbidden colors are kept out of the dress too', () => {
+      const r = buildOutfit(input({ forbiddenColors: ['black'] }))
+      expect(dressesIn(r)).toEqual(['dress-red', 'jumpsuit-navy'])
     })
   })
 
@@ -430,7 +447,22 @@ describe('dresses and jumpsuits replace top + bottom', () => {
       expect(shape(r.outfit)).toEqual(DRESS_LOOK)
     })
 
-    it('swaps a dress whose price rose past the budget', () => {
+    it('swaps a dress whose price rose past the budget for a cheaper dress and says why', () => {
+      // 430 ₪ budget: the red dress look costs exactly 430 ₪, the black dress look 370 ₪
+      const i = input({ budgetMinor: 43000, colors: ['red'], colorMode: 'prefer' })
+      const first = buildOutfit(i).ranked.find((o) => o.items[0].item.id === 'dress-red')
+      expect(first.totalMinor).toBe(43000)
+      const pricier = { ...i.catalog, items: i.catalog.items.map((x) => (x.id === 'dress-red' ? { ...x, priceMinor: 24000 } : x)) }
+      // the red dress now makes the look 490 ₪
+      const r = revalidateOutfit({ ...i, catalog: pricier }, first)
+      expect(r).toMatchObject({ ok: true, rebuilt: false })
+      expect(r.outfit.swaps).toHaveLength(1)
+      expect(r.outfit.swaps[0]).toMatchObject({ category: 'onepiece', reason: 'PRICE_INCREASE', from: { id: 'dress-red' }, to: { id: 'dress-black' } })
+      expect(ids(r.outfit).slice(1)).toEqual(ids(first).slice(1)) // shoes, outerwear and accessory stay
+      expect(r.outfit.totalMinor).toBe(37000)
+    })
+
+    it('reports the cheapest look when a price rise leaves no look within the budget', () => {
       const i = input({ budgetMinor: 37000 })
       const first = ok(buildOutfit(i))
       const pricier = { ...i.catalog, items: i.catalog.items.map((x) => (x.id === 'dress-black' ? { ...x, priceMinor: 15000 } : x)) }
@@ -438,6 +470,18 @@ describe('dresses and jumpsuits replace top + bottom', () => {
       const r = revalidateOutfit({ ...i, catalog: pricier }, first)
       expect(r.ok).toBe(false)
       expect(r.error).toMatchObject({ code: 'BUDGET_TOO_LOW', cheapestMinor: 40000 })
+    })
+
+    it('re-checks the dress against the size now in the profile', () => {
+      const c = dressCatalog()
+      c.items.find((x) => x.id === 'dress-red').sizes = { M: 5, L: 3 } // only the red dress also comes in L
+      const i = input({ colors: ['black'], colorMode: 'prefer' }, c)
+      const first = buildOutfit(i).ranked.find((o) => o.items[0].item.id === 'dress-black')
+      const wearsL = { ...dressProfile, sizes: { ...dressProfile.sizes, onepiece: 'L' } }
+      const r = revalidateOutfit({ ...i, profile: wearsL }, first)
+      expect(r).toMatchObject({ ok: true, rebuilt: false })
+      expect(r.outfit.swaps[0]).toMatchObject({ category: 'onepiece', reason: 'SIZE_OUT_OF_STOCK', size: 'L', from: { id: 'dress-black' }, to: { id: 'dress-red' } })
+      expect(r.outfit.items[0]).toMatchObject({ category: 'onepiece', size: 'L', sizeVerified: true })
     })
   })
 

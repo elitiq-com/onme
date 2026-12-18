@@ -268,7 +268,9 @@ function renderResult() {
   if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
   if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
   why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: o.stores.length }))
-  if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
+  // Name the pieces without a saved size: a profile can lack just one (for example the dress size).
+  const unverified = o.items.filter((x) => !x.sizeVerified)
+  if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(', ') }))
   why.push(t('whyScore', { score: Math.round(o.score) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
   const ref = clickId(o.key)

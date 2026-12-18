@@ -42,11 +42,18 @@ export function normalizeColors(text) {
 
 // ───────────── categories ─────────────
 const W = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`, 'i')
-const EXCLUDE = W(['playsuits?', 'night ?dress(es)?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
-// A dress or jumpsuit is one item that replaces top + bottom (decision D33). "Dress" in front of
-// another garment only describes that garment (dress shirt, dress shoes, dress pants), so it is no dress.
-const DRESS_ADJECTIVE_OF = 'shirts?|shoes?|boots?|sandals?|sneakers?|loafers?|pants|trousers?|slacks|shorts|belts?|watch(es)?|coats?|jackets?|blazers?|suits?|vests?|gloves?|ties?'
-const ONE_PIECE_WORDS = new RegExp(`(^|[^a-z])(dress(es)?(?![a-z])(?![\\s>-]+(${DRESS_ADJECTIVE_OF})(?![a-z]))|jumpsuits?)([^a-z]|$)`, 'i')
+const EXCLUDE = W(['playsuits?', '(night|sleep)[ -]?dress(es)?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+// A dress or jumpsuit is one item that replaces top + bottom (decision D36). The singular "dress"
+// in front of another word of the same phrase only describes that word (dress shirt, dress shoes,
+// dress chinos, dress-up): it is no dress. A dress ends its phrase, or is followed by punctuation, a
+// spaced dash, a number or a joining word ("dress in satin", "dress with belt"). "Dresses" and
+// "jumpsuit(s)" are always the garment. A path separator (">") counts as the same phrase, so the
+// men's "Dress > Shirts" stays a shirt.
+const JOINERS = 'with|in|for|and|by|from|to|of|on|at'
+const ONE_PIECE_WORDS = new RegExp(
+  `(^|[^a-z])(dresses|jumpsuits?|dress(?!(\\s*>\\s*|\\s+|-)(?!(${JOINERS})(?![a-z]))[a-z]))(?![a-z])`,
+  'i',
+)
 const RULES = [
   ['bottom', W(['jeans', 'trousers?', 'pants', 'chinos?', 'shorts', 'skirts?', 'leggings', 'joggers?', 'cargos?', 'culottes'])],
   ['outerwear', W(['jackets?', 'coats?', 'blazers?', 'parkas?', 'puffers?', 'trench', 'gilets?', 'overcoats?', 'bombers?', 'anoraks?', 'windbreakers?'])],

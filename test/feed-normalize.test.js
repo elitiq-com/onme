@@ -43,7 +43,7 @@ describe('categories', () => {
     ['Accessories', 'Leather belt', 'accessory'],
     ['Women > Knitwear', 'Ribbed cardigan', 'top'],
   ])('%s / %s → %s', (cat, name, want) => expect(normalizeCategory(cat, name)).toBe(want))
-  it('maps dresses and jumpsuits to one-piece items (decision D33)', () => {
+  it('maps dresses and jumpsuits to one-piece items (decisions D33, D36)', () => {
     expect(normalizeCategory('Women > Dresses', 'Midi dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Clothing > Dresses > Maxi Dresses', 'Floral maxi dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Jumpsuits', 'Wide-leg jumpsuit')).toBe('onepiece')
@@ -53,8 +53,15 @@ describe('categories', () => {
     expect(normalizeCategory('', 'Sweater dress')).toBe('onepiece')
     expect(normalizeCategory('', 'Jumper dress with belt')).toBe('onepiece')
     expect(normalizeCategory('', 'Satin slip dress, jacket sold separately')).toBe('onepiece')
+    // a dress ends its phrase, or is followed by punctuation, a spaced dash, a number or a joining word
+    expect(normalizeCategory('', 'Mini dress - Black')).toBe('onepiece')
+    expect(normalizeCategory('', 'Dress, black')).toBe('onepiece')
+    expect(normalizeCategory('', 'Dress (38)')).toBe('onepiece')
+    expect(normalizeCategory('', 'Midi dress in floral print')).toBe('onepiece')
+    // "dresses" is always the garment, even in front of a word that is a garment on its own (a tie waist)
+    expect(normalizeCategory('Women > Dresses > Tie Waist', 'Margot')).toBe('onepiece')
   })
-  it('reads "dress" in front of another garment as that garment, never as a one-piece', () => {
+  it('reads "dress" in front of another word as describing that word, never as a one-piece', () => {
     expect(normalizeCategory('Men > Shirts', 'Slim fit dress shirt')).toBe('top')
     expect(normalizeCategory('Men > Dress > Shirts', 'Cotton shirt')).toBe('top')
     expect(normalizeCategory('Men > Shoes', 'Leather dress shoes')).toBe('shoes')
@@ -65,6 +72,16 @@ describe('categories', () => {
     expect(normalizeCategory('', 'Dress coat')).toBe('outerwear')
     expect(normalizeCategory('', 'Dress belt')).toBe('accessory')
     expect(normalizeCategory('', 'Dress watch')).toBe('accessory')
+    // any garment the importer knows, not only a short list of them
+    expect(normalizeCategory('Men > Clothing', 'Dress chinos')).toBe('bottom')
+    expect(normalizeCategory('Men > Footwear', "Men's Dress Oxfords")).toBe('shoes')
+    expect(normalizeCategory('Women > Footwear', 'Dress flats')).toBe('shoes')
+    expect(normalizeCategory('Women > Clothing', 'Dress sweater')).toBe('top')
+    expect(normalizeCategory('Women > Clothing', 'Dress jeans')).toBe('bottom')
+    // a word it does not know is dropped, never guessed
+    expect(normalizeCategory('', 'Dress capris')).toBeNull()
+    expect(normalizeCategory('', 'Dress-up costume')).toBeNull()
+    expect(normalizeCategory('', 'Dress code poster')).toBeNull()
     expect(normalizeCategory('', 'Dress socks 3 pack')).toBeNull()
     expect(normalizeCategory('', 'Dressing gown')).toBeNull()
   })
@@ -77,6 +94,8 @@ describe('categories', () => {
     expect(normalizeCategory('', 'Bodysuit')).toBeNull()
     expect(normalizeCategory('', 'Satin night dress')).toBeNull()
     expect(normalizeCategory('Nightwear', 'Cotton nightdress')).toBeNull()
+    expect(normalizeCategory('', 'Cotton night-dress')).toBeNull()
+    expect(normalizeCategory('Women > Sleepwear', 'Sleep dress')).toBeNull()
   })
   it('drops a row whose dress word contradicts the rest of its text instead of guessing', () => {
     expect(normalizeCategory('Women > Tops', 'Sweater dress')).toBeNull()
@@ -85,6 +104,10 @@ describe('categories', () => {
     // agreement and silence are fine
     expect(normalizeCategory('Women > Dresses', 'Wrap dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Dresses', 'Floral print frock')).toBe('onepiece')
+    // unclear without a path that says "dresses": dropped, never guessed (D36)
+    expect(normalizeCategory('Women > Clothing', 'Floral dress midi length')).toBeNull() // reads like "dress shirt"
+    expect(normalizeCategory('Women > Clothing', 'Linen sundress')).toBeNull() // one word, not recognised
+    expect(normalizeCategory('Women > Dresses', 'Linen sundress')).toBe('onepiece') // the path says it
   })
 })
 

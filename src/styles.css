@@ -163,5 +163,16 @@ legend { font-weight: 700; padding: 0 6px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .photo { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
 .out { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.store-group { margin-top: 20px; }
+.store-group h3 { margin: 0; font-size: 17px; }
+.store-group .store-sum { margin-top: 10px; }
+.open-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.open-all small { color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .datanote { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .radio-row label:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+
+.suggest:empty { display: none; }
+.suggest { margin-top: 10px; padding: 10px; border-radius: 10px; background: #eef4dd; }
+.suggest h3 { margin: 0 0 6px; font-size: 14px; }
+.suggest ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.suggest li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }

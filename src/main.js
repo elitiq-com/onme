@@ -1,7 +1,8 @@
 import './styles.css'
-import { catalog } from './data/index.js'
+import { catalog, sizeCharts } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
+import { groupByStore } from './ui/store-groups.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, suggestionsFor, COLORS, STYLES, FITS } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
 
@@ -271,7 +272,38 @@ function renderResult() {
   if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
   why.push(t('whyScore', { score: Math.round(o.score) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
-  const ref = clickId(o.key)
+  const groups = groupByStore(o, merchantsById, { isFeed })
+  const renderGroup = (g, gi) => {
+    const links = Object.fromEntries(g.links.map((l) => [l.itemId, l.href]))
+    return `<section class="store-group" aria-labelledby="store-${gi}">
+      <h3 id="store-${gi}">${esc(g.name)}</h3>
+      <div class="items">${g.entries.map((e) => renderItem(e, links[e.item.id])).join('')}</div>
+      <div class="summary store-sum">
+        <span>${esc(t('itemsTotal'))}</span><span>${money(g.itemsMinor)}</span>
+        <span>${esc(t('shipping'))}</span><span>${g.shippingMinor ? money(g.shippingMinor) : esc(t('free'))}</span>
+        <span class="tot">${esc(t('storeTotal', { store: g.name }))}</span><span class="tot">${money(g.totalMinor)}</span>
+      </div>
+      ${g.links.length > 1 ? `<div class="open-all"><button type="button" data-open-all="${esc(g.merchantId)}">${esc(t('openAll', { store: g.name }))} ↗</button><small>${esc(t('openAllHint'))}</small></div>` : ''}
+    </section>`
+  }
+  const renderItem = ({ item, size, sizeVerified, category }, href) => {
+    const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+    return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
+            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
+            <div class="body">
+              <div class="cat">${esc(catName(category))}</div>
+              <div class="name">${esc(itemName(item))}</div>
+              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
+              <div class="row">
+                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                <b>${money(item.priceMinor)}</b>
+              </div>
+              ${sizeVerified && state.profile?.sizeFrom?.[category] === size ? `<small class="from-body">${esc(t('sizeFromBody'))}</small>` : ''}
+              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
+              ${href ? `<a class="out" data-out="${esc(item.id)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
+            </div>
+          </article>`
+  }
 
   el.innerHTML = `
     <div class="result-head">
@@ -293,27 +325,8 @@ function renderResult() {
             .join('')}</ul></div>`
         : ''
     }
-    <div class="items">
-      ${o.items
-        .map(({ item, size, sizeVerified, category }) => {
-          const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
-          return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
-            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
-            <div class="body">
-              <div class="cat">${esc(catName(category))}</div>
-              <div class="name">${esc(itemName(item))}</div>
-              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
-              <div class="row">
-                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
-                <b>${money(item.priceMinor)}</b>
-              </div>
-              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
-              ${isFeed && trackedLink(item, '') ? `<a class="out" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
-            </div>
-          </article>`
-        })
-        .join('')}
-    </div>
+    <p class="datanote orders" id="ordersNote">${esc(groups.length === 1 ? t('ordersOne') : t('ordersMany', { n: groups.length }))}</p>
+    ${groups.map(renderGroup).join('')}
     <div class="summary" aria-label="${esc(t('total'))}">
       <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
       ${storeLines}
@@ -343,6 +356,13 @@ function renderResult() {
       const item = o.items.find((x) => x.item.id === a.dataset.out)?.item
       const href = item && trackedLink(item, clickId(o.key))
       if (href) a.href = href
+    }
+  // One action per store: every tab gets its own click id and opens inside this click, so the
+  // browser treats it as user-initiated. It may still block the later tabs (hint shown; item links stay).
+  for (const b of el.querySelectorAll('[data-open-all]'))
+    b.onclick = () => {
+      const g = groupByStore(o, merchantsById, { isFeed }).find((x) => x.merchantId === b.dataset.openAll)
+      for (const l of g?.links || []) window.open(l.href, '_blank', 'noopener,noreferrer')
     }
 }
 
@@ -484,6 +504,7 @@ function openProfile() {
       </div></fieldset>
       <fieldset><legend>${esc(t('sizesTitle'))}</legend>
         <div class="grid2" id="sizeGrid">${sizesBlock(p.department, p.sizes)}</div>
+        <div id="sizeSuggest" class="suggest" aria-live="polite"></div>
         <div class="grid2" style="margin-top:10px"><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
           (f) => `<option value="${f}" ${p.fit === f ? 'selected' : ''}>${esc(t(`fits.${f}`))}</option>`,
         ).join('')}</select></label></div>
@@ -500,13 +521,56 @@ function openProfile() {
     </form>`,
     () => {
       const form = $('#profileForm')
-      form.onchange = (e) => {
-        if (e.target.name === 'department') $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+      // Sizes the user accepted from a suggestion: category → label. Kept only while the select still shows it.
+      let fromBody = { ...(p.sizeFrom || {}) }
+      const bodyNow = () => Object.fromEntries(BODY_FIELDS.map((f) => [f, form.elements[`body_${f}`].value]))
+      const renderSuggestions = () => {
+        const dept = form.department.value || catalog.departments[0]
+        const found = suggestionsFor(sizeCharts, catalog.merchants.map((m) => m.id), dept, bodyNow())
+        const lines = ['top', 'bottom', 'outerwear', 'shoes'].flatMap((c) =>
+          (found[c] || []).map(({ label, merchantIds }) => {
+            const chosen = form.elements[`size_${c}`].value
+            const stores = merchantIds.map((id) => merchantsById[id].name).join(', ')
+            const canFill = !chosen && sizesFor(dept, c).includes(label)
+            const action = canFill
+              ? `<button type="button" class="ghost" data-suggest="${c}" data-label="${esc(label)}">${esc(t('suggestUse', { size: label }))}</button>`
+              : chosen === label
+                ? `<small>${esc(t('suggestSet'))}</small>`
+                : chosen
+                  ? `<small>${esc(t('suggestHave', { size: chosen }))}</small>`
+                  : ''
+            return `<li><span>${esc(catName(c))}: <b>${esc(label)}</b> <small>· ${esc(stores)}</small></span> ${action}</li>`
+          }),
+        )
+        $('#sizeSuggest').innerHTML = lines.length ? `<h3>${esc(t('suggestTitle'))}</h3><ul>${lines.join('')}</ul><small>${esc(t('suggestNote'))}</small>` : ''
       }
+      $('#sizeSuggest').onclick = (e) => {
+        const b = e.target.closest('[data-suggest]')
+        const sel = b && form.elements[`size_${b.dataset.suggest}`]
+        if (!sel || sel.value) return // never overwrite a size the user has chosen
+        sel.value = b.dataset.label
+        fromBody[b.dataset.suggest] = b.dataset.label
+        renderSuggestions()
+      }
+      form.oninput = (e) => {
+        if (e.target.name?.startsWith('body_')) renderSuggestions()
+      }
+      form.onchange = (e) => {
+        if (e.target.name === 'department') {
+          $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+          fromBody = {}
+        }
+        const m = /^size_(\w+)$/.exec(e.target.name || '')
+        if (m && fromBody[m[1]] !== e.target.value) delete fromBody[m[1]]
+        renderSuggestions()
+      }
+      renderSuggestions()
       $('#btnExample').onclick = () => {
         form.department.value = 'men'
         $('#sizeGrid').innerHTML = sizesBlock('men', { top: 'XL', bottom: '46', outerwear: 'XXL', shoes: '44' })
         $('#exampleNote').hidden = false
+        fromBody = {}
+        renderSuggestions()
       }
       form.onsubmit = (e) => {
         e.preventDefault()
@@ -515,6 +579,7 @@ function openProfile() {
           department: d.get('department') || catalog.departments[0],
           sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
           fit: d.get('fit') || '',
+          sizeFrom: Object.fromEntries(Object.entries(fromBody).filter(([c, label]) => d.get(`size_${c}`) === label)),
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),
         }

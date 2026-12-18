@@ -97,7 +97,7 @@ describe('building items', () => {
   })
 })
 
-describe('image rights (D33)', () => {
+describe('image rights (D34)', () => {
   const rows = awin(read('awin-sample.csv'))
   const withPhoto = rows.filter((r) => /^https:\/\//.test(r.imageUrl || ''))
   const placeholder = /^images\/placeholders\/(top|bottom|shoes|outerwear|accessory)\.svg$/

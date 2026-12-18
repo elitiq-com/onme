@@ -122,6 +122,18 @@ describe('feed catalog', () => {
     expect(r.outfit.items.find((x) => x.category === 'shoes').size).toBe('UK 9')
     expect(r.outfit.totalMinor).toBeLessThanOrEqual(120000)
   })
+  it('offers stock in both EU and UK labels from the imported catalog', () => {
+    const r = buildOutfit({
+      catalog,
+      profile: { department: 'men', sizes: { top: 'L', bottom: '48', outerwear: 'L', shoes: { EU: '43', UK: 'UK 9' } } },
+      prefs: { budgetMinor: 120000, colors: [], mode: 'full' },
+    })
+    expect(r.ok).toBe(true)
+    const shoes = r.ranked.map((o) => o.items.find((x) => x.category === 'shoes'))
+    expect(shoes.some((x) => x.item.merchantId === 'sample-north' && x.size === 'UK 9')).toBe(true)
+    expect(shoes.some((x) => x.item.merchantId === 'sample-south' && x.size === '43')).toBe(true)
+    for (const shoe of shoes) expect(shoe.item.sizes[shoe.size]).toBeGreaterThan(0)
+  })
 })
 
 describe('click-out links', () => {

@@ -4,11 +4,13 @@ import { clickId, trackedLink } from './ui/links.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
+import { savedLabels, sizeSystem } from './outfit-engine/sizes.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
   brown: '#7a5642', olive: '#76764f', green: '#3f7d55', burgundy: '#7d2c3c', pink: '#ecbccb', red: '#c23a32',
 }
+const SIZE_CATEGORIES = ['top', 'bottom', 'outerwear', 'shoes']
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
 const BODY_FIELDS = ['height', 'weight', 'chest', 'waist', 'hips', 'inseam', 'foot']
 const merchantsById = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
@@ -227,7 +229,7 @@ function renderProfileChip() {
   const p = state.profile
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
-  const sizes = ['top', 'bottom', 'outerwear', 'shoes'].map((c) => p.sizes?.[c]).filter(Boolean)
+  const sizes = SIZE_CATEGORIES.flatMap((c) => savedLabels(p.sizes?.[c]))
   el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
 }
 
@@ -465,16 +467,23 @@ function openDialog(html, onReady) {
 function sizesFor(dept, category) {
   const set = new Set()
   for (const i of catalog.items) if (i.department === dept && i.category === category) Object.keys(i.sizes).forEach((s) => set.add(s))
-  return [...set].sort((a, b) => (isNaN(a) || isNaN(b) ? SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) : a - b))
+  return [...set].sort((a, b) => {
+    if (SIZE_ORDER.includes(a) && SIZE_ORDER.includes(b)) return SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)
+    return a.localeCompare(b, undefined, { numeric: true })
+  })
 }
 
 function openProfile() {
   const p = state.profile || { department: catalog.departments[0], sizes: {}, fit: '', body: {} }
-  const sizeSelect = (dept, c, val) =>
-    `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
-      .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
-      .join('')}</select></label>`
-  const sizesBlock = (dept, sizes) => ['top', 'bottom', 'outerwear', 'shoes'].map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  const sizesBlock = (dept, sizes) => SIZE_CATEGORIES.flatMap((c) => {
+    const selected = savedLabels(sizes?.[c])
+    const labels = [...new Set([...sizesFor(dept, c), ...selected])]
+    const systems = [...new Set(labels.map(sizeSystem))]
+    return systems.map((system) =>
+      `<label>${esc(catName(c))} · ${esc(t(`sizeSystems.${system}`))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${labels.filter((s) => sizeSystem(s) === system)
+        .map((s) => `<option value="${esc(s)}" ${selected.includes(s) ? 'selected' : ''}>${esc(s)}</option>`)
+        .join('')}</select></label>`)
+  }).join('')
   openDialog(
     `<form class="dlg" id="profileForm" method="dialog">
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
@@ -513,7 +522,9 @@ function openProfile() {
         const d = new FormData(form)
         state.profile = {
           department: d.get('department') || catalog.departments[0],
-          sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
+          sizes: Object.fromEntries(SIZE_CATEGORIES.map((c) => [c, Object.fromEntries(
+            d.getAll(`size_${c}`).filter(Boolean).map((label) => [sizeSystem(label), label]),
+          )])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),

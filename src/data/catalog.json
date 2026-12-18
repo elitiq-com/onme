@@ -1,0 +1,2482 @@
+{
+  "version": "2026-12-18",
+  "note": "Mock data for the ONME MVP. Stores, products, prices and stock are invented. Not real offers.",
+  "currency": "ILS",
+  "merchants": [
+    {
+      "id": "linea",
+      "name": "Linea",
+      "shippingMinor": 2990,
+      "freeShippingOverMinor": 39900,
+      "url": "https://example.com/linea",
+      "mock": true
+    },
+    {
+      "id": "basso",
+      "name": "Basso",
+      "shippingMinor": 1990,
+      "freeShippingOverMinor": 24900,
+      "url": "https://example.com/basso",
+      "mock": true
+    },
+    {
+      "id": "urbano",
+      "name": "Urbano",
+      "shippingMinor": 3490,
+      "freeShippingOverMinor": 49900,
+      "url": "https://example.com/urbano",
+      "mock": true
+    }
+  ],
+  "items": [
+    {
+      "id": "m-top-01",
+      "name": "Oxford cotton shirt",
+      "nameHe": "חולצת אוקספורד כותנה",
+      "category": "top",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 13890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 12,
+        "M": 25,
+        "L": 23,
+        "XL": 15,
+        "XXL": 2
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/m-top-01"
+    },
+    {
+      "id": "m-top-02",
+      "name": "Heavy cotton T-shirt",
+      "nameHe": "טי־שירט כותנה עבה",
+      "category": "top",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 5890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 14,
+        "M": 17,
+        "L": 24,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/m-top-02"
+    },
+    {
+      "id": "m-top-03",
+      "name": "Linen-blend shirt",
+      "nameHe": "חולצת פשתן",
+      "category": "top",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 15890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 17,
+        "M": 2,
+        "L": 25,
+        "XL": 24,
+        "XXL": 22
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/m-top-03"
+    },
+    {
+      "id": "m-top-04",
+      "name": "Fine-knit polo",
+      "nameHe": "פולו סריג דק",
+      "category": "top",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 11890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": "slim",
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 19,
+        "M": 26,
+        "L": 26,
+        "XL": 15,
+        "XXL": 16
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-top-04"
+    },
+    {
+      "id": "m-top-05",
+      "name": "Striped poplin shirt",
+      "nameHe": "חולצת פופלין מפוספסת",
+      "category": "top",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 12890,
+      "currency": "ILS",
+      "colors": [
+        "blue",
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 21,
+        "M": 18,
+        "L": 27,
+        "XL": 2,
+        "XXL": 2
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/m-top-05"
+    },
+    {
+      "id": "m-top-06",
+      "name": "Crew-neck sweatshirt",
+      "nameHe": "סווטשירט צווארון עגול",
+      "category": "top",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "sport"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 24,
+        "M": 10,
+        "L": 0,
+        "XL": 24,
+        "XXL": 0
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-top-06"
+    },
+    {
+      "id": "m-top-07",
+      "name": "Overshirt in twill",
+      "nameHe": "אוברשירט טוויל",
+      "category": "top",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 26,
+        "M": 27,
+        "L": 0,
+        "XL": 15,
+        "XXL": 22
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/m-top-07"
+    },
+    {
+      "id": "m-top-08",
+      "name": "Merino crew sweater",
+      "nameHe": "סוודר מרינו",
+      "category": "top",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 0,
+        "M": 20,
+        "L": 0,
+        "XL": 2,
+        "XXL": 16
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-top-08"
+    },
+    {
+      "id": "m-top-09",
+      "name": "Basic white T-shirt",
+      "nameHe": "טי־שירט לבן בסיסי",
+      "category": "top",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 4890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 0,
+        "S": 0,
+        "M": 12,
+        "L": 0,
+        "XL": 24,
+        "XXL": 2
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/m-top-09"
+    },
+    {
+      "id": "m-bottom-01",
+      "name": "Slim chinos",
+      "nameHe": "צ׳ינו בגזרה צרה",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 15890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "slim",
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/linea/p/m-bottom-01"
+    },
+    {
+      "id": "m-bottom-02",
+      "name": "Straight jeans",
+      "nameHe": "ג׳ינס ישר",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/m-bottom-02"
+    },
+    {
+      "id": "m-bottom-03",
+      "name": "Black tailored trousers",
+      "nameHe": "מכנסי חליפה שחורים",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 21890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-bottom-03"
+    },
+    {
+      "id": "m-bottom-04",
+      "name": "Relaxed cargo trousers",
+      "nameHe": "מכנסי דגמ״ח רחבים",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 16890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/linea/p/m-bottom-04"
+    },
+    {
+      "id": "m-bottom-05",
+      "name": "Grey wool-blend trousers",
+      "nameHe": "מכנסי צמר אפורים",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 23890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-bottom-05"
+    },
+    {
+      "id": "m-bottom-06",
+      "name": "Jogger trousers",
+      "nameHe": "מכנסי ג׳וגר",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 11890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "sport",
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/m-bottom-06"
+    },
+    {
+      "id": "m-bottom-07",
+      "name": "Navy chinos",
+      "nameHe": "צ׳ינו כחול כהה",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/m-bottom-07"
+    },
+    {
+      "id": "m-bottom-08",
+      "name": "Washed black jeans",
+      "nameHe": "ג׳ינס שחור משופשף",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 18890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/linea/p/m-bottom-08"
+    },
+    {
+      "id": "m-bottom-09",
+      "name": "Brown corduroy trousers",
+      "nameHe": "מכנסי קורדרוי חומים",
+      "category": "bottom",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "44": 2,
+        "46": 13,
+        "48": 21,
+        "50": 27,
+        "52": 21,
+        "54": 13,
+        "56": 20
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-bottom-09"
+    },
+    {
+      "id": "m-outerwear-01",
+      "name": "Wool-blend overcoat",
+      "nameHe": "מעיל צמר ארוך",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 54890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-outerwear-01"
+    },
+    {
+      "id": "m-outerwear-02",
+      "name": "Denim jacket",
+      "nameHe": "ז׳קט ג׳ינס",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 24890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/m-outerwear-02"
+    },
+    {
+      "id": "m-outerwear-03",
+      "name": "Faux-leather biker jacket",
+      "nameHe": "ז׳קט ביקר דמוי עור",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 39890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "evening",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/linea/p/m-outerwear-03"
+    },
+    {
+      "id": "m-outerwear-04",
+      "name": "Cotton bomber",
+      "nameHe": "ז׳קט בומבר",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 27890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/m-outerwear-04"
+    },
+    {
+      "id": "m-outerwear-05",
+      "name": "Unstructured blazer",
+      "nameHe": "בלייזר רך",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 44890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": "slim",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-outerwear-05"
+    },
+    {
+      "id": "m-outerwear-06",
+      "name": "Beige trench coat",
+      "nameHe": "מעיל טרנץ׳ בז׳",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 49890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/linea/p/m-outerwear-06"
+    },
+    {
+      "id": "m-outerwear-07",
+      "name": "Quilted vest",
+      "nameHe": "וסט מרופד",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual",
+        "sport"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/m-outerwear-07"
+    },
+    {
+      "id": "m-outerwear-08",
+      "name": "Suede-effect jacket",
+      "nameHe": "ז׳קט דמוי זמש",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 35890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-outerwear-08"
+    },
+    {
+      "id": "m-outerwear-09",
+      "name": "Zip-up hoodie",
+      "nameHe": "קפוצ׳ון רוכסן",
+      "category": "outerwear",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 16890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "sport",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 17,
+        "S": 20,
+        "M": 27,
+        "L": 23,
+        "XL": 1,
+        "XXL": 25
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/m-outerwear-09"
+    },
+    {
+      "id": "m-shoes-01",
+      "name": "Leather derby shoes",
+      "nameHe": "נעלי דרבי מעור",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 39890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "39": 14,
+        "40": 12,
+        "41": 10,
+        "42": 21,
+        "43": 15,
+        "44": 0,
+        "45": 0,
+        "46": 2
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-shoes-01"
+    },
+    {
+      "id": "m-shoes-02",
+      "name": "White leather sneakers",
+      "nameHe": "סניקרס עור לבנות",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 29890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 15,
+        "41": 27,
+        "42": 22,
+        "43": 1,
+        "44": 0,
+        "45": 17,
+        "46": 2
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/m-shoes-02"
+    },
+    {
+      "id": "m-shoes-03",
+      "name": "Suede chelsea boots",
+      "nameHe": "מגפוני צ׳לסי זמש",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 44890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 17,
+        "41": 19,
+        "42": 23,
+        "43": 23,
+        "44": 14,
+        "45": 27,
+        "46": 0
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-shoes-03"
+    },
+    {
+      "id": "m-shoes-04",
+      "name": "Canvas trainers",
+      "nameHe": "נעלי קנבס",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "navy",
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 19,
+        "41": 11,
+        "42": 24,
+        "43": 15,
+        "44": 2,
+        "45": 13,
+        "46": 0
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/m-shoes-04"
+    },
+    {
+      "id": "m-shoes-05",
+      "name": "Running-style sneakers",
+      "nameHe": "סניקרס ריצה",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 25890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": null,
+      "styles": [
+        "sport",
+        "casual"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 22,
+        "41": 0,
+        "42": 24,
+        "43": 1,
+        "44": 26,
+        "45": 24,
+        "46": 26
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/m-shoes-05"
+    },
+    {
+      "id": "m-shoes-06",
+      "name": "Leather loafers",
+      "nameHe": "מוקסינים מעור",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 34890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 24,
+        "41": 21,
+        "42": 25,
+        "43": 23,
+        "44": 20,
+        "45": 2,
+        "46": 24
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/m-shoes-06"
+    },
+    {
+      "id": "m-shoes-07",
+      "name": "Black chunky sneakers",
+      "nameHe": "סניקרס שחורות עבות",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 27890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "sport"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 26,
+        "41": 13,
+        "42": 26,
+        "43": 15,
+        "44": 13,
+        "45": 20,
+        "46": 22
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/m-shoes-07"
+    },
+    {
+      "id": "m-shoes-08",
+      "name": "Beige suede sneakers",
+      "nameHe": "סניקרס זמש בז׳",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 23890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 0,
+        "41": 0,
+        "42": 27,
+        "43": 1,
+        "44": 2,
+        "45": 1,
+        "46": 20
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/m-shoes-08"
+    },
+    {
+      "id": "m-shoes-09",
+      "name": "Sport sandals",
+      "nameHe": "סנדלי ספורט",
+      "category": "shoes",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 16890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "sport",
+        "casual"
+      ],
+      "sizes": {
+        "39": 15,
+        "40": 0,
+        "41": 22,
+        "42": 0,
+        "43": 23,
+        "44": 26,
+        "45": 17,
+        "46": 18
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-shoes-09"
+    },
+    {
+      "id": "m-accessory-01",
+      "name": "Leather belt",
+      "nameHe": "חגורת עור",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 9890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/linea/p/m-accessory-01"
+    },
+    {
+      "id": "m-accessory-02",
+      "name": "Black leather belt",
+      "nameHe": "חגורת עור שחורה",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 9890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-accessory-02"
+    },
+    {
+      "id": "m-accessory-03",
+      "name": "Wool scarf",
+      "nameHe": "צעיף צמר",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 12890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "business"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-accessory-03"
+    },
+    {
+      "id": "m-accessory-04",
+      "name": "Baseball cap",
+      "nameHe": "כובע מצחייה",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 5890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "sport"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/m-accessory-04"
+    },
+    {
+      "id": "m-accessory-05",
+      "name": "Canvas tote bag",
+      "nameHe": "תיק טוט קנבס",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 7890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/m-accessory-05"
+    },
+    {
+      "id": "m-accessory-06",
+      "name": "Knit beanie",
+      "nameHe": "כובע גרב",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "basso",
+      "priceMinor": 4890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/m-accessory-06"
+    },
+    {
+      "id": "m-accessory-07",
+      "name": "Leather card holder",
+      "nameHe": "ארנק כרטיסים מעור",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 8890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "minimal"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/linea/p/m-accessory-07"
+    },
+    {
+      "id": "m-accessory-08",
+      "name": "Burgundy wool scarf",
+      "nameHe": "צעיף צמר בורדו",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "urbano",
+      "priceMinor": 13890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/m-accessory-08"
+    },
+    {
+      "id": "m-accessory-09",
+      "name": "Crossbody bag",
+      "nameHe": "תיק צד",
+      "category": "accessory",
+      "department": "men",
+      "merchantId": "linea",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": null,
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 25
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/linea/p/m-accessory-09"
+    },
+    {
+      "id": "w-top-01",
+      "name": "Satin-finish blouse",
+      "nameHe": "חולצת סאטן",
+      "category": "top",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 16890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 25,
+        "M": 23,
+        "L": 16,
+        "XL": 2,
+        "XXL": 22
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-top-01"
+    },
+    {
+      "id": "w-top-02",
+      "name": "Rib-knit top",
+      "nameHe": "טופ ריב",
+      "category": "top",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 6890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 27,
+        "M": 15,
+        "L": 17,
+        "XL": 24,
+        "XXL": 16
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/w-top-02"
+    },
+    {
+      "id": "w-top-03",
+      "name": "Oversized poplin shirt",
+      "nameHe": "חולצת פופלין אוברסייז",
+      "category": "top",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "business"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 0,
+        "M": 2,
+        "L": 18,
+        "XL": 15,
+        "XXL": 2
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/w-top-03"
+    },
+    {
+      "id": "w-top-04",
+      "name": "Fine-knit cardigan",
+      "nameHe": "קרדיגן סריג דק",
+      "category": "top",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 15890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 1,
+        "M": 24,
+        "L": 19,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/w-top-04"
+    },
+    {
+      "id": "w-top-05",
+      "name": "Linen-blend top",
+      "nameHe": "טופ פשתן",
+      "category": "top",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 11890,
+      "currency": "ILS",
+      "colors": [
+        "pink"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 2,
+        "M": 17,
+        "L": 20,
+        "XL": 24,
+        "XXL": 22
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/w-top-05"
+    },
+    {
+      "id": "w-top-06",
+      "name": "Cotton T-shirt",
+      "nameHe": "טי־שירט כותנה",
+      "category": "top",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 5490,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 11,
+        "M": 2,
+        "L": 21,
+        "XL": 15,
+        "XXL": 16
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/basso/p/w-top-06"
+    },
+    {
+      "id": "w-top-07",
+      "name": "Soft turtleneck",
+      "nameHe": "גולף רך",
+      "category": "top",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 12890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "slim",
+      "styles": [
+        "business",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 13,
+        "M": 26,
+        "L": 22,
+        "XL": 2,
+        "XXL": 2
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-top-07"
+    },
+    {
+      "id": "w-top-08",
+      "name": "Printed shirt",
+      "nameHe": "חולצה מודפסת",
+      "category": "top",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 13890,
+      "currency": "ILS",
+      "colors": [
+        "green",
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 23,
+        "S": 16,
+        "M": 18,
+        "L": 23,
+        "XL": 24,
+        "XXL": 0
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/linea/p/w-top-08"
+    },
+    {
+      "id": "w-top-09",
+      "name": "Burgundy knit top",
+      "nameHe": "טופ סריג בורדו",
+      "category": "top",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 9890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": "slim",
+      "styles": [
+        "evening",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 24,
+        "S": 18,
+        "M": 10,
+        "L": 24,
+        "XL": 15,
+        "XXL": 22
+      },
+      "image": "images/placeholders/top.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-top-09"
+    },
+    {
+      "id": "w-bottom-01",
+      "name": "Wide-leg trousers",
+      "nameHe": "מכנסיים רחבים",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 18890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-bottom-01"
+    },
+    {
+      "id": "w-bottom-02",
+      "name": "High-waist jeans",
+      "nameHe": "ג׳ינס מותן גבוה",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/w-bottom-02"
+    },
+    {
+      "id": "w-bottom-03",
+      "name": "Pleated midi skirt",
+      "nameHe": "חצאית מידי פליסה",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 16890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/linea/p/w-bottom-03"
+    },
+    {
+      "id": "w-bottom-04",
+      "name": "Straight-leg trousers",
+      "nameHe": "מכנסיים ישרים",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-bottom-04"
+    },
+    {
+      "id": "w-bottom-05",
+      "name": "Denim mini skirt",
+      "nameHe": "חצאית ג׳ינס קצרה",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 11890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "slim",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/w-bottom-05"
+    },
+    {
+      "id": "w-bottom-06",
+      "name": "Linen trousers",
+      "nameHe": "מכנסי פשתן",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 15890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/linea/p/w-bottom-06"
+    },
+    {
+      "id": "w-bottom-07",
+      "name": "Cargo trousers",
+      "nameHe": "מכנסי דגמ״ח",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 14890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/w-bottom-07"
+    },
+    {
+      "id": "w-bottom-08",
+      "name": "Leggings",
+      "nameHe": "טייץ",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 7890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "sport",
+        "casual"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/basso/p/w-bottom-08"
+    },
+    {
+      "id": "w-bottom-09",
+      "name": "Satin slip skirt",
+      "nameHe": "חצאית סאטן",
+      "category": "bottom",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": "regular",
+      "styles": [
+        "evening"
+      ],
+      "sizes": {
+        "34": 19,
+        "36": 19,
+        "38": 23,
+        "40": 15,
+        "42": 1,
+        "44": 12,
+        "46": 24
+      },
+      "image": "images/placeholders/bottom.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-bottom-09"
+    },
+    {
+      "id": "w-outerwear-01",
+      "name": "Tailored blazer",
+      "nameHe": "בלייזר מחויט",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 39890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-outerwear-01"
+    },
+    {
+      "id": "w-outerwear-02",
+      "name": "Oversized trench",
+      "nameHe": "טרנץ׳ אוברסייז",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 49890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "business",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/linea/p/w-outerwear-02"
+    },
+    {
+      "id": "w-outerwear-03",
+      "name": "Cropped denim jacket",
+      "nameHe": "ז׳קט ג׳ינס קצר",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 22890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/w-outerwear-03"
+    },
+    {
+      "id": "w-outerwear-04",
+      "name": "Faux-leather jacket",
+      "nameHe": "ז׳קט דמוי עור",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 34890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "slim",
+      "styles": [
+        "evening",
+        "casual"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/linea/p/w-outerwear-04"
+    },
+    {
+      "id": "w-outerwear-05",
+      "name": "Wool-blend coat",
+      "nameHe": "מעיל צמר",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 54890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-outerwear-05"
+    },
+    {
+      "id": "w-outerwear-06",
+      "name": "Quilted jacket",
+      "nameHe": "ז׳קט מרופד",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 27890,
+      "currency": "ILS",
+      "colors": [
+        "olive"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/w-outerwear-06"
+    },
+    {
+      "id": "w-outerwear-07",
+      "name": "Chunky cardigan coat",
+      "nameHe": "קרדיגן ארוך עבה",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 25890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/linea/p/w-outerwear-07"
+    },
+    {
+      "id": "w-outerwear-08",
+      "name": "Pink boxy blazer",
+      "nameHe": "בלייזר ורוד",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 32890,
+      "currency": "ILS",
+      "colors": [
+        "pink"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "evening",
+        "business"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-outerwear-08"
+    },
+    {
+      "id": "w-outerwear-09",
+      "name": "Zip track jacket",
+      "nameHe": "ז׳קט טרנינג",
+      "category": "outerwear",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": "regular",
+      "styles": [
+        "sport"
+      ],
+      "sizes": {
+        "XS": 12,
+        "S": 0,
+        "M": 14,
+        "L": 27,
+        "XL": 2,
+        "XXL": 0
+      },
+      "image": "images/placeholders/outerwear.svg",
+      "sourceUrl": "https://example.com/basso/p/w-outerwear-09"
+    },
+    {
+      "id": "w-shoes-01",
+      "name": "Leather ankle boots",
+      "nameHe": "מגפונים מעור",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 44890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 10,
+        "38": 10,
+        "39": 19,
+        "40": 20,
+        "41": 22,
+        "42": 1
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-shoes-01"
+    },
+    {
+      "id": "w-shoes-02",
+      "name": "White sneakers",
+      "nameHe": "סניקרס לבנות",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 24890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 13,
+        "38": 27,
+        "39": 20,
+        "40": 12,
+        "41": 16,
+        "42": 17
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/w-shoes-02"
+    },
+    {
+      "id": "w-shoes-03",
+      "name": "Slingback heels",
+      "nameHe": "נעלי עקב פתוחות",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 29890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 15,
+        "38": 19,
+        "39": 21,
+        "40": 0,
+        "41": 2,
+        "42": 0
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/w-shoes-03"
+    },
+    {
+      "id": "w-shoes-04",
+      "name": "Ballet flats",
+      "nameHe": "נעלי בובה",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 17890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 17,
+        "38": 0,
+        "39": 22,
+        "40": 20,
+        "41": 0,
+        "42": 14
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/w-shoes-04"
+    },
+    {
+      "id": "w-shoes-05",
+      "name": "Strappy sandals",
+      "nameHe": "סנדלי רצועות",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 19,
+        "38": 0,
+        "39": 23,
+        "40": 12,
+        "41": 22,
+        "42": 24
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/w-shoes-05"
+    },
+    {
+      "id": "w-shoes-06",
+      "name": "Loafers",
+      "nameHe": "מוקסינים",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 27890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": null,
+      "styles": [
+        "business"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 22,
+        "38": 21,
+        "39": 24,
+        "40": 0,
+        "41": 15,
+        "42": 10
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-shoes-06"
+    },
+    {
+      "id": "w-shoes-07",
+      "name": "Running sneakers",
+      "nameHe": "סניקרס ריצה",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 28890,
+      "currency": "ILS",
+      "colors": [
+        "pink",
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "sport"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 24,
+        "38": 13,
+        "39": 25,
+        "40": 20,
+        "41": 2,
+        "42": 21
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/basso/p/w-shoes-07"
+    },
+    {
+      "id": "w-shoes-08",
+      "name": "Block-heel mules",
+      "nameHe": "כפכפי עקב רחב",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 22890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "evening",
+        "minimal"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 26,
+        "38": 0,
+        "39": 25,
+        "40": 12,
+        "41": 0,
+        "42": 2
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/linea/p/w-shoes-08"
+    },
+    {
+      "id": "w-shoes-09",
+      "name": "Suede knee boots",
+      "nameHe": "מגפיים זמש",
+      "category": "shoes",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 54890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "evening",
+        "casual"
+      ],
+      "sizes": {
+        "36": 18,
+        "37": 0,
+        "38": 22,
+        "39": 26,
+        "40": 0,
+        "41": 21,
+        "42": 18
+      },
+      "image": "images/placeholders/shoes.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-shoes-09"
+    },
+    {
+      "id": "w-accessory-01",
+      "name": "Leather shoulder bag",
+      "nameHe": "תיק כתף מעור",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 24890,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-accessory-01"
+    },
+    {
+      "id": "w-accessory-02",
+      "name": "Straw tote",
+      "nameHe": "תיק קש",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 12890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": null,
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/w-accessory-02"
+    },
+    {
+      "id": "w-accessory-03",
+      "name": "Silk-feel scarf",
+      "nameHe": "צעיף משי",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 9890,
+      "currency": "ILS",
+      "colors": [
+        "pink"
+      ],
+      "fit": null,
+      "styles": [
+        "evening",
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/linea/p/w-accessory-03"
+    },
+    {
+      "id": "w-accessory-04",
+      "name": "Thin leather belt",
+      "nameHe": "חגורת עור דקה",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 8890,
+      "currency": "ILS",
+      "colors": [
+        "brown"
+      ],
+      "fit": null,
+      "styles": [
+        "business",
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/linea/p/w-accessory-04"
+    },
+    {
+      "id": "w-accessory-05",
+      "name": "Mini crossbody bag",
+      "nameHe": "תיק צד קטן",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 15890,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": null,
+      "styles": [
+        "evening"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-accessory-05"
+    },
+    {
+      "id": "w-accessory-06",
+      "name": "Knit beanie",
+      "nameHe": "כובע גרב",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 4890,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": null,
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/w-accessory-06"
+    },
+    {
+      "id": "w-accessory-07",
+      "name": "Gold-tone hoops",
+      "nameHe": "עגילי חישוק",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 5890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": null,
+      "styles": [
+        "evening",
+        "minimal"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/w-accessory-07"
+    },
+    {
+      "id": "w-accessory-08",
+      "name": "Canvas tote",
+      "nameHe": "תיק טוט קנבס",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 6890,
+      "currency": "ILS",
+      "colors": [
+        "white"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/basso/p/w-accessory-08"
+    },
+    {
+      "id": "w-accessory-09",
+      "name": "Wool scarf",
+      "nameHe": "צעיף צמר",
+      "category": "accessory",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 11890,
+      "currency": "ILS",
+      "colors": [
+        "navy"
+      ],
+      "fit": null,
+      "styles": [
+        "casual",
+        "business"
+      ],
+      "sizes": {
+        "ONE": 8
+      },
+      "image": "images/placeholders/accessory.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-accessory-09"
+    }
+  ]
+}

@@ -1,0 +1,558 @@
+import './styles.css'
+import catalog from './data/catalog.json'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
+import { LANGS, makeT } from './ui/i18n.js'
+import { load, save, clearProfile } from './ui/storage.js'
+
+const HEX = {
+  black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
+  brown: '#7a5642', olive: '#76764f', green: '#3f7d55', burgundy: '#7d2c3c', pink: '#ecbccb', red: '#c23a32',
+}
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
+const BODY_FIELDS = ['height', 'weight', 'chest', 'waist', 'hips', 'inseam', 'foot']
+const merchantsById = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
+
+const state = load()
+let t = makeT(state.lang)
+let current = null // outfit on screen
+let ranked = []
+let shownKeys = new Set()
+let error = null
+let notice = null // { type: 'rebuilt', category, size }
+let stockOverride = {} // simulated stock changes, this tab only
+let started = false
+
+const $ = (sel, root = document) => root.querySelector(sel)
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
+const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
+const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'he' ? ', ' : ', ')
+const catName = (c) => t(`categories.${c}`)
+
+// ───────────────────────── engine input ─────────────────────────
+
+function engineInput() {
+  const p = state.profile || { department: 'men', sizes: {} }
+  return {
+    catalog,
+    profile: { department: p.department, sizes: p.sizes || {}, fit: p.fit || null },
+    prefs: {
+      budgetMinor: Math.round(Number(state.prefs.budget) * 100),
+      colors: state.prefs.colors,
+      colorMode: state.prefs.colorMode,
+      mode: state.prefs.mode,
+      occasion: state.prefs.occasion || null,
+    },
+    stockOverride,
+    taste: state.taste,
+  }
+}
+
+function compute({ scroll = false } = {}) {
+  started = true
+  notice = null
+  const r = buildOutfit(engineInput())
+  if (r.ok) {
+    current = r.outfit
+    ranked = r.ranked
+    shownKeys = new Set([current.key])
+    error = null
+  } else {
+    current = null
+    ranked = []
+    error = r.error
+  }
+  renderResult()
+  if (scroll && innerWidth < 861) $('#result').scrollIntoView({ block: 'start' })
+}
+
+let debounce
+function recomputeSoon() {
+  if (!started) return
+  clearTimeout(debounce)
+  debounce = setTimeout(() => compute(), 250)
+}
+
+// ───────────────────────── shell ─────────────────────────
+
+function renderShell() {
+  const L = LANGS[state.lang]
+  document.documentElement.lang = state.lang
+  document.documentElement.dir = L.dir
+  document.title = `ONME · ${t('heroTitle')}`
+  $('#app').innerHTML = `
+    <header class="top">
+      <div>
+        <div class="logo" aria-label="ONME">ONME<span>.</span></div>
+        <div class="profile-chip" id="profileChip"></div>
+      </div>
+      <nav aria-label="ONME">
+        <button type="button" id="btnSizes">${esc(t('mySizes'))}</button>
+        <button type="button" id="btnSaved">♡ ${esc(t('saved'))} <span id="savedCount"></span></button>
+        <button type="button" id="btnLang" lang="${state.lang === 'he' ? 'en' : 'he'}">${esc(t('langSwitch'))}</button>
+      </nav>
+    </header>
+    <main>
+      <div class="layout">
+        <section class="card prefs" aria-labelledby="hero">
+          <small style="letter-spacing:.2em">ONME / MVP</small>
+          <h1 id="hero">${esc(t('heroTitle'))}</h1>
+          <p class="muted" style="margin:0">${esc(t('heroSub'))}</p>
+
+          <div class="field">
+            <label for="budget">${esc(t('budget'))}</label>
+            <div class="budget-row"><input id="budget" type="number" inputmode="decimal" min="1" max="99999" step="1" value="${esc(state.prefs.budget)}" /></div>
+            <input id="slider" type="range" min="100" max="3000" step="10" value="${esc(Math.min(3000, state.prefs.budget))}" aria-label="${esc(t('budget'))}" />
+          </div>
+
+          <div class="field">
+            <span class="label" id="lblMode">${esc(t('look'))}</span>
+            <div class="seg" role="group" aria-labelledby="lblMode">
+              <button type="button" data-mode="full">${esc(t('modeFull'))}</button>
+              <button type="button" data-mode="basic">${esc(t('modeBasic'))}</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" id="lblColors">${esc(t('colors'))} <small>· ${esc(t('colorsHint'))}</small></span>
+            <div class="chips" role="group" aria-labelledby="lblColors">
+              ${COLORS.map((c) => `<button type="button" class="chip" data-color="${c}"><i style="background:${HEX[c]}"></i>${esc(t(`colorNames.${c}`))}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" id="lblCMode">${esc(t('colorMode'))}</span>
+            <div class="seg" role="group" aria-labelledby="lblCMode">
+              <button type="button" data-cmode="only">${esc(t('colorOnly'))}</button>
+              <button type="button" data-cmode="prefer">${esc(t('colorPrefer'))}</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="occasion">${esc(t('occasion'))}</label>
+            <select id="occasion">
+              <option value="">${esc(t('occasionAny'))}</option>
+              ${STYLES.map((s) => `<option value="${s}" ${state.prefs.occasion === s ? 'selected' : ''}>${esc(t(`styles.${s}`))}</option>`).join('')}
+            </select>
+          </div>
+
+          <button type="button" class="lime cta" id="btnGo">${esc(t('dressMe'))}</button>
+        </section>
+
+        <section class="card result" id="result" aria-live="polite" aria-labelledby="resultTitle"></section>
+      </div>
+
+      <section class="card manual" aria-labelledby="manualTitle">
+        <div>
+          <h2 id="manualTitle" style="font-size:18px">${esc(t('manualTitle'))}</h2>
+          <small>${esc(t('manualText'))}</small>
+        </div>
+        <a class="ext" href="https://www.zara.com/il/he/" target="_blank" rel="noopener noreferrer">${esc(t('zara'))}</a>
+      </section>
+    </main>
+    <footer><p>${esc(t('demoNote'))} ${esc(t('disclosure'))}</p><p>Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} mock stores</p></footer>
+    <div class="sticky" id="sticky" aria-hidden="true"></div>
+  `
+  wireShell()
+  syncPrefs()
+  renderProfileChip()
+  renderResult()
+}
+
+function wireShell() {
+  $('#btnSizes').onclick = openProfile
+  $('#btnSaved').onclick = openSaved
+  $('#btnLang').onclick = () => {
+    state.lang = state.lang === 'he' ? 'en' : 'he'
+    t = makeT(state.lang)
+    save(state)
+    renderShell()
+  }
+  const budget = $('#budget')
+  budget.oninput = () => {
+    state.prefs.budget = budget.value === '' ? '' : Number(budget.value)
+    $('#slider').value = Math.min(3000, Number(budget.value) || 0)
+    save(state)
+    recomputeSoon()
+  }
+  $('#slider').oninput = (e) => {
+    state.prefs.budget = Number(e.target.value)
+    budget.value = e.target.value
+    save(state)
+    recomputeSoon()
+  }
+  for (const b of document.querySelectorAll('[data-mode]'))
+    b.onclick = () => {
+      state.prefs.mode = b.dataset.mode
+      save(state)
+      syncPrefs()
+      recomputeSoon()
+    }
+  for (const b of document.querySelectorAll('[data-cmode]'))
+    b.onclick = () => {
+      state.prefs.colorMode = b.dataset.cmode
+      save(state)
+      syncPrefs()
+      recomputeSoon()
+    }
+  for (const b of document.querySelectorAll('[data-color]'))
+    b.onclick = () => {
+      const c = b.dataset.color
+      const cs = state.prefs.colors
+      state.prefs.colors = cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]
+      save(state)
+      syncPrefs()
+      recomputeSoon()
+    }
+  $('#occasion').onchange = (e) => {
+    state.prefs.occasion = e.target.value
+    save(state)
+    recomputeSoon()
+  }
+  $('#btnGo').onclick = () => compute({ scroll: true })
+}
+
+/** Update toggle states in place so focus is never lost. */
+function syncPrefs() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.prefs.mode))
+  for (const b of document.querySelectorAll('[data-cmode]')) b.setAttribute('aria-pressed', String(b.dataset.cmode === state.prefs.colorMode))
+  for (const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
+  $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
+}
+
+function renderProfileChip() {
+  const p = state.profile
+  const el = $('#profileChip')
+  if (!p) return (el.textContent = '')
+  const sizes = ['top', 'bottom', 'outerwear', 'shoes'].map((c) => p.sizes?.[c]).filter(Boolean)
+  el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
+}
+
+// ───────────────────────── result ─────────────────────────
+
+function pic(item) {
+  const src = esc(item.image)
+  return `<span class="ph-wrap"><span class="ph" role="img" aria-label="${esc(itemName(item))}, ${esc(colorList(item.colors))}"
+    style="background:${HEX[item.colors[0]]};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></span></span>`
+}
+
+function renderResult() {
+  const el = $('#result')
+  const sticky = $('#sticky')
+  sticky.classList.remove('on')
+  if (!started) {
+    el.innerHTML = `<h2 id="resultTitle" class="visually-hidden">${esc(t('resultTitle'))}</h2><div class="placeholder-msg"><div><div style="font-size:40px">✧</div>${esc(t('heroSub'))}</div></div>`
+    return
+  }
+  if (error) return renderError(el)
+  const o = current
+  const swappedIds = new Set(o.swaps.map((s) => s.to.id))
+  const storeLines = o.stores
+    .map((s) => `<span>${esc(t('shipping'))} · ${esc(merchantsById[s.merchantId].name)}</span><span>${s.shippingMinor ? money(s.shippingMinor) : esc(t('free'))}</span>`)
+    .join('')
+  const why = []
+  if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
+  if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
+  why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: o.stores.length }))
+  if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
+  why.push(t('whyScore', { score: Math.round(o.score) }))
+  const shoe = o.items.find((x) => x.category === 'shoes')
+
+  el.innerHTML = `
+    <div class="result-head">
+      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('items'))}</h2>
+      <span class="price">${money(o.totalMinor)}</span>
+    </div>
+    <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
+    ${notice?.type === 'rebuilt' ? `<div class="notice" role="status">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
+    ${
+      o.swaps.length
+        ? `<div class="notice" role="status"><b>⇄ ${esc(t('swapTitle'))}</b><ul>${o.swaps
+            .map(
+              (s) =>
+                `<li>${esc(catName(s.category))}: ${esc(
+                  t('swapLine', { from: itemName(s.from), to: itemName(s.to), reason: t(`reasons.${s.reason}`, { size: s.size ?? '' }) }),
+                )}</li>`,
+            )
+            .join('')}</ul></div>`
+        : ''
+    }
+    <div class="items">
+      ${o.items
+        .map(({ item, size, sizeVerified, category }) => {
+          const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+          return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
+            <div class="pic">${pic(item)}<span class="tag">${esc(t('mockStore'))}</span></div>
+            <div class="body">
+              <div class="cat">${esc(catName(category))}</div>
+              <div class="name">${esc(itemName(item))}</div>
+              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
+              <div class="row">
+                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                <b>${money(item.priceMinor)}</b>
+              </div>
+            </div>
+          </article>`
+        })
+        .join('')}
+    </div>
+    <div class="summary" aria-label="${esc(t('total'))}">
+      <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
+      ${storeLines}
+      <span class="tot">${esc(t('total'))}</span><span class="tot">${money(o.totalMinor)}</span>
+      <span class="tot muted" style="font-size:15px;font-weight:400">${esc(t('left'))}</span><span class="tot" style="font-size:15px">${money(o.remainingMinor)}</span>
+    </div>
+    <div class="why"><b>${esc(t('why'))}</b><ul>${why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>
+    <div class="actions-row">
+      <button type="button" class="lime" data-act="like">♡ ${esc(t('like'))}</button>
+      <button type="button" class="primary" data-act="another">↻ ${esc(t('another'))}</button>
+      <button type="button" data-act="dislike">${esc(t('dislike'))}</button>
+    </div>
+    <div class="actions-row">
+      <button type="button" class="sim ghost" data-act="simulate">${esc(t('simulate'))} ${esc(shoe?.size ?? '')}</button>
+      <button type="button" class="sim ghost" data-act="reset" ${Object.keys(stockOverride).length ? '' : 'disabled'}>${esc(t('resetStock'))}</button>
+    </div>
+  `
+  sticky.innerHTML = `<div class="t">${money(o.totalMinor)}<small>${esc(t('left'))} ${money(o.remainingMinor)}</small></div>
+    <div style="display:flex;gap:6px"><button type="button" class="lime" data-act="like" aria-label="${esc(t('like'))}">♡</button><button type="button" class="primary" data-act="another">↻ ${esc(t('another'))}</button></div>`
+  sticky.classList.add('on')
+  sticky.removeAttribute('aria-hidden')
+  for (const b of document.querySelectorAll('[data-act]')) b.onclick = () => act(b.dataset.act)
+}
+
+function renderError(el) {
+  const e = error
+  const vars = {
+    category: t(`categoriesOf.${e.category}`),
+    colors: colorList(e.colors || []),
+    size: e.size ?? '',
+    inColors: e.availableInOtherColors ? t('err.SIZE_UNAVAILABLE_COLORS') : '',
+    cheapest: e.cheapestMinor != null ? money(e.cheapestMinor) : '',
+    gap: e.gapMinor != null ? money(e.gapMinor) : '',
+  }
+  const fixes = []
+  if (e.code === 'COLOR_NO_MATCH' || (e.code === 'SIZE_UNAVAILABLE' && e.availableInOtherColors)) fixes.push(`<button type="button" data-fix="prefer">${esc(t('fixPrefer'))}</button>`)
+  if (e.code === 'SIZE_UNAVAILABLE') fixes.push(`<button type="button" data-fix="sizes">${esc(t('fixSizes'))}</button>`)
+  if (e.code === 'SIZE_UNAVAILABLE' && Object.keys(stockOverride).length) fixes.push(`<button type="button" data-fix="reset">${esc(t('resetStock'))}</button>`)
+  let basicNote = ''
+  if (e.code === 'BUDGET_TOO_LOW' && e.basicCheapestMinor != null) {
+    if (e.basicFits) fixes.push(`<button type="button" class="primary" data-fix="basic">${esc(t('fixBasic', { price: money(e.basicCheapestMinor) }))}</button>`)
+    else basicNote = `<p style="margin:8px 0 0">${esc(t('fixBasicNo', { price: money(e.basicCheapestMinor) }))}</p>`
+  }
+  el.innerHTML = `
+    <h2 id="resultTitle">${esc(t('noOutfit'))}</h2>
+    <div class="error-box" role="alert">
+      <b>${esc(t(`err.${e.code}`, vars))}</b>
+      ${basicNote}
+      <p style="margin:8px 0 0"><small>${esc(t('noAutoChange'))} · ${esc(e.code)}</small></p>
+      ${fixes.length ? `<div class="actions">${fixes.join('')}</div>` : ''}
+    </div>`
+  for (const b of el.querySelectorAll('[data-fix]'))
+    b.onclick = () => {
+      const f = b.dataset.fix
+      if (f === 'prefer') state.prefs.colorMode = 'prefer'
+      if (f === 'basic') state.prefs.mode = 'basic'
+      if (f === 'reset') stockOverride = {}
+      if (f === 'sizes') return openProfile()
+      save(state)
+      syncPrefs()
+      compute()
+    }
+}
+
+function act(a) {
+  if (!current) return
+  const ids = current.items.map((x) => x.item.id)
+  if (a === 'another') {
+    const n = nextLook(ranked, current, shownKeys)
+    if (n) {
+      current = n
+      shownKeys.add(n.key)
+      notice = null
+      renderResult()
+    }
+  } else if (a === 'like') {
+    for (const id of ids) state.taste[id] = Math.min(8, (state.taste[id] || 0) + 2)
+    state.saved.unshift({
+      savedAt: new Date().toISOString(),
+      itemIds: ids,
+      sizes: current.items.map((x) => x.size),
+      totalMinor: current.totalMinor,
+      budgetMinor: engineInput().prefs.budgetMinor,
+    })
+    state.saved = state.saved.slice(0, 30)
+    save(state)
+    syncPrefs()
+    toast(`♡ ${t('saved')}`)
+  } else if (a === 'dislike') {
+    for (const id of ids) state.taste[id] = Math.max(-8, (state.taste[id] || 0) - 2)
+    save(state)
+    const r = buildOutfit(engineInput())
+    if (r.ok) {
+      ranked = r.ranked
+      current = nextLook(ranked, current, shownKeys) || r.outfit
+      shownKeys.add(current.key)
+      notice = null
+      renderResult()
+    } else compute()
+  } else if (a === 'simulate') {
+    const shoe = current.items.find((x) => x.category === 'shoes')
+    const sizes = shoe.size ? [shoe.size] : Object.keys(shoe.item.sizes)
+    stockOverride = { ...stockOverride, [shoe.item.id]: { ...stockOverride[shoe.item.id], ...Object.fromEntries(sizes.map((s) => [s, 0])) } }
+    const r = revalidateOutfit(engineInput(), current)
+    if (!r.ok) {
+      current = null
+      error = r.error
+      return renderResult()
+    }
+    current = r.outfit
+    notice = r.rebuilt ? { type: 'rebuilt', category: r.failedCategory || 'shoes', size: shoe.size } : null
+    const fresh = buildOutfit(engineInput())
+    ranked = fresh.ok ? fresh.ranked : [current]
+    shownKeys.add(current.key)
+    renderResult()
+  } else if (a === 'reset') {
+    stockOverride = {}
+    compute()
+  }
+}
+
+function toast(msg) {
+  const el = document.createElement('div')
+  el.className = 'toast'
+  el.setAttribute('role', 'status')
+  el.textContent = msg
+  document.body.append(el)
+  setTimeout(() => el.remove(), 1800)
+}
+
+// ───────────────────────── dialogs ─────────────────────────
+
+const dlg = $('#dlg')
+function openDialog(html, onReady) {
+  $('#dlg-body').innerHTML = html
+  if (!dlg.open) dlg.showModal()
+  for (const b of dlg.querySelectorAll('[data-close]')) b.onclick = () => dlg.close()
+  onReady?.()
+}
+
+function sizesFor(dept, category) {
+  const set = new Set()
+  for (const i of catalog.items) if (i.department === dept && i.category === category) Object.keys(i.sizes).forEach((s) => set.add(s))
+  return [...set].sort((a, b) => (isNaN(a) || isNaN(b) ? SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) : a - b))
+}
+
+function openProfile() {
+  const p = state.profile || { department: 'men', sizes: {}, fit: '', body: {} }
+  const sizeSelect = (dept, c, val) =>
+    `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
+      .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
+      .join('')}</select></label>`
+  const sizesBlock = (dept, sizes) => ['top', 'bottom', 'outerwear', 'shoes'].map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  openDialog(
+    `<form class="dlg" id="profileForm" method="dialog">
+      <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
+      <p class="muted" style="margin:0">${esc(t('profileIntro'))}</p>
+      <fieldset><legend>${esc(t('dept'))}</legend><div class="radio-row">
+        ${['men', 'women'].map((d) => `<label><input type="radio" name="department" value="${d}" ${p.department === d ? 'checked' : ''}> ${esc(t(d))}</label>`).join('')}
+      </div></fieldset>
+      <fieldset><legend>${esc(t('sizesTitle'))}</legend>
+        <div class="grid2" id="sizeGrid">${sizesBlock(p.department, p.sizes)}</div>
+        <div class="grid2" style="margin-top:10px"><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
+          (f) => `<option value="${f}" ${p.fit === f ? 'selected' : ''}>${esc(t(`fits.${f}`))}</option>`,
+        ).join('')}</select></label></div>
+        <button type="button" class="ghost" id="btnExample" style="margin-top:10px">${esc(t('example'))}</button>
+        <small id="exampleNote" hidden> ${esc(t('exampleNote'))}</small>
+      </fieldset>
+      <fieldset><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
+        ${BODY_FIELDS.map((f) => `<label>${esc(t(`body.${f}`))}<input type="number" inputmode="decimal" name="body_${f}" min="1" max="400" step="0.1" value="${esc(p.body?.[f] ?? '')}"></label>`).join('')}
+      </div></fieldset>
+      <div class="dlg-actions">
+        <button type="submit" class="lime" value="save">${esc(t('save'))}</button>
+        ${state.profile ? `<button type="button" id="btnClear">${esc(t('clear'))}</button>` : `<button type="button" id="btnSkip">${esc(t('skip'))}</button>`}
+      </div>
+    </form>`,
+    () => {
+      const form = $('#profileForm')
+      form.onchange = (e) => {
+        if (e.target.name === 'department') $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+      }
+      $('#btnExample').onclick = () => {
+        form.department.value = 'men'
+        $('#sizeGrid').innerHTML = sizesBlock('men', { top: 'XL', bottom: '46', outerwear: 'XXL', shoes: '44' })
+        $('#exampleNote').hidden = false
+      }
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        const d = new FormData(form)
+        state.profile = {
+          department: d.get('department') || 'men',
+          sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
+          fit: d.get('fit') || '',
+          body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
+          savedAt: new Date().toISOString(),
+        }
+        afterProfile()
+      }
+      const skip = $('#btnSkip')
+      if (skip)
+        skip.onclick = () => {
+          state.profile = { department: new FormData(form).get('department') || 'men', sizes: {}, fit: '', body: {}, skipped: true }
+          afterProfile()
+        }
+      const clr = $('#btnClear')
+      if (clr)
+        clr.onclick = () => {
+          clearProfile(state)
+          dlg.close()
+          renderProfileChip()
+          started = false
+          renderResult()
+          openProfile()
+        }
+    },
+  )
+}
+
+function afterProfile() {
+  save(state)
+  dlg.close()
+  renderProfileChip()
+  if (started) compute()
+}
+
+function openSaved() {
+  const byId = new Map(catalog.items.map((i) => [i.id, i]))
+  const looks = state.saved
+    .map((s, idx) => {
+      const items = s.itemIds.map((id) => byId.get(id)).filter(Boolean)
+      const now = items.length === s.itemIds.length ? costOf(items, merchantsById).totalMinor : null
+      return `<div class="saved-look">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span>${esc(t('savedThen'))}: <b>${money(s.totalMinor)}</b> · ${esc(t('savedNow'))}: <b>${now == null ? '—' : money(now)}</b></span>
+          <small>${esc(new Date(s.savedAt).toLocaleDateString(LANGS[state.lang].locale))}</small>
+        </div>
+        <div class="mini">${items.map((i, k) => `<span>${esc(itemName(i))}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
+        <button type="button" data-remove="${idx}">${esc(t('remove'))}</button>
+      </div>`
+    })
+    .join('')
+  openDialog(
+    `<div class="dlg"><div class="dlg-head"><h2 id="dlg-title">${esc(t('savedTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
+      ${looks || `<p class="muted">${esc(t('savedEmpty'))}</p>`}</div>`,
+    () => {
+      for (const b of dlg.querySelectorAll('[data-remove]'))
+        b.onclick = () => {
+          state.saved.splice(Number(b.dataset.remove), 1)
+          save(state)
+          syncPrefs()
+          openSaved()
+        }
+    },
+  )
+}
+
+// ───────────────────────── start ─────────────────────────
+
+renderShell()
+if (!state.profile) openProfile()

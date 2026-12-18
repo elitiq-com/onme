@@ -1,0 +1,12 @@
+{
+  "name": "ONME – outfit builder (demo)",
+  "short_name": "ONME",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f3",
+  "theme_color": "#20221d",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [{ "src": "images/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

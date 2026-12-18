@@ -1,0 +1,230 @@
+{
+  "linea": {
+    "mock": true,
+    "men": {
+      "top": [
+        { "label": "XS", "chest": [82, 88] },
+        { "label": "S", "chest": [88, 96] },
+        { "label": "M", "chest": [96, 104] },
+        { "label": "L", "chest": [104, 112] },
+        { "label": "XL", "chest": [112, 120] },
+        { "label": "XXL", "chest": [120, 130] }
+      ],
+      "bottom": [
+        { "label": "44", "waist": [70, 75], "hips": [88, 93] },
+        { "label": "46", "waist": [75, 80], "hips": [93, 98] },
+        { "label": "48", "waist": [80, 85], "hips": [98, 103] },
+        { "label": "50", "waist": [85, 90], "hips": [103, 108] },
+        { "label": "52", "waist": [90, 95], "hips": [108, 113] },
+        { "label": "54", "waist": [95, 100], "hips": [113, 118] },
+        { "label": "56", "waist": [100, 106], "hips": [118, 124] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [86, 92] },
+        { "label": "S", "chest": [92, 100] },
+        { "label": "M", "chest": [100, 108] },
+        { "label": "L", "chest": [108, 116] },
+        { "label": "XL", "chest": [116, 124] },
+        { "label": "XXL", "chest": [124, 134] }
+      ],
+      "shoes": [
+        { "label": "39", "foot": [24, 24.7] },
+        { "label": "40", "foot": [24.7, 25.3] },
+        { "label": "41", "foot": [25.3, 26] },
+        { "label": "42", "foot": [26, 26.7] },
+        { "label": "43", "foot": [26.7, 27.3] },
+        { "label": "44", "foot": [27.3, 28] },
+        { "label": "45", "foot": [28, 28.7] },
+        { "label": "46", "foot": [28.7, 29.3] }
+      ]
+    },
+    "women": {
+      "top": [
+        { "label": "XS", "chest": [76, 82] },
+        { "label": "S", "chest": [82, 88] },
+        { "label": "M", "chest": [88, 94] },
+        { "label": "L", "chest": [94, 100] },
+        { "label": "XL", "chest": [100, 108] },
+        { "label": "XXL", "chest": [108, 116] }
+      ],
+      "bottom": [
+        { "label": "34", "waist": [60, 64], "hips": [86, 90] },
+        { "label": "36", "waist": [64, 68], "hips": [90, 94] },
+        { "label": "38", "waist": [68, 72], "hips": [94, 98] },
+        { "label": "40", "waist": [72, 77], "hips": [98, 103] },
+        { "label": "42", "waist": [77, 82], "hips": [103, 108] },
+        { "label": "44", "waist": [82, 88], "hips": [108, 114] },
+        { "label": "46", "waist": [88, 94], "hips": [114, 120] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [80, 86] },
+        { "label": "S", "chest": [86, 92] },
+        { "label": "M", "chest": [92, 98] },
+        { "label": "L", "chest": [98, 104] },
+        { "label": "XL", "chest": [104, 112] },
+        { "label": "XXL", "chest": [112, 120] }
+      ],
+      "shoes": [
+        { "label": "36", "foot": [22.5, 23.2] },
+        { "label": "37", "foot": [23.2, 23.8] },
+        { "label": "38", "foot": [23.8, 24.5] },
+        { "label": "39", "foot": [24.5, 25.2] },
+        { "label": "40", "foot": [25.2, 25.8] },
+        { "label": "41", "foot": [25.8, 26.5] },
+        { "label": "42", "foot": [26.5, 27.2] }
+      ]
+    }
+  },
+  "basso": {
+    "mock": true,
+    "men": {
+      "top": [
+        { "label": "XS", "chest": [84, 90] },
+        { "label": "S", "chest": [90, 98] },
+        { "label": "M", "chest": [98, 106] },
+        { "label": "L", "chest": [106, 114] },
+        { "label": "XL", "chest": [114, 122] },
+        { "label": "XXL", "chest": [122, 132] }
+      ],
+      "bottom": [
+        { "label": "44", "waist": [71, 76], "hips": [90, 95] },
+        { "label": "46", "waist": [76, 81], "hips": [95, 100] },
+        { "label": "48", "waist": [81, 86], "hips": [100, 105] },
+        { "label": "50", "waist": [86, 91], "hips": [105, 110] },
+        { "label": "52", "waist": [91, 96], "hips": [110, 115] },
+        { "label": "54", "waist": [96, 101], "hips": [115, 120] },
+        { "label": "56", "waist": [101, 107], "hips": [120, 126] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [88, 94] },
+        { "label": "S", "chest": [94, 102] },
+        { "label": "M", "chest": [102, 110] },
+        { "label": "L", "chest": [110, 118] },
+        { "label": "XL", "chest": [118, 126] },
+        { "label": "XXL", "chest": [126, 136] }
+      ],
+      "shoes": [
+        { "label": "39", "foot": [24.4, 25.1] },
+        { "label": "40", "foot": [25.1, 25.7] },
+        { "label": "41", "foot": [25.7, 26.4] },
+        { "label": "42", "foot": [26.4, 27.1] },
+        { "label": "43", "foot": [27.1, 27.7] },
+        { "label": "44", "foot": [27.7, 28.4] },
+        { "label": "45", "foot": [28.4, 29.1] },
+        { "label": "46", "foot": [29.1, 29.7] }
+      ]
+    },
+    "women": {
+      "top": [
+        { "label": "XS", "chest": [78, 84] },
+        { "label": "S", "chest": [84, 90] },
+        { "label": "M", "chest": [90, 96] },
+        { "label": "L", "chest": [96, 102] },
+        { "label": "XL", "chest": [102, 110] },
+        { "label": "XXL", "chest": [110, 118] }
+      ],
+      "bottom": [
+        { "label": "34", "waist": [61, 65], "hips": [88, 92] },
+        { "label": "36", "waist": [65, 69], "hips": [92, 96] },
+        { "label": "38", "waist": [69, 73], "hips": [96, 100] },
+        { "label": "40", "waist": [73, 78], "hips": [100, 105] },
+        { "label": "42", "waist": [78, 83], "hips": [105, 110] },
+        { "label": "44", "waist": [83, 89], "hips": [110, 116] },
+        { "label": "46", "waist": [89, 95], "hips": [116, 122] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [82, 88] },
+        { "label": "S", "chest": [88, 94] },
+        { "label": "M", "chest": [94, 100] },
+        { "label": "L", "chest": [100, 106] },
+        { "label": "XL", "chest": [106, 114] },
+        { "label": "XXL", "chest": [114, 122] }
+      ],
+      "shoes": [
+        { "label": "36", "foot": [22.9, 23.6] },
+        { "label": "37", "foot": [23.6, 24.2] },
+        { "label": "38", "foot": [24.2, 24.9] },
+        { "label": "39", "foot": [24.9, 25.6] },
+        { "label": "40", "foot": [25.6, 26.2] },
+        { "label": "41", "foot": [26.2, 26.9] },
+        { "label": "42", "foot": [26.9, 27.6] }
+      ]
+    }
+  },
+  "urbano": {
+    "mock": true,
+    "men": {
+      "top": [
+        { "label": "XS", "chest": [80, 86] },
+        { "label": "S", "chest": [86, 94] },
+        { "label": "M", "chest": [94, 102] },
+        { "label": "L", "chest": [102, 110] },
+        { "label": "XL", "chest": [110, 118] },
+        { "label": "XXL", "chest": [118, 128] }
+      ],
+      "bottom": [
+        { "label": "44", "waist": [70, 75], "hips": [88, 93] },
+        { "label": "46", "waist": [75, 80], "hips": [93, 98] },
+        { "label": "48", "waist": [80, 85], "hips": [98, 103] },
+        { "label": "50", "waist": [85, 90], "hips": [103, 108] },
+        { "label": "52", "waist": [90, 95], "hips": [108, 113] },
+        { "label": "54", "waist": [95, 100], "hips": [113, 118] },
+        { "label": "56", "waist": [100, 106], "hips": [118, 124] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [84, 90] },
+        { "label": "S", "chest": [90, 98] },
+        { "label": "M", "chest": [98, 106] },
+        { "label": "L", "chest": [106, 114] },
+        { "label": "XL", "chest": [114, 122] },
+        { "label": "XXL", "chest": [122, 132] }
+      ],
+      "shoes": [
+        { "label": "39", "foot": [23.6, 24.3] },
+        { "label": "40", "foot": [24.3, 24.9] },
+        { "label": "41", "foot": [24.9, 25.6] },
+        { "label": "42", "foot": [25.6, 26.3] },
+        { "label": "43", "foot": [26.3, 26.9] },
+        { "label": "44", "foot": [26.9, 27.6] },
+        { "label": "45", "foot": [27.6, 28.3] },
+        { "label": "46", "foot": [28.3, 28.9] }
+      ]
+    },
+    "women": {
+      "top": [
+        { "label": "XS", "chest": [74, 80] },
+        { "label": "S", "chest": [80, 86] },
+        { "label": "M", "chest": [86, 92] },
+        { "label": "L", "chest": [92, 98] },
+        { "label": "XL", "chest": [98, 106] },
+        { "label": "XXL", "chest": [106, 114] }
+      ],
+      "bottom": [
+        { "label": "34", "waist": [60, 64], "hips": [86, 90] },
+        { "label": "36", "waist": [64, 68], "hips": [90, 94] },
+        { "label": "38", "waist": [68, 72], "hips": [94, 98] },
+        { "label": "40", "waist": [72, 77], "hips": [98, 103] },
+        { "label": "42", "waist": [77, 82], "hips": [103, 108] },
+        { "label": "44", "waist": [82, 88], "hips": [108, 114] },
+        { "label": "46", "waist": [88, 94], "hips": [114, 120] }
+      ],
+      "outerwear": [
+        { "label": "XS", "chest": [78, 84] },
+        { "label": "S", "chest": [84, 90] },
+        { "label": "M", "chest": [90, 96] },
+        { "label": "L", "chest": [96, 102] },
+        { "label": "XL", "chest": [102, 110] },
+        { "label": "XXL", "chest": [110, 118] }
+      ],
+      "shoes": [
+        { "label": "36", "foot": [22.1, 22.8] },
+        { "label": "37", "foot": [22.8, 23.4] },
+        { "label": "38", "foot": [23.4, 24.1] },
+        { "label": "39", "foot": [24.1, 24.8] },
+        { "label": "40", "foot": [24.8, 25.4] },
+        { "label": "41", "foot": [25.4, 26.1] },
+        { "label": "42", "foot": [26.1, 26.8] }
+      ]
+    }
+  }
+}

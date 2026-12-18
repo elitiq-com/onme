@@ -11,3 +11,6 @@ export const catalog =
   feed && Array.isArray(feed.departments) && feed.departments.length
     ? feed
     : { ...mock, source: 'mock', departments: ['men', 'women'] }
+
+// Brand size charts, keyed by merchantId (format: README → "Size charts").
+export { default as sizeCharts } from './size-charts.json'

@@ -81,9 +81,12 @@ for (const source of list) {
     failed = true
   }
 }
+
+// Report parsed stores even if another feed failed or the catalog fails coverage.
+const now = new Date().toISOString()
+const counts = !sample && parts.length ? reportHealth() : null
 if (failed) process.exit(1)
 
-const now = new Date().toISOString()
 const catalog = buildCatalog(parts, now, { sample })
 console.log('Coverage (items per category):')
 console.table(catalog.coverage)
@@ -101,7 +104,10 @@ if (problems.length) {
 writeFileSync(OUT, JSON.stringify(catalog) + '\n')
 console.log(`Wrote ${catalog.items.length} items for ${catalog.departments.join(' + ')} → src/data/catalog.feed.json`)
 
-if (!sample) reportHealth()
+if (counts) {
+  mkdirSync(dirname(STATE), { recursive: true })
+  writeFileSync(STATE, JSON.stringify({ importedAt: now, counts }) + '\n')
+}
 
 function readPrevious() {
   try {
@@ -124,7 +130,5 @@ function reportHealth() {
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `health_warnings=${JSON.stringify(warnings)}\n`)
   }
-  const counts = Object.fromEntries(Object.entries(stores).map(([id, s]) => [id, s.count]))
-  mkdirSync(dirname(STATE), { recursive: true })
-  writeFileSync(STATE, JSON.stringify({ importedAt: now, counts }) + '\n')
+  return Object.fromEntries(Object.entries(stores).map(([id, s]) => [id, s.count]))
 }

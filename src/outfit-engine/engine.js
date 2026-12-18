@@ -147,14 +147,15 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
     const listed = catalog.items.filter(
       (i) => i.department === dept && i.category === category && Number.isInteger(i.priceMinor) && i.priceMinor > 0 && merchants[i.merchantId],
     )
-    const base = listed.filter((i) => !i.colors.some((c) => prefs.forbiddenColors.includes(c)))
+    const base = listed.filter((i) => !hasColor(i, prefs.forbiddenColors))
     if (!base.length) {
       // Say so when the avoided colors, not the catalog, are what empties the category.
       if (listed.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
       return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
     }
-    const colored = prefs.colorMode === 'only' && prefs.colors.length ? base.filter((i) => hasColor(i, prefs.colors)) : base
-    if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+    const only = prefs.colorMode === 'only' && prefs.colors.length > 0
+    const matchesColor = (i) => !only || hasColor(i, prefs.colors)
+    const colored = only ? base.filter(matchesColor) : base
     const sortKey = (a, b) => b._s - a._s || a.priceMinor - b.priceMinor || (a.id < b.id ? -1 : 1)
     const made = colored
       .filter((i) => madeInSize(i, size))
@@ -162,8 +163,14 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
       .sort(sortKey)
     const inStock = made.filter((i) => stockOf(i, size, stockOverride) > 0)
     if (!inStock.length) {
-      const otherColors = base.some((i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0)
-      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors && colored !== base } }
+      // Would clearing exclusions restore a matching item in this size?
+      const available = (i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0
+      if (base.length < listed.length && listed.some((i) => matchesColor(i) && available(i))) {
+        return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+      }
+      if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+      const otherColors = only && base.some(available)
+      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors } }
     }
     slots.push({ category, size, made: made.slice(0, MAX_CANDIDATES_PER_CATEGORY), inStock: inStock.slice(0, MAX_CANDIDATES_PER_CATEGORY) })
   }

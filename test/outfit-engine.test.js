@@ -226,6 +226,20 @@ describe('color filtering', () => {
     expect(built).toBeGreaterThan(10)
   })
 
+  it.each([
+    { colors: ['navy'], forbiddenColors: ['white'], sizes: {} },
+    { colors: [], forbiddenColors: ['black', 'white', 'brown'], sizes: { shoes: '41' } },
+  ])('explains when exclusions remove all matching shoes for %j', ({ colors, forbiddenColors, sizes }) => {
+    const input = { catalog: realCatalog, profile: { department: 'men', sizes }, prefs: prefs({ colors, forbiddenColors }) }
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'COLOR_AVOIDED', category: 'shoes', colors: forbiddenColors } })
+  })
+
+  it('keeps the stock error when even the avoided shoes are sold out in the requested size', () => {
+    const stockOverride = { 'shoes-cheap-black': { 44: 0 }, 'shoes-white': { 44: 0 } }
+    const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white'] }), stockOverride })
+    expect(r).toMatchObject({ ok: false, error: { code: 'SIZE_UNAVAILABLE', category: 'shoes' } })
+  })
+
   it('explains when avoided colors leave a category empty', () => {
     const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white', 'black', 'grey', 'brown', 'beige', 'blue', 'navy'] }) })
     expect(r.ok).toBe(false)

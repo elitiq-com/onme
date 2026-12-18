@@ -20,7 +20,7 @@ Defaults picked where the spec or brief left a gap. Change any of them by editin
 | D14 | "Another look" picks the best remaining ranked outfit that differs by at least two items; falls back to one item if none exists. | Spec §04 step 5. | engine `buildOutfit()` returns `alternatives` |
 | D15 | Mock stores have invented names and `example.com` URLs. Nothing in the catalog is presented as a Zara product. The Zara Israel link is a plain external link for manual checks. | Brief: no scraping, mock only; avoid implying a partnership that does not exist. | `catalog.json`, UI |
 | D16 | Prices are integers in agorot (`priceMinor`, `currency: "ILS"`). | Spec §09. | catalog |
-| D17 | UI languages: Hebrew (default, RTL) and English (LTR). Arabic deferred. | Spec §01 asks for all three; Hebrew matches the prototype, English makes the demo reviewable. | `src/ui/i18n.js` |
+| D17 | UI languages: Hebrew (default, RTL) and English (LTR). Arabic deferred (now done, see D33). | Spec §01 asks for all three; Hebrew matches the prototype, English makes the demo reviewable. | `src/ui/i18n.js` |
 | D18 | Images: one SVG silhouette per category, tinted at runtime with the item's main color. | No real product images are licensed. | `public/images/placeholders/` |
 | D19 | Out-of-stock demo: a "simulate out of stock" button sets the current shoe's stock in the user's size to 0 in a local stock override and re-validates the outfit. "Reset stock" clears the override. | Spec §12 changing-stock test, visible in the demo. | UI + engine `revalidateOutfit()` |
 | D20 | No network calls at runtime (catalog is bundled). No analytics. | Brief: free services only; spec privacy rules. | – |
@@ -36,3 +36,4 @@ Defaults picked where the spec or brief left a gap. Change any of them by editin
 | D30 | One price per item: the highest across its sizes. | A look must never cost more than shown. | `build.js` |
 | D31 | A department is offered only with ≥3 items in each of the 5 categories. | Below that the engine cannot give a real choice or "another look". | `build.js` `MIN_PER_CATEGORY` |
 | D32 | A fresh random click id per click-out (`clickref` for Awin, `subId1` for Impact), with no personal data. | Spec "money path". | `src/ui/links.js` |
+| D33 | Arabic (RTL, `ar-IL`) is offered as a third UI language, following D17's deferral. Items without an Arabic name show the English name, isolated with `<bdi>`. The Arabic copy is a draft until a native speaker reviews it. | Spec §01 asks for Hebrew, English and Arabic. Issue #19 asked for a native-speaker review, which needs a person and stays open as a follow-up, so the copy must not be presented as reviewed. | `src/ui/i18n.js`, `src/main.js` |

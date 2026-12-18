@@ -102,7 +102,7 @@ The build is plain static files with relative paths, so any static host works.
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it.
 - Images are tinted category silhouettes, not product photos.
-- Hebrew and English only; Arabic is planned.
+- Hebrew, English and Arabic (RTL) are offered. The Arabic copy is a draft written without a native speaker and still needs a native-speaker review (D33). Items have only English and Hebrew names, so Arabic shows the English item name.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).
 

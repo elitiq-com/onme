@@ -16,6 +16,7 @@ const isFeed = catalog.source === 'affiliate-feed' || catalog.source === 'sample
 const deptOk = (d) => catalog.departments.includes(d)
 
 const state = load()
+if (!LANGS[state.lang]) state.lang = 'he'
 let t = makeT(state.lang)
 let current = null // outfit on screen
 let ranked = []
@@ -28,8 +29,11 @@ let started = false
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
+// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D33).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
-const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'he' ? ', ' : ', ')
+// For HTML text: the English name inside RTL Arabic text is isolated so it keeps its own direction.
+const itemHtml = (i) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(itemName(i))}</bdi>` : esc(itemName(i)))
+const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'ar' ? '، ' : ', ')
 const catName = (c) => t(`categories.${c}`)
 
 // ───────────────────────── engine input ─────────────────────────
@@ -92,7 +96,9 @@ function renderShell() {
       <nav aria-label="ONME">
         <button type="button" id="btnSizes">${esc(t('mySizes'))}</button>
         <button type="button" id="btnSaved">♡ ${esc(t('saved'))} <span id="savedCount"></span></button>
-        <button type="button" id="btnLang" lang="${state.lang === 'he' ? 'en' : 'he'}">${esc(t('langSwitch'))}</button>
+        <span class="langs" role="group" aria-label="Language / שפה / اللغة">
+          ${Object.entries(LANGS).map(([code, l]) => `<button type="button" class="lang-btn" data-lang="${code}" lang="${code}" aria-pressed="${code === state.lang}">${esc(l.name)}</button>`).join('')}
+        </span>
       </nav>
     </header>
     <main>
@@ -165,12 +171,14 @@ function renderShell() {
 function wireShell() {
   $('#btnSizes').onclick = openProfile
   $('#btnSaved').onclick = openSaved
-  $('#btnLang').onclick = () => {
-    state.lang = state.lang === 'he' ? 'en' : 'he'
-    t = makeT(state.lang)
-    save(state)
-    renderShell()
-  }
+  for (const b of document.querySelectorAll('[data-lang]'))
+    b.onclick = () => {
+      if (b.dataset.lang === state.lang) return
+      state.lang = b.dataset.lang
+      t = makeT(state.lang)
+      save(state)
+      renderShell()
+    }
   const budget = $('#budget')
   budget.oninput = () => {
     state.prefs.budget = budget.value === '' ? '' : Number(budget.value)
@@ -286,9 +294,7 @@ function renderResult() {
         ? `<div class="notice" role="status"><b>⇄ ${esc(t('swapTitle'))}</b><ul>${o.swaps
             .map(
               (s) =>
-                `<li>${esc(catName(s.category))}: ${esc(
-                  t('swapLine', { from: itemName(s.from), to: itemName(s.to), reason: t(`reasons.${s.reason}`, { size: s.size ?? '' }) }),
-                )}</li>`,
+                `<li>${esc(catName(s.category))}: ${t('swapLine', { from: itemHtml(s.from), to: itemHtml(s.to), reason: esc(t(`reasons.${s.reason}`, { size: s.size ?? '' })) })}</li>`,
             )
             .join('')}</ul></div>`
         : ''
@@ -301,7 +307,7 @@ function renderResult() {
             <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
             <div class="body">
               <div class="cat">${esc(catName(category))}</div>
-              <div class="name">${esc(itemName(item))}</div>
+              <div class="name">${itemHtml(item)}</div>
               <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
               <div class="row">
                 ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}

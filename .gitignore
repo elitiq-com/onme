@@ -3,3 +3,4 @@ dist/
 .DS_Store
 # Original business plan and prototype stay local (not public)
 docs/source/
+src/data/catalog.feed.json

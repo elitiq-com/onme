@@ -1,9 +1,13 @@
-# Deploys the static build to GitHub Pages on every push to main.
+# Deploys the static build to GitHub Pages on every push to main and nightly.
+# The nightly run re-imports affiliate feeds (URLs come only from repo secrets).
+# If a configured feed fails, the job fails and the last good site stays live.
 # One-time setup in the repo: Settings → Pages → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 1 * * *' # 01:30 UTC ≈ 03:30–04:30 Israel time
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +28,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run catalog:validate
+      - name: Import affiliate feeds
+        run: npm run feeds:import
+        env:
+          FEED_URL_ASOS_IL: ${{ secrets.FEED_URL_ASOS_IL }}
+          FEED_URL_SHEIN_IL: ${{ secrets.FEED_URL_SHEIN_IL }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

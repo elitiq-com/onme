@@ -111,6 +111,15 @@ const he = {
   },
   styles: { casual: 'יומיומי', business: 'עסקי', sport: 'ספורט', evening: 'ערב', minimal: 'מינימליסטי' },
   guest: 'ללא מידות שמורות',
+  dataMock: 'נתוני דמו: חנויות, מוצרים, מחירים ומלאי מומצאים.',
+  dataSample: 'פיד דוגמה סינתטי לבדיקת הייבוא. לא מוצרים אמיתיים.',
+  dataFeed: 'מחירים ומלאי מפידי שותפים של {stores}, נבדקו {date}. הם עשויים להשתנות: בדקו מידה ומחיר בחנות לפני תשלום.',
+  dataStale: 'הנתונים בני יותר מ־48 שעות ועלולים להיות לא עדכניים.',
+  viewAt: 'ל־{store} ↗',
+  commission: 'אנחנו עשויים לקבל עמלה על רכישה דרך הקישורים.',
+  priceVaries: 'המחיר עשוי להשתנות לפי מידה; מוצג המחיר הגבוה',
+  simDemo: '(הדגמה)',
+  deptUnavailable: 'אין עדיין מספיק פריטים במחלקה זו',
   profileSummary: '{dept} · {sizes}',
 }
 
@@ -224,6 +233,15 @@ const en = {
   },
   styles: { casual: 'Casual', business: 'Business', sport: 'Sport', evening: 'Evening', minimal: 'Minimal' },
   guest: 'No saved sizes',
+  dataMock: 'Mock data: stores, products, prices and stock are invented.',
+  dataSample: 'Synthetic sample feed for testing the importer. Not real products.',
+  dataFeed: 'Prices and stock from {stores} affiliate feeds, checked {date}. They may change: check size and price in the store before paying.',
+  dataStale: 'This data is more than 48 hours old and may be out of date.',
+  viewAt: 'View at {store} ↗',
+  commission: 'We may earn a commission when you buy through these links.',
+  priceVaries: 'Price may vary by size; the highest is shown',
+  simDemo: '(demo)',
+  deptUnavailable: 'Not enough items in this department yet',
   profileSummary: '{dept} · {sizes}',
 }
 

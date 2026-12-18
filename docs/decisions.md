@@ -28,3 +28,11 @@ Defaults picked where the spec or brief left a gap. Change any of them by editin
 | D22 | The Zara link points only to the Zara Israel home page. | Research found Zara Israel's terms (clause 7.4) allow links to the home page only; see `integration-feasibility.md`. | `src/main.js` |
 | D23 | Occasion stays a soft signal (10 points) as the spec says, not a filter. | Spec §04 makes event/style optional and only colour/store/sale can be hard requirements. Revisit after user testing. | engine `scoreOutfit()` |
 | D24 | Swap choice uses the full outfit score of each candidate (not just the item's own score), so "next-best" accounts for colour harmony, shipping and budget. | Closer to what a stylist would pick. | engine `repair()` |
+| D25 | Feed URLs (which contain the network key) live only in GitHub secrets; the built feed catalog is never committed. | Keys must not leak; affiliate programmes usually forbid redistributing the raw feed. | `.github/workflows/deploy.yml`, `.gitignore` |
+| D26 | A configured feed that fails stops the deploy; the previous site stays live. | Better a dated real catalog than a silent switch back to mock data. | `scripts/import-feeds.mjs` |
+| D27 | Only ILS prices are imported. No currency conversion. | Spec §04: show the price the user pays; FX is a guess. | `build.js` |
+| D28 | Sizes keep the store's labels (UK 9, W32 L32, EU 44). No conversion; profile options come from the catalog. | Spec §03: no conversion without a size chart. | `normalize.js` |
+| D29 | A size with unknown stock is dropped; pre-order and back-order count as unavailable. | Spec §08 stock states. | `build.js`, `adapters.js` |
+| D30 | One price per item: the highest across its sizes. | A look must never cost more than shown. | `build.js` |
+| D31 | A department is offered only with ≥3 items in each of the 5 categories. | Below that the engine cannot give a real choice or "another look". | `build.js` `MIN_PER_CATEGORY` |
+| D32 | A fresh random click id per click-out (`clickref` for Awin, `subId1` for Impact), with no personal data. | Spec "money path". | `src/ui/links.js` |

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ONME outfit builder – MVP with mock data",
+  "description": "ONME outfit builder \u2013 MVP with mock data",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "catalog:generate": "node scripts/generate-catalog.mjs",
-    "catalog:validate": "node scripts/validate-catalog.mjs"
+    "catalog:validate": "node scripts/validate-catalog.mjs",
+    "feeds:import": "node scripts/import-feeds.mjs",
+    "feeds:sample": "node scripts/import-feeds.mjs --sample",
+    "feeds:clear": "node -e \"require('fs').rmSync('src/data/catalog.feed.json',{force:true})\""
   },
   "devDependencies": {
     "vite": "^7.0.0",

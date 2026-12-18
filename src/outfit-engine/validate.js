@@ -36,8 +36,10 @@ export function validateCatalog(catalog) {
     if (!sizes.length) problems.push(`${at}: sizes must map size → stock`)
     for (const [s, n] of sizes) if (!Number.isInteger(n) || n < 0) problems.push(`${at}: stock for size ${s} must be an integer ≥ 0`)
     if (i.category === 'accessory' && sizes.some(([s]) => s !== ONE_SIZE)) problems.push(`${at}: accessories use the single size "${ONE_SIZE}"`)
-    if (!i.image) problems.push(`${at}: image missing`)
+    if (!i.image || !(/^https:\/\//.test(i.image) || /^images\/placeholders\/\w+\.svg$/.test(i.image)))
+      problems.push(`${at}: image must be an https URL or a placeholder path`)
     if (!/^https:\/\//.test(i.sourceUrl || '')) problems.push(`${at}: sourceUrl must be an https URL`)
+    if (i.deepLink != null && !/^https:\/\//.test(i.deepLink)) problems.push(`${at}: deepLink must be an https URL or null`)
   }
   return problems
 }

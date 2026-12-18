@@ -1,0 +1,80 @@
+{
+  "_readme": "One entry per store feed. Awin: runs when enabled is true AND the env var named in urlEnv holds the Create-a-Feed download URL. Impact: runs when enabled is true, catalogId is set AND the env vars named in sidEnv / tokenEnv hold the Account SID and Auth Token. In CI these are GitHub Actions secrets. Shipping must be copied by hand from the store's Israel delivery page; the importer refuses a source without it. See docs/phase2-feeds.md.",
+  "sources": [
+    {
+      "id": "asos-il",
+      "enabled": false,
+      "network": "awin",
+      "urlEnv": "FEED_URL_ASOS_IL",
+      "shoeSystem": "UK",
+      "merchant": {
+        "id": "asos",
+        "name": "ASOS",
+        "url": "https://www.asos.com/",
+        "shippingMinor": null,
+        "freeShippingOverMinor": null,
+        "shippingCheckedAt": null
+      }
+    },
+    {
+      "id": "shein-il",
+      "enabled": false,
+      "network": "awin",
+      "urlEnv": "FEED_URL_SHEIN_IL",
+      "shoeSystem": "EU",
+      "merchant": {
+        "id": "shein",
+        "name": "SHEIN",
+        "url": "https://il.shein.com/",
+        "shippingMinor": null,
+        "freeShippingOverMinor": null,
+        "shippingCheckedAt": null
+      }
+    },
+    {
+      "id": "impact-store",
+      "enabled": false,
+      "network": "impact",
+      "catalogId": null,
+      "sidEnv": "IMPACT_ACCOUNT_SID",
+      "tokenEnv": "IMPACT_AUTH_TOKEN",
+      "shoeSystem": "EU",
+      "merchant": {
+        "id": "impact-store",
+        "name": "(store name)",
+        "url": "https://example.com/",
+        "shippingMinor": null,
+        "freeShippingOverMinor": null,
+        "shippingCheckedAt": null
+      }
+    }
+  ],
+  "samples": [
+    {
+      "id": "sample-awin",
+      "network": "awin",
+      "file": "test/fixtures/feeds/awin-sample.csv",
+      "shoeSystem": "UK",
+      "merchant": {
+        "id": "sample-north",
+        "name": "Sample Store North",
+        "url": "https://example.com/north",
+        "shippingMinor": 2990,
+        "freeShippingOverMinor": 39900
+      }
+    },
+    {
+      "id": "sample-impact",
+      "network": "impact",
+      "file": "test/fixtures/feeds/impact-sample.json",
+      "shoeSystem": "EU",
+      "merchant": {
+        "id": "sample-south",
+        "name": "Sample Store South",
+        "url": "https://example.com/south",
+        "shippingMinor": 1990,
+        "freeShippingOverMinor": 24900
+      }
+    }
+  ]
+}

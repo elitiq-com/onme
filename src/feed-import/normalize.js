@@ -1,0 +1,159 @@
+// Maps free-text feed values onto ONME's fixed vocabularies.
+// Every function returns null when it is not sure: the importer then drops the
+// row and records why, instead of guessing (spec §03: no size conversion without a chart).
+
+// ───────────── colors ─────────────
+// Longest phrases first so "navy blue" wins over "blue", "off white" over "white".
+const COLOR_WORDS = [
+  ['off white', 'white'], ['off-white', 'white'], ['light blue', 'blue'], ['sky blue', 'blue'], ['navy blue', 'navy'],
+  ['dark blue', 'navy'], ['dark green', 'green'], ['light grey', 'grey'], ['dark grey', 'grey'], ['light gray', 'grey'],
+  ['dark gray', 'grey'], ['dusty pink', 'pink'],
+  ['black', 'black'], ['jet', 'black'], ['white', 'white'], ['ivory', 'white'], ['cream', 'white'], ['ecru', 'white'],
+  ['grey', 'grey'], ['gray', 'grey'], ['charcoal', 'grey'], ['silver', 'grey'], ['marl', 'grey'],
+  ['beige', 'beige'], ['sand', 'beige'], ['camel', 'beige'], ['stone', 'beige'], ['taupe', 'beige'], ['nude', 'beige'], ['oatmeal', 'beige'], ['gold', 'beige'],
+  ['navy', 'navy'], ['indigo', 'navy'],
+  ['blue', 'blue'], ['denim', 'blue'], ['cobalt', 'blue'], ['turquoise', 'blue'],
+  ['brown', 'brown'], ['chocolate', 'brown'], ['tan', 'brown'], ['cognac', 'brown'], ['mocha', 'brown'], ['rust', 'brown'],
+  ['olive', 'olive'], ['khaki', 'olive'], ['army', 'olive'],
+  ['green', 'green'], ['mint', 'green'], ['sage', 'green'], ['emerald', 'green'],
+  ['burgundy', 'burgundy'], ['wine', 'burgundy'], ['maroon', 'burgundy'], ['bordeaux', 'burgundy'], ['plum', 'burgundy'],
+  ['pink', 'pink'], ['rose', 'pink'], ['blush', 'pink'], ['fuchsia', 'pink'], ['lilac', 'pink'],
+  ['red', 'red'], ['scarlet', 'red'], ['coral', 'red'],
+  // Hebrew
+  ['כחול כהה', 'navy'], ['שחור', 'black'], ['לבן', 'white'], ['אפור', 'grey'], ['בז׳', 'beige'], ['בז\'', 'beige'], ['כחול', 'blue'],
+  ['תכלת', 'blue'], ['חום', 'brown'], ['זית', 'olive'], ['ירוק', 'green'], ['בורדו', 'burgundy'], ['ורוד', 'pink'], ['אדום', 'red'],
+].sort((a, b) => b[0].length - a[0].length)
+
+/** "Black/White" → ['black','white'] (first = main color). Unknown → null. */
+export function normalizeColors(text) {
+  if (!text) return null
+  let s = ` ${String(text).toLowerCase().replace(/[_/,&+|-]+/g, ' ')} `
+  const found = []
+  for (const [word, color] of COLOR_WORDS) {
+    const at = s.indexOf(` ${word} `)
+    if (at === -1) continue
+    found.push([at, color])
+    s = s.slice(0, at) + ' '.repeat(word.length + 1) + s.slice(at + word.length + 1)
+  }
+  const colors = [...new Set(found.sort((a, b) => a[0] - b[0]).map((f) => f[1]))]
+  return colors.length ? colors : null
+}
+
+// ───────────── categories ─────────────
+const W = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`, 'i')
+const EXCLUDE = W(['dress(es)?', 'jumpsuits?', 'playsuits?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+const RULES = [
+  ['bottom', W(['jeans', 'trousers?', 'pants', 'chinos?', 'shorts', 'skirts?', 'leggings', 'joggers?', 'cargos?', 'culottes'])],
+  ['outerwear', W(['jackets?', 'coats?', 'blazers?', 'parkas?', 'puffers?', 'trench', 'gilets?', 'overcoats?', 'bombers?', 'anoraks?', 'windbreakers?'])],
+  ['shoes', W(['shoes?', 'sneakers?', 'trainers?', 'boots?', 'sandals?', 'loafers?', 'heels', 'pumps', 'mules?', 'flats', 'espadrilles?', 'slides', 'brogues?', 'derbys?', 'oxfords'])],
+  ['accessory', W(['bags?', 'belts?', 'scarf', 'scarves', 'hats?', 'caps?', 'beanies?', 'wallets?', 'sunglasses', 'earrings?', 'necklaces?', 'bracelets?', 'jewell?ery', 'watch(es)?', 'ties?', 'gloves', 'backpacks?', 'totes?', 'clutch(es)?', 'card ?holders?'])],
+  ['top', W(['t-?shirts?', 'tees?', 'shirts?', 'blouses?', 'tops?', 'polos?', 'sweaters?', 'jumpers?', 'sweatshirts?', 'hoodies?', 'cardigans?', 'knit(wear)?', 'tanks?', 'camis(oles?)?', 'vests?', 'overshirts?'])],
+]
+
+function classify(text) {
+  if (!text) return null
+  if (EXCLUDE.test(text)) return 'excluded'
+  for (const [cat, re] of RULES) if (re.test(text)) return cat
+  return null
+}
+
+/** Category from the feed's category path first, then from the product name. */
+export function normalizeCategory(categoryText, name) {
+  const fromCat = classify(categoryText)
+  if (fromCat === 'excluded') return null
+  const fromName = classify(name)
+  if (fromName === 'excluded') return null
+  return fromCat || fromName
+}
+
+// ───────────── departments ─────────────
+/** Adults only (decision D4). Unisex → both departments. Kids/baby → null. */
+export function normalizeDepartments(genderText, ...context) {
+  const g = ` ${String(genderText || '').toLowerCase()} `
+  const ctx = ` ${context.join(' ').toLowerCase()} `
+  const kids = /(kid|child|boy|girl|baby|infant|toddler|newborn|junior|teen|maternity)/
+  if (kids.test(g) || kids.test(ctx)) return null
+  if (/unisex/.test(g)) return ['men', 'women']
+  if (/(^|[^a-z])(female|women|womens|woman|ladies|f)([^a-z]|$)/.test(g)) return ['women']
+  if (/(^|[^a-z])(male|men|mens|man|m)([^a-z]|$)/.test(g)) return ['men']
+  if (/(^|[^a-z])(women|womens|woman|ladies)([^a-z]|$)/.test(ctx)) return ['women']
+  if (/(^|[^a-z])(men|mens|man)([^a-z]|$)/.test(ctx)) return ['men']
+  if (/unisex/.test(ctx)) return ['men', 'women']
+  return null
+}
+
+// ───────────── sizes ─────────────
+const LETTER = {
+  xxs: 'XXS', '2xs': 'XXS', 'xx-small': 'XXS', xs: 'XS', 'x-small': 'XS', 'extra small': 'XS', s: 'S', small: 'S',
+  m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', 'x-large': 'XL', 'extra large': 'XL', xxl: 'XXL', '2xl': 'XXL',
+  'xx-large': 'XXL', xxxl: '3XL', '3xl': '3XL', '4xl': '4XL',
+}
+const ONE = new Set(['', 'one size', 'onesize', 'one-size', 'os', 'o/s', 'no size', 'n/a', 'one', 'osfa'])
+
+/**
+ * Returns a canonical size label, or null when the label is not understood.
+ * Sizes keep their own system (EU / UK / US / letters) – nothing is converted.
+ * @param {object} [opts] { shoeSystem: 'EU'|'UK'|'US' } for bare shoe numbers below 30
+ */
+export function normalizeSize(text, category, opts = {}) {
+  const raw = String(text ?? '').trim()
+  const s = raw.toLowerCase().replace(/\s+/g, ' ')
+  if (category === 'accessory') return ONE.has(s) ? 'ONE' : null
+  if (ONE.has(s)) return null // a one-size top or shoe cannot be matched to a profile
+  if (category === 'top' || category === 'outerwear') {
+    const l = LETTER[s.replace(/^(size|uk|eu|us) /, '')]
+    if (l) return l
+    return systemNumber(s, ['uk', 'us', 'eu']) // e.g. "UK 10", "EU 48"
+  }
+  if (category === 'bottom') {
+    const l = LETTER[s]
+    if (l) return l
+    const wl = s.match(/^w ?(\d{2}) ?[/x ]? ?l ?(\d{2})$/) // W32 L32
+    if (wl) return `W${wl[1]} L${wl[2]}`
+    const w = s.match(/^w ?(\d{2})$/)
+    if (w) return `W${w[1]}`
+    const sys = systemNumber(s, ['uk', 'us'])
+    if (sys) return sys
+    const eu = s.replace(/^eu /, '').match(/^(\d{2})$/)
+    if (eu && +eu[1] >= 30 && +eu[1] <= 64) return eu[1]
+    return null
+  }
+  if (category === 'shoes') {
+    const t = s.replace(/½/g, '.5').replace(/ 1\/2/g, '.5').replace(',', '.')
+    const both = t.match(/^(?:uk |us )?\d{1,2}(?:\.5)? ?\((?:eu )?(\d{2}(?:\.5)?)\)$/) // Awin: "11 (45)" – the store's own EU label
+    if (both && +both[1] >= 33 && +both[1] <= 50) return both[1]
+    const sys = t.match(/^(uk|us|eu) ?(\d{1,2}(\.5)?)$/)
+    if (sys) return sys[1] === 'eu' ? sys[2] : `${sys[1].toUpperCase()} ${sys[2]}`
+    const n = t.match(/^(\d{1,2}(\.5)?)$/)
+    if (!n) return null
+    const v = Number(n[1])
+    if (v >= 33 && v <= 50) return n[1] // EU
+    if (v < 16 && (opts.shoeSystem === 'UK' || opts.shoeSystem === 'US')) return `${opts.shoeSystem} ${n[1]}`
+    return null
+  }
+  return null
+}
+
+function systemNumber(s, systems) {
+  const m = s.match(/^(uk|us|eu) ?(\d{1,2})$/)
+  if (!m || !systems.includes(m[1])) return null
+  return m[1] === 'eu' ? m[2] : `${m[1].toUpperCase()} ${m[2]}`
+}
+
+// ───────────── money ─────────────
+/** "29.99", "29,99", "ILS 129.90", "₪129" → agorot integer, or null. Never 0 for missing. */
+export function toMinor(value) {
+  if (value == null) return null
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null
+  const m = String(value).replace(/[^\d.,]/g, '').match(/^(\d+)(?:[.,](\d{1,2}))?$/)
+  if (!m) return null
+  const minor = Number(m[1]) * 100 + Number((m[2] || '0').padEnd(2, '0'))
+  return minor > 0 ? minor : null
+}
+
+/** Stable short id (FNV-1a, base36) so item ids survive re-imports. */
+export function stableId(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0
+  return h.toString(36)
+}

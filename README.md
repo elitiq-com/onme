@@ -2,7 +2,7 @@
 
 Pick a budget and colors; ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
-**Mock data only.** Stores, products, prices and stock are invented. No network calls, no account, no backend. Everything you enter stays in your browser's `localStorage`.
+**Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
 
 ## Run it locally
 
@@ -26,7 +26,17 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+
+## Affiliate feeds (phase 2)
+
+```bash
+npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
+npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
+npm run feeds:clear    # remove the feed catalog, back to mock data
+```
+
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
 
 ## Update the mock catalog
 
@@ -62,7 +72,9 @@ Stores (`merchants`) have `shippingMinor` and `freeShippingOverMinor`; shipping 
 
 ```
 src/outfit-engine/   pure selection logic (no DOM): buildOutfit, revalidateOutfit, nextLook
-src/data/            catalog.json (mock)
+src/feed-import/     pure feed importer: adapters (Awin, Impact), normalizers, item builder
+src/data/            catalog.json (mock), catalog.feed.json (built from feeds, not committed)
+feeds/sources.json   which store feeds to import, and each store's shipping rules
 src/ui/              strings (he/en) and localStorage
 src/main.js          the page
 test/                Vitest tests
@@ -83,7 +95,7 @@ The build is plain static files with relative paths, so any static host works.
 
 ## Known limitations
 
-- Mock catalog (90 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
+- Until a network account and feed secret exist, the site runs on the mock catalog (90 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
 - Adults only (men / women). Kids and baby profiles from the prototype are deferred.
 - No dresses or jumpsuits replacing top + bottom yet.
@@ -101,3 +113,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/integration-feasibility.md`: official routes to real price / size / stock data (Zara/Inditex and others)
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
+- `docs/phase2-feeds.md`: how the feed import works and the sign-up steps

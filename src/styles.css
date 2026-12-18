@@ -161,3 +161,7 @@ legend { font-weight: 700; padding: 0 6px; }
 }
 @media (min-width: 561px) { .item .body { display: contents; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.photo { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+.out { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.datanote { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.radio-row label:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }

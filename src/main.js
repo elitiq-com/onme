@@ -1,5 +1,6 @@
 import './styles.css'
-import catalog from './data/catalog.json'
+import { catalog } from './data/index.js'
+import { clickId, trackedLink } from './ui/links.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
@@ -11,6 +12,8 @@ const HEX = {
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
 const BODY_FIELDS = ['height', 'weight', 'chest', 'waist', 'hips', 'inseam', 'foot']
 const merchantsById = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
+const isFeed = catalog.source === 'affiliate-feed' || catalog.source === 'sample-feed'
+const deptOk = (d) => catalog.departments.includes(d)
 
 const state = load()
 let t = makeT(state.lang)
@@ -32,7 +35,7 @@ const catName = (c) => t(`categories.${c}`)
 // ───────────────────────── engine input ─────────────────────────
 
 function engineInput() {
-  const p = state.profile || { department: 'men', sizes: {} }
+  const p = state.profile || { department: catalog.departments[0], sizes: {} }
   return {
     catalog,
     profile: { department: p.department, sizes: p.sizes || {}, fit: p.fit || null },
@@ -150,7 +153,7 @@ function renderShell() {
         <a class="ext" href="https://www.zara.com/il/he/" target="_blank" rel="noopener noreferrer">${esc(t('zara'))}</a>
       </section>
     </main>
-    <footer><p>${esc(t('demoNote'))} ${esc(t('disclosure'))}</p><p>Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} mock stores</p></footer>
+    <footer><p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p>Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
   wireShell()
@@ -230,7 +233,18 @@ function renderProfileChip() {
 
 // ───────────────────────── result ─────────────────────────
 
+function dataLine() {
+  if (catalog.source === 'mock') return t('dataMock')
+  if (catalog.source === 'sample-feed') return t('dataSample')
+  const date = new Date(catalog.oldestCheckedAt).toLocaleString(LANGS[state.lang].locale, { dateStyle: 'medium', timeStyle: 'short' })
+  return t('dataFeed', { stores: catalog.merchants.map((m) => m.name).join(', '), date })
+}
+const isStale = () => isFeed && Date.now() - new Date(catalog.oldestCheckedAt).getTime() > 48 * 3600 * 1000
+
 function pic(item) {
+  if (/^https:\/\//.test(item.image))
+    return `<img class="photo" loading="lazy" referrerpolicy="no-referrer" src="${esc(item.image)}" alt="${esc(itemName(item))}"
+      data-ph="images/placeholders/${esc(item.category)}.svg" data-ink="${HEX[item.colors[0]]}">`
   const src = esc(item.image)
   return `<span class="ph-wrap"><span class="ph" role="img" aria-label="${esc(itemName(item))}, ${esc(colorList(item.colors))}"
     style="background:${HEX[item.colors[0]]};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></span></span>`
@@ -257,6 +271,7 @@ function renderResult() {
   if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
   why.push(t('whyScore', { score: Math.round(o.score) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
+  const ref = clickId(o.key)
 
   el.innerHTML = `
     <div class="result-head">
@@ -264,6 +279,7 @@ function renderResult() {
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
+    ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale')) : ''}</p>` : ''}
     ${notice?.type === 'rebuilt' ? `<div class="notice" role="status">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
       o.swaps.length
@@ -282,7 +298,7 @@ function renderResult() {
         .map(({ item, size, sizeVerified, category }) => {
           const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
           return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
-            <div class="pic">${pic(item)}<span class="tag">${esc(t('mockStore'))}</span></div>
+            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
             <div class="body">
               <div class="cat">${esc(catName(category))}</div>
               <div class="name">${esc(itemName(item))}</div>
@@ -291,6 +307,8 @@ function renderResult() {
                 ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
                 <b>${money(item.priceMinor)}</b>
               </div>
+              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
+              ${isFeed && trackedLink(item, '') ? `<a class="out" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
             </div>
           </article>`
         })
@@ -302,6 +320,7 @@ function renderResult() {
       <span class="tot">${esc(t('total'))}</span><span class="tot">${money(o.totalMinor)}</span>
       <span class="tot muted" style="font-size:15px;font-weight:400">${esc(t('left'))}</span><span class="tot" style="font-size:15px">${money(o.remainingMinor)}</span>
     </div>
+    ${isFeed ? `<p class="datanote">${esc(t('commission'))}</p>` : ''}
     <div class="why"><b>${esc(t('why'))}</b><ul>${why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>
     <div class="actions-row">
       <button type="button" class="lime" data-act="like">♡ ${esc(t('like'))}</button>
@@ -309,7 +328,7 @@ function renderResult() {
       <button type="button" data-act="dislike">${esc(t('dislike'))}</button>
     </div>
     <div class="actions-row">
-      <button type="button" class="sim ghost" data-act="simulate">${esc(t('simulate'))} ${esc(shoe?.size ?? '')}</button>
+      <button type="button" class="sim ghost" data-act="simulate">${esc(t('simulate'))} ${esc(shoe?.size ?? '')} ${isFeed ? esc(t('simDemo')) : ''}</button>
       <button type="button" class="sim ghost" data-act="reset" ${Object.keys(stockOverride).length ? '' : 'disabled'}>${esc(t('resetStock'))}</button>
     </div>
   `
@@ -318,6 +337,13 @@ function renderResult() {
   sticky.classList.add('on')
   sticky.removeAttribute('aria-hidden')
   for (const b of document.querySelectorAll('[data-act]')) b.onclick = () => act(b.dataset.act)
+  // A fresh click id for every exit to a store (spec: money path).
+  for (const a of el.querySelectorAll('a.out'))
+    a.onclick = () => {
+      const item = o.items.find((x) => x.item.id === a.dataset.out)?.item
+      const href = item && trackedLink(item, clickId(o.key))
+      if (href) a.href = href
+    }
 }
 
 function renderError(el) {
@@ -443,7 +469,7 @@ function sizesFor(dept, category) {
 }
 
 function openProfile() {
-  const p = state.profile || { department: 'men', sizes: {}, fit: '', body: {} }
+  const p = state.profile || { department: catalog.departments[0], sizes: {}, fit: '', body: {} }
   const sizeSelect = (dept, c, val) =>
     `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
       .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
@@ -454,7 +480,7 @@ function openProfile() {
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
       <p class="muted" style="margin:0">${esc(t('profileIntro'))}</p>
       <fieldset><legend>${esc(t('dept'))}</legend><div class="radio-row">
-        ${['men', 'women'].map((d) => `<label><input type="radio" name="department" value="${d}" ${p.department === d ? 'checked' : ''}> ${esc(t(d))}</label>`).join('')}
+        ${['men', 'women'].map((d) => `<label title="${deptOk(d) ? '' : esc(t('deptUnavailable'))}"><input type="radio" name="department" value="${d}" ${p.department === d && deptOk(d) ? 'checked' : ''} ${deptOk(d) ? '' : 'disabled'}> ${esc(t(d))}${deptOk(d) ? '' : ` <small>· ${esc(t('deptUnavailable'))}</small>`}</label>`).join('')}
       </div></fieldset>
       <fieldset><legend>${esc(t('sizesTitle'))}</legend>
         <div class="grid2" id="sizeGrid">${sizesBlock(p.department, p.sizes)}</div>
@@ -486,7 +512,7 @@ function openProfile() {
         e.preventDefault()
         const d = new FormData(form)
         state.profile = {
-          department: d.get('department') || 'men',
+          department: d.get('department') || catalog.departments[0],
           sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
@@ -497,7 +523,7 @@ function openProfile() {
       const skip = $('#btnSkip')
       if (skip)
         skip.onclick = () => {
-          state.profile = { department: new FormData(form).get('department') || 'men', sizes: {}, fit: '', body: {}, skipped: true }
+          state.profile = { department: new FormData(form).get('department') || catalog.departments[0], sizes: {}, fit: '', body: {}, skipped: true }
           afterProfile()
         }
       const clr = $('#btnClear')
@@ -555,4 +581,18 @@ function openSaved() {
 // ───────────────────────── start ─────────────────────────
 
 renderShell()
-if (!state.profile) openProfile()
+// Broken real image → tinted placeholder silhouette.
+document.addEventListener(
+  'error',
+  (e) => {
+    const img = e.target
+    if (img.tagName !== 'IMG' || !img.dataset.ph) return
+    const span = document.createElement('span')
+    span.className = 'ph-wrap'
+    span.innerHTML = `<span class="ph" role="img" aria-label="${esc(img.alt)}" style="background:${img.dataset.ink};-webkit-mask-image:url('${img.dataset.ph}');mask-image:url('${img.dataset.ph}')"></span>`
+    img.replaceWith(span)
+  },
+  true,
+)
+
+if (!state.profile || !deptOk(state.profile.department)) openProfile()

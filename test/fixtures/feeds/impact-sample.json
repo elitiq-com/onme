@@ -1,0 +1,613 @@
+{
+  "Items": [
+    {
+      "Id": "IS-0-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-0-S",
+      "Name": "Linen shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-0",
+      "ImageUrl": "https://example.com/img/sample-south/0.jpg",
+      "CurrentPrice": 119.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "S",
+      "Colors": [
+        "White"
+      ],
+      "ItemGroupId": "IS-0",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-0-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-0-M",
+      "Name": "Linen shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-0",
+      "ImageUrl": "https://example.com/img/sample-south/0.jpg",
+      "CurrentPrice": 119.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "M",
+      "Colors": [
+        "White"
+      ],
+      "ItemGroupId": "IS-0",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-0-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-0-L",
+      "Name": "Linen shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-0",
+      "ImageUrl": "https://example.com/img/sample-south/0.jpg",
+      "CurrentPrice": 119.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "L",
+      "Colors": [
+        "White"
+      ],
+      "ItemGroupId": "IS-0",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-1-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-1-36",
+      "Name": "Linen trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-1",
+      "ImageUrl": "https://example.com/img/sample-south/1.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "36",
+      "Colors": [
+        "Beige"
+      ],
+      "ItemGroupId": "IS-1",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-1-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-1-38",
+      "Name": "Linen trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-1",
+      "ImageUrl": "https://example.com/img/sample-south/1.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "PreOrder",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "38",
+      "Colors": [
+        "Beige"
+      ],
+      "ItemGroupId": "IS-1",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-1-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-1-40",
+      "Name": "Linen trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-1",
+      "ImageUrl": "https://example.com/img/sample-south/1.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "40",
+      "Colors": [
+        "Beige"
+      ],
+      "ItemGroupId": "IS-1",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-2-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-2-37",
+      "Name": "Strappy sandals",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-2",
+      "ImageUrl": "https://example.com/img/sample-south/2.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "37",
+      "Colors": [
+        "Brown"
+      ],
+      "ItemGroupId": "IS-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-2-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-2-38",
+      "Name": "Strappy sandals",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-2",
+      "ImageUrl": "https://example.com/img/sample-south/2.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "38",
+      "Colors": [
+        "Brown"
+      ],
+      "ItemGroupId": "IS-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-2-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-2-39",
+      "Name": "Strappy sandals",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-2",
+      "ImageUrl": "https://example.com/img/sample-south/2.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "PreOrder",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "39",
+      "Colors": [
+        "Brown"
+      ],
+      "ItemGroupId": "IS-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-2-3",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-2-40",
+      "Name": "Strappy sandals",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-2",
+      "ImageUrl": "https://example.com/img/sample-south/2.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "40",
+      "Colors": [
+        "Brown"
+      ],
+      "ItemGroupId": "IS-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-3-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-3-S",
+      "Name": "Quilted jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-3",
+      "ImageUrl": "https://example.com/img/sample-south/3.jpg",
+      "CurrentPrice": 259.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "S",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-3",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-3-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-3-M",
+      "Name": "Quilted jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-3",
+      "ImageUrl": "https://example.com/img/sample-south/3.jpg",
+      "CurrentPrice": 259.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "M",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-3",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-3-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-3-L",
+      "Name": "Quilted jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-3",
+      "ImageUrl": "https://example.com/img/sample-south/3.jpg",
+      "CurrentPrice": 259.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "L",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-3",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-4-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-4-One Size",
+      "Name": "Straw tote",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-4",
+      "ImageUrl": "https://example.com/img/sample-south/4.jpg",
+      "CurrentPrice": 119.9,
+      "Currency": "ILS",
+      "StockAvailability": "BackOrder",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Accessories",
+      "Size": "One Size",
+      "Colors": [
+        "Beige"
+      ],
+      "ItemGroupId": "IS-4",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-5-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-5-M",
+      "Name": "Polo shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-5",
+      "ImageUrl": "https://example.com/img/sample-south/5.jpg",
+      "CurrentPrice": 109.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "M",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IS-5",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-5-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-5-L",
+      "Name": "Polo shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-5",
+      "ImageUrl": "https://example.com/img/sample-south/5.jpg",
+      "CurrentPrice": 109.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "L",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IS-5",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-5-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-5-XL",
+      "Name": "Polo shirt",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-5",
+      "ImageUrl": "https://example.com/img/sample-south/5.jpg",
+      "CurrentPrice": 109.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Tops",
+      "Size": "XL",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IS-5",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-6-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-6-46",
+      "Name": "Cargo trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-6",
+      "ImageUrl": "https://example.com/img/sample-south/6.jpg",
+      "CurrentPrice": 169.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "46",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-6",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-6-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-6-48",
+      "Name": "Cargo trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-6",
+      "ImageUrl": "https://example.com/img/sample-south/6.jpg",
+      "CurrentPrice": 169.9,
+      "Currency": "ILS",
+      "StockAvailability": "LimitedAvailability",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "48",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-6",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-6-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-6-50",
+      "Name": "Cargo trousers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-6",
+      "ImageUrl": "https://example.com/img/sample-south/6.jpg",
+      "CurrentPrice": 169.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Bottoms",
+      "Size": "50",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IS-6",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-7-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-7-42",
+      "Name": "Running sneakers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-7",
+      "ImageUrl": "https://example.com/img/sample-south/7.jpg",
+      "CurrentPrice": 279.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "42",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-7",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-7-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-7-43",
+      "Name": "Running sneakers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-7",
+      "ImageUrl": "https://example.com/img/sample-south/7.jpg",
+      "CurrentPrice": 279.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "43",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-7",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-7-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-7-44",
+      "Name": "Running sneakers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-7",
+      "ImageUrl": "https://example.com/img/sample-south/7.jpg",
+      "CurrentPrice": 279.9,
+      "Currency": "ILS",
+      "StockAvailability": "PreOrder",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "44",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-7",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-7-3",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-7-45",
+      "Name": "Running sneakers",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-7",
+      "ImageUrl": "https://example.com/img/sample-south/7.jpg",
+      "CurrentPrice": 279.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Shoes",
+      "Size": "45",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-7",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-8-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-8-One Size",
+      "Name": "Baseball cap",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-8",
+      "ImageUrl": "https://example.com/img/sample-south/8.jpg",
+      "CurrentPrice": 59.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Adult",
+      "Category": "Accessories",
+      "Size": "One Size",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IS-8",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-9-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-9-M",
+      "Name": "Zip hoodie jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-9",
+      "ImageUrl": "https://example.com/img/sample-south/9.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "M",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-9",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-9-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-9-L",
+      "Name": "Zip hoodie jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-9",
+      "ImageUrl": "https://example.com/img/sample-south/9.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "PreOrder",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "L",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-9",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-9-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-9-XL",
+      "Name": "Zip hoodie jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-9",
+      "ImageUrl": "https://example.com/img/sample-south/9.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Male",
+      "AgeGroup": "Adult",
+      "Category": "Outerwear",
+      "Size": "XL",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IS-9",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-10-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-10-M",
+      "Name": "Kids rain jacket",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-10",
+      "ImageUrl": "https://example.com/img/sample-south/10.jpg",
+      "CurrentPrice": 99.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Tops",
+      "Size": "M",
+      "Colors": [
+        "Red"
+      ],
+      "ItemGroupId": "IS-10",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    }
+  ]
+}

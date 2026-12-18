@@ -74,7 +74,7 @@ function normPrefs(prefs = {}) {
     budgetMinor: prefs.budgetMinor,
     colors: [...new Set(prefs.colors || [])],
     colorMode: prefs.colorMode === 'prefer' ? 'prefer' : 'only',
-    forbiddenColors: prefs.forbiddenColors || [],
+    forbiddenColors: [...new Set(prefs.forbiddenColors || [])],
     saleOnly: prefs.saleOnly === true,
     mode: prefs.mode === 'basic' ? 'basic' : 'full',
     occasion: prefs.occasion || null,
@@ -152,20 +152,18 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
   for (const category of MODES[prefs.mode]) {
     const size = sizeFor(category, profile)
     // A missing or invalid price is never treated as zero (spec §04 step 3).
-    const available = catalog.items.filter(
-      (i) =>
-        i.department === dept &&
-        i.category === category &&
-        Number.isInteger(i.priceMinor) &&
-        i.priceMinor > 0 &&
-        merchants[i.merchantId] &&
-        !i.colors.some((c) => prefs.forbiddenColors.includes(c)),
+    const availableItems = catalog.items.filter(
+      (i) => i.department === dept && i.category === category && Number.isInteger(i.priceMinor) && i.priceMinor > 0 && merchants[i.merchantId],
     )
-    if (!available.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
-    const base = prefs.saleOnly ? available.filter((i) => savingOf(i) > 0) : available
-    if (!base.length) return { error: { code: ERRORS.NO_SALE_ITEMS, category } }
-    const colored = prefs.colorMode === 'only' && prefs.colors.length ? base.filter((i) => hasColor(i, prefs.colors)) : base
-    if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+    if (!availableItems.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    // Clearing avoided colors must still respect the sale-only filter.
+    const listed = prefs.saleOnly ? availableItems.filter((i) => savingOf(i) > 0) : availableItems
+    if (!listed.length) return { error: { code: ERRORS.NO_SALE_ITEMS, category } }
+    const base = listed.filter((i) => !hasColor(i, prefs.forbiddenColors))
+    if (!base.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+    const only = prefs.colorMode === 'only' && prefs.colors.length > 0
+    const matchesColor = (i) => !only || hasColor(i, prefs.colors)
+    const colored = only ? base.filter(matchesColor) : base
     const sortKey = (a, b) => b._s - a._s || a.priceMinor - b.priceMinor || (a.id < b.id ? -1 : 1)
     const made = colored
       .filter((i) => madeInSize(i, size))
@@ -173,8 +171,14 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
       .sort(sortKey)
     const inStock = made.filter((i) => stockOf(i, size, stockOverride) > 0)
     if (!inStock.length) {
-      const otherColors = base.some((i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0)
-      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors && colored !== base } }
+      // Would clearing exclusions restore a matching item in this size?
+      const available = (i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0
+      if (base.length < listed.length && listed.some((i) => matchesColor(i) && available(i))) {
+        return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+      }
+      if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+      const otherColors = only && base.some(available)
+      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors } }
     }
     slots.push({ category, size, made: made.slice(0, MAX_CANDIDATES_PER_CATEGORY), inStock: inStock.slice(0, MAX_CANDIDATES_PER_CATEGORY) })
   }
@@ -377,7 +381,9 @@ export function revalidateOutfit(input, outfit) {
   const oldPrice = new Map(outfit.items.map((x) => [x.item.id, x.item.priceMinor]))
   const sameShape = outfit.items.length === slots.length && outfit.items.every((x, k) => x.category === slots[k].category)
 
-  if (sameShape) {
+  // Rebuild for a changed color constraint so it isn't reported as a stock swap.
+  const hasAvoidedColor = outfit.items.some(({ item }) => hasColor(byId.get(item.id) ?? item, prefs.forbiddenColors))
+  if (sameShape && !hasAvoidedColor) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
     const saleEnded = (i) => prefs.saleOnly && savingOf(i) === 0

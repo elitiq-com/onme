@@ -16,10 +16,14 @@ export function formatAsOf(value, locale) {
 // apply() activates the waiting worker; the page reloads once it has taken over.
 export function registerWorker({ onUpdate, nav = navigator, reload = () => location.reload() } = {}) {
   if (!('serviceWorker' in nav)) return null
-  const hadController = !!nav.serviceWorker.controller
+  let hadController = !!nav.serviceWorker.controller
   let reloading = false
   nav.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading) return // first install: nothing to refresh
+    if (!nav.serviceWorker.controller || reloading) return
+    if (!hadController) {
+      hadController = true
+      return // first install: nothing to refresh
+    }
     reloading = true
     reload()
   })

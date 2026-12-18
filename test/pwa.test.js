@@ -197,6 +197,28 @@ describe('offline notice and update flow', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
+  it('reloads a tab opened before first install when a later update takes control', async () => {
+    const { nav, sw, reg } = fakeNav(null)
+    const onUpdate = vi.fn()
+    const reload = vi.fn()
+    await registerWorker({ onUpdate, nav, reload })
+    sw.controller = {}
+    sw.dispatchEvent(new Event('controllerchange'))
+    expect(reload).not.toHaveBeenCalled()
+
+    const update = Object.assign(new EventTarget(), { state: 'installing', postMessage: vi.fn() })
+    reg.installing = update
+    reg.dispatchEvent(new Event('updatefound'))
+    update.state = 'installed'
+    update.dispatchEvent(new Event('statechange'))
+    expect(onUpdate).toHaveBeenCalledTimes(1)
+    onUpdate.mock.calls[0][0]()
+    expect(update.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' })
+    sw.controller = update
+    sw.dispatchEvent(new Event('controllerchange'))
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('does nothing without service worker support', () => {
     expect(registerWorker({ onUpdate: vi.fn(), nav: {} })).toBeNull()
   })

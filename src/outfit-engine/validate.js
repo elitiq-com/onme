@@ -1,4 +1,4 @@
-import { CATEGORIES, COLORS, DEPARTMENTS, FITS, ONE_SIZE, STYLES } from './constants.js'
+import { COLORS, DEPARTMENTS, FITS, ITEM_CATEGORIES, ONE_SIZE, STYLES } from './constants.js'
 
 /**
  * Returns a list of human-readable problems with a catalog. Empty list = valid.
@@ -23,7 +23,7 @@ export function validateCatalog(catalog) {
     if (!i.id || ids.has(i.id)) problems.push(`${at}: id missing or duplicated`)
     ids.add(i.id)
     if (!i.name) problems.push(`${at}: name missing`)
-    if (!CATEGORIES.includes(i.category)) problems.push(`${at}: unknown category "${i.category}"`)
+    if (!ITEM_CATEGORIES.includes(i.category)) problems.push(`${at}: unknown category "${i.category}"`)
     if (!DEPARTMENTS.includes(i.department)) problems.push(`${at}: unknown department "${i.department}"`)
     if (!merchantIds.has(i.merchantId)) problems.push(`${at}: unknown merchantId "${i.merchantId}"`)
     if (!Number.isInteger(i.priceMinor) || i.priceMinor <= 0) problems.push(`${at}: priceMinor must be a positive integer (agorot)`)

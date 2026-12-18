@@ -1,7 +1,7 @@
 import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
 
@@ -42,6 +42,7 @@ function engineInput() {
     prefs: {
       budgetMinor: Math.round(Number(state.prefs.budget) * 100),
       colors: state.prefs.colors,
+      forbiddenColors: state.prefs.avoidColors,
       colorMode: state.prefs.colorMode,
       mode: state.prefs.mode,
       occasion: state.prefs.occasion || null,
@@ -119,8 +120,11 @@ function renderShell() {
           <div class="field">
             <span class="label" id="lblColors">${esc(t('colors'))} <small>· ${esc(t('colorsHint'))}</small></span>
             <div class="chips" role="group" aria-labelledby="lblColors">
-              ${COLORS.map((c) => `<button type="button" class="chip" data-color="${c}"><i aria-hidden="true" style="background:${HEX[c]}"></i>${esc(t(`colorNames.${c}`))}</button>`).join('')}
+              ${COLORS.map(
+                (c) => `<span class="chip-pair"><button type="button" class="chip" data-color="${c}"><i aria-hidden="true" style="background:${HEX[c]}"></i><span class="cname">${esc(t(`colorNames.${c}`))}</span><span class="visually-hidden" data-avoided-state></span></button><button type="button" class="avoid" data-avoid="${c}" title="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}" aria-label="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}">⊘</button></span>`,
+              ).join('')}
             </div>
+            <p class="hint" id="avoidHint"><small>${esc(t('avoidHint'))}</small></p>
           </div>
 
           <div class="field">
@@ -205,6 +209,18 @@ function wireShell() {
       const c = b.dataset.color
       const cs = state.prefs.colors
       state.prefs.colors = cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]
+      // A color is never both liked and avoided (D33): liking it lifts the avoidance.
+      state.prefs.avoidColors = state.prefs.avoidColors.filter((x) => x !== c || !state.prefs.colors.includes(c))
+      save(state)
+      syncPrefs()
+      recomputeSoon()
+    }
+  for (const b of document.querySelectorAll('[data-avoid]'))
+    b.onclick = () => {
+      const c = b.dataset.avoid
+      const av = state.prefs.avoidColors
+      state.prefs.avoidColors = av.includes(c) ? av.filter((x) => x !== c) : [...av, c]
+      if (state.prefs.avoidColors.includes(c)) state.prefs.colors = state.prefs.colors.filter((x) => x !== c)
       save(state)
       syncPrefs()
       recomputeSoon()
@@ -221,7 +237,13 @@ function wireShell() {
 function syncPrefs() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.prefs.mode))
   for (const b of document.querySelectorAll('[data-cmode]')) b.setAttribute('aria-pressed', String(b.dataset.cmode === state.prefs.colorMode))
-  for (const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
+  for (const b of document.querySelectorAll('[data-color]')) {
+    const avoided = state.prefs.avoidColors.includes(b.dataset.color)
+    b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
+    b.classList.toggle('avoided', avoided)
+    b.querySelector('[data-avoided-state]').textContent = avoided ? ` (${t('avoidedState')})` : ''
+  }
+  for (const b of document.querySelectorAll('[data-avoid]')) b.setAttribute('aria-pressed', String(state.prefs.avoidColors.includes(b.dataset.avoid)))
   $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
 }
 
@@ -229,7 +251,7 @@ function renderProfileChip() {
   const p = state.profile
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
-  const sizes = ['top', 'bottom', 'outerwear', 'shoes'].map((c) => p.sizes?.[c]).filter(Boolean)
+  const sizes = SIZED_CATEGORIES.map((c) => p.sizes?.[c]).filter(Boolean)
   el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
 }
 
@@ -305,17 +327,20 @@ function drawResult(el, sticky) {
   if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
   if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
   why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: o.stores.length }))
-  if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
+  // Name the pieces without a saved size: a profile can lack just one (for example the dress size).
+  const unverified = o.items.filter((x) => !x.sizeVerified)
+  if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(', ') }))
   why.push(t('whyScore', { score: Math.round(o.score) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
   const ref = clickId(o.key)
 
   el.innerHTML = `
     <div class="result-head">
-      <h2 id="resultTitle" tabindex="-1">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('items'))}</h2>
+      <h2 id="resultTitle" tabindex="-1">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('pieces'))}</h2>
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
+    ${o.items.some((x) => x.category === ONE_PIECE) ? `<p class="datanote">${esc(t('onePieceNote', { n: o.items.length, m: o.items.length + 1 }))}</p>` : ''}
     ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale')) : ''}</p>` : ''}
     ${notice?.type === 'rebuilt' ? `<div class="notice">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
@@ -395,6 +420,7 @@ function renderError(el) {
   }
   const fixes = []
   if (e.code === 'COLOR_NO_MATCH' || (e.code === 'SIZE_UNAVAILABLE' && e.availableInOtherColors)) fixes.push(`<button type="button" data-fix="prefer">${esc(t('fixPrefer'))}</button>`)
+  if (e.code === 'COLOR_AVOIDED') fixes.push(`<button type="button" data-fix="unavoid">${esc(t('fixUnavoid'))}</button>`)
   if (e.code === 'SIZE_UNAVAILABLE') fixes.push(`<button type="button" data-fix="sizes">${esc(t('fixSizes'))}</button>`)
   if (e.code === 'SIZE_UNAVAILABLE' && Object.keys(stockOverride).length) fixes.push(`<button type="button" data-fix="reset">${esc(t('resetStock'))}</button>`)
   let basicNote = ''
@@ -415,6 +441,7 @@ function renderError(el) {
       const f = b.dataset.fix
       if (f === 'prefer') state.prefs.colorMode = 'prefer'
       if (f === 'basic') state.prefs.mode = 'basic'
+      if (f === 'unavoid') state.prefs.avoidColors = []
       if (f === 'reset') stockOverride = {}
       if (f === 'sizes') return openProfile()
       save(state)
@@ -530,7 +557,7 @@ function openProfile() {
     `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
       .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
       .join('')}</select></label>`
-  const sizesBlock = (dept, sizes) => ['top', 'bottom', 'outerwear', 'shoes'].map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.filter((c) => sizesFor(dept, c).length).map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
   openDialog(
     `<form class="dlg" id="profileForm" method="dialog">
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
@@ -569,7 +596,7 @@ function openProfile() {
         const d = new FormData(form)
         state.profile = {
           department: d.get('department') || catalog.departments[0],
-          sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
+          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, d.get(`size_${c}`) || ''])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),

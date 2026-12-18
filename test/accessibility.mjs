@@ -91,12 +91,16 @@ for (const lang of ['he', 'en']) {
       const name = t(`colorNames.${color}`)
       const chip = page.getByRole('button', { name, exact: true, pressed: false })
       assert.equal(await chip.innerText(), name)
+      await tab(`[data-avoid=${color}]`)
+      assert.ok(await page.getByRole('button', { name: t('avoidColor', { color: name }), exact: true, pressed: false }).isVisible())
     }
+    await tab('[data-color=red]', true)
     const redMark = () => page.locator('[data-color=red] i').evaluate((dot) => getComputedStyle(dot, '::after').content)
     assert.equal(await redMark(), 'none')
     await press('Space') // red has no matching top
     assert.ok(await page.getByRole('button', { name: t('colorNames.red'), exact: true, pressed: true }).isVisible())
     assert.match(await redMark(), /✓/)
+    await tab('[data-avoid=red]')
     await tab('[data-cmode=only]')
     await tab('[data-cmode=prefer]')
     await tab('#occasion')
@@ -159,7 +163,7 @@ test('Desktop guest can correct the budget without losing focus', { timeout: 300
   await page.keyboard.press('Enter')
   await page.waitForSelector('#btnSizes:focus')
   const tabTo = async (selector, key = 'Tab') => {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 60; i++) {
       await page.keyboard.press(key)
       if (await page.locator(`${selector}:focus`).count()) return
     }

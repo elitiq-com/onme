@@ -5,12 +5,16 @@
 // revalidateOutfit() re-checks a shown outfit after stock/price changes and swaps
 //                   only the items that broke (spec §12 "changing stock").
 // nextLook()        picks the next ranked outfit that differs by ≥2 items (spec §04 step 5).
+//
+// A look follows one of two recipes (decision D34): top + bottom, or one dress/jumpsuit
+// instead of both (one piece fewer). Both are searched and ranked together by the same score.
 import {
   BEAM_WIDTH,
   ERRORS,
   MAX_CANDIDATES_PER_CATEGORY,
   MODES,
   NEUTRALS,
+  ONE_PIECE,
   ONE_SIZE,
   SWAP_REASONS,
   WEIGHTS,
@@ -67,7 +71,7 @@ function normPrefs(prefs = {}) {
     budgetMinor: prefs.budgetMinor,
     colors: [...new Set(prefs.colors || [])],
     colorMode: prefs.colorMode === 'prefer' ? 'prefer' : 'only',
-    forbiddenColors: prefs.forbiddenColors || [],
+    forbiddenColors: [...new Set(prefs.forbiddenColors || [])],
     mode: prefs.mode === 'basic' ? 'basic' : 'full',
     occasion: prefs.occasion || null,
   }
@@ -130,10 +134,10 @@ export function scoreOutfit(items, ctx, cost = costOf(items, ctx.merchants)) {
 // ───────────────────────── candidates ─────────────────────────
 
 /**
- * Filters the catalog per category. Returns either { slots } or { error }.
+ * Filters the catalog per category of one recipe. Returns either { slots, ctx } or { error }.
  * Each slot has: made (made in the size, stock ignored) and inStock.
  */
-function prepare({ catalog, profile, prefs, stockOverride, taste }) {
+function prepare({ catalog, profile, prefs, stockOverride, taste }, categories = MODES[prefs.mode]) {
   const merchants = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
   const ctx = { prefs, profile, taste: taste || {}, merchants, stockOverride }
   if (!Number.isInteger(prefs.budgetMinor) || prefs.budgetMinor <= 0) {
@@ -141,21 +145,21 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
   }
   const dept = profile?.department || 'men'
   const slots = []
-  for (const category of MODES[prefs.mode]) {
+  for (const category of categories) {
     const size = sizeFor(category, profile)
     // A missing or invalid price is never treated as zero (spec §04 step 3).
-    const base = catalog.items.filter(
-      (i) =>
-        i.department === dept &&
-        i.category === category &&
-        Number.isInteger(i.priceMinor) &&
-        i.priceMinor > 0 &&
-        merchants[i.merchantId] &&
-        !i.colors.some((c) => prefs.forbiddenColors.includes(c)),
+    const listed = catalog.items.filter(
+      (i) => i.department === dept && i.category === category && Number.isInteger(i.priceMinor) && i.priceMinor > 0 && merchants[i.merchantId],
     )
-    if (!base.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
-    const colored = prefs.colorMode === 'only' && prefs.colors.length ? base.filter((i) => hasColor(i, prefs.colors)) : base
-    if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+    const base = listed.filter((i) => !hasColor(i, prefs.forbiddenColors))
+    if (!base.length) {
+      // Say so when the avoided colors, not the catalog, are what empties the category.
+      if (listed.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+      return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    }
+    const only = prefs.colorMode === 'only' && prefs.colors.length > 0
+    const matchesColor = (i) => !only || hasColor(i, prefs.colors)
+    const colored = only ? base.filter(matchesColor) : base
     const sortKey = (a, b) => b._s - a._s || a.priceMinor - b.priceMinor || (a.id < b.id ? -1 : 1)
     const made = colored
       .filter((i) => madeInSize(i, size))
@@ -163,12 +167,34 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
       .sort(sortKey)
     const inStock = made.filter((i) => stockOf(i, size, stockOverride) > 0)
     if (!inStock.length) {
-      const otherColors = base.some((i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0)
-      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors && colored !== base } }
+      // Would clearing exclusions restore a matching item in this size?
+      const available = (i) => madeInSize(i, size) && stockOf(i, size, stockOverride) > 0
+      if (base.length < listed.length && listed.some((i) => matchesColor(i) && available(i))) {
+        return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
+      }
+      if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
+      const otherColors = only && base.some(available)
+      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors } }
     }
     slots.push({ category, size, made: made.slice(0, MAX_CANDIDATES_PER_CATEGORY), inStock: inStock.slice(0, MAX_CANDIDATES_PER_CATEGORY) })
   }
   return { slots, ctx }
+}
+
+/**
+ * Every recipe the catalog can fill for this request (decision D34): the standard one
+ * (top + bottom + …) and the same look with one dress/jumpsuit in place of top + bottom.
+ * Returns { recipes: [slots, …], ctx } or { error }.
+ * Only the standard recipe reports a shortage. The one-piece recipe is optional, so a
+ * missing dress (none in the catalog, color, size or stock) is never an error, and a
+ * dress can still make a look when top or bottom cannot be had.
+ */
+function prepareRecipes(input) {
+  const standard = prepare(input)
+  const onePiece = prepare(input, [ONE_PIECE, ...MODES[input.prefs.mode].filter((c) => c !== 'top' && c !== 'bottom')])
+  const found = [standard, onePiece].filter((p) => !p.error)
+  if (!found.length) return { error: standard.error }
+  return { recipes: found.map((p) => p.slots), ctx: found[0].ctx }
 }
 
 // ───────────────────────── search ─────────────────────────
@@ -222,6 +248,26 @@ function cheapest(lists, ctx) {
     }
   }
   walk(0, 0)
+  return best
+}
+
+/** Beam search over every recipe, merged best first. Each outfit carries the slots it was built from. */
+function rankRecipes(recipes, ctx, listOf) {
+  return recipes
+    .flatMap((slots) => beamSearch(slots.map(listOf), ctx).map((o) => ({ ...o, slots })))
+    .sort((a, b) => b.score - a.score || a.cost.totalMinor - b.cost.totalMinor)
+}
+
+/** The cheapest in-stock outfit of any recipe, with the slots it was built from. */
+function cheapestOf(recipes, ctx) {
+  let best = null
+  for (const slots of recipes) {
+    const c = cheapest(
+      slots.map((s) => s.inStock),
+      ctx,
+    )
+    if (c && (!best || c.cost.totalMinor < best.cost.totalMinor)) best = { ...c, slots }
+  }
   return best
 }
 
@@ -279,7 +325,7 @@ function finish(items, slots, ctx, swaps = []) {
 /**
  * @param {object} input
  * @param {object} input.catalog   { merchants: [...], items: [...] }
- * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear }, fit } – sizes may be missing
+ * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear, onepiece }, fit } – sizes may be missing
  * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, mode: 'full'|'basic', occasion }
  * @param {object} [input.stockOverride] { itemId: { size: stock } }
  * @param {object} [input.taste]   { itemId: -8..8 } learned likes/dislikes
@@ -287,44 +333,35 @@ function finish(items, slots, ctx, swaps = []) {
  */
 export function buildOutfit(input) {
   const prefs = normPrefs(input.prefs)
-  const prep = prepare({ ...input, prefs })
+  const prep = prepareRecipes({ ...input, prefs })
   if (prep.error) return { ok: false, error: prep.error }
-  const { slots, ctx } = prep
+  const { recipes, ctx } = prep
 
-  // 1. Ideal ranking: items made in the exact size, stock ignored.
-  const ideal = beamSearch(
-    slots.map((s) => s.made),
-    ctx,
-  )
+  // 1. Ideal ranking: items made in the exact size, stock ignored. Every recipe competes in one list.
+  const ideal = rankRecipes(recipes, ctx, (s) => s.made)
   // 2. Repair: swap the ones that are out of stock in that size.
   const ranked = []
   const seen = new Set()
   const broken = (item, slot) => stockOf(item, slot.size, ctx.stockOverride) <= 0
   for (const o of ideal.slice(0, 40)) {
-    const r = repair(o.items, slots, ctx, broken, () => SWAP_REASONS.SIZE_OUT_OF_STOCK)
+    const r = repair(o.items, o.slots, ctx, broken, () => SWAP_REASONS.SIZE_OUT_OF_STOCK)
     if (!r.ok) continue
-    const out = finish(r.items, slots, ctx, r.swaps)
+    const out = finish(r.items, o.slots, ctx, r.swaps)
     if (seen.has(out.key)) continue
     seen.add(out.key)
     ranked.push(out)
   }
   // 3. Nothing repairable: search in-stock items directly.
   if (!ranked.length) {
-    for (const o of beamSearch(
-      slots.map((s) => s.inStock),
-      ctx,
-    )) {
-      const out = finish(o.items, slots, ctx)
+    for (const o of rankRecipes(recipes, ctx, (s) => s.inStock)) {
+      const out = finish(o.items, o.slots, ctx)
       if (!seen.has(out.key)) seen.add(out.key) && ranked.push(out)
     }
   }
   // 4. Widen the search before declaring a shortage (spec §04 step 2).
   if (!ranked.length) {
-    const c = cheapest(
-      slots.map((s) => s.inStock),
-      ctx,
-    )
-    if (c && c.cost.totalMinor <= prefs.budgetMinor) ranked.push(finish(c.items, slots, ctx))
+    const c = cheapestOf(recipes, ctx)
+    if (c && c.cost.totalMinor <= prefs.budgetMinor) ranked.push(finish(c.items, c.slots, ctx))
     else return { ok: false, error: budgetError(c, input, prefs) }
   }
   return { ok: true, outfit: ranked[0], ranked }
@@ -339,13 +376,10 @@ function budgetError(cheapestFull, input, prefs) {
     mode: prefs.mode,
   }
   if (prefs.mode === 'full') {
-    // Spec §04: offer the 3-piece basic look, never raise the budget silently.
-    const basic = prepare({ ...input, prefs: { ...prefs, mode: 'basic' } })
+    // Spec §04: offer the basic look (3 pieces, or 2 with a dress), never raise the budget silently.
+    const basic = prepareRecipes({ ...input, prefs: { ...prefs, mode: 'basic' } })
     if (!basic.error) {
-      const c = cheapest(
-        basic.slots.map((s) => s.inStock),
-        basic.ctx,
-      )
+      const c = cheapestOf(basic.recipes, basic.ctx)
       error.basicCheapestMinor = c.cost.totalMinor
       error.basicFits = c.cost.totalMinor <= prefs.budgetMinor
     }
@@ -360,14 +394,17 @@ function budgetError(cheapestFull, input, prefs) {
  */
 export function revalidateOutfit(input, outfit) {
   const prefs = normPrefs(input.prefs)
-  const prep = prepare({ ...input, prefs })
+  const prep = prepareRecipes({ ...input, prefs })
   if (prep.error) return { ok: false, error: prep.error }
-  const { slots, ctx } = prep
+  const { recipes, ctx } = prep
   const byId = new Map(input.catalog.items.map((i) => [i.id, i]))
   const oldPrice = new Map(outfit.items.map((x) => [x.item.id, x.item.priceMinor]))
-  const sameShape = outfit.items.length === slots.length && outfit.items.every((x, k) => x.category === slots[k].category)
+  // The outfit keeps its own recipe (a dress is swapped for a dress). If that recipe can no longer be built, start fresh.
+  const slots = recipes.find((s) => outfit.items.length === s.length && outfit.items.every((x, k) => x.category === s[k].category))
 
-  if (sameShape) {
+  // Rebuild for a changed color constraint so it isn't reported as a stock swap.
+  const hasAvoidedColor = outfit.items.some(({ item }) => hasColor(byId.get(item.id) ?? item, prefs.forbiddenColors))
+  if (slots && !hasAvoidedColor) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
     const reason = (i) => (i._removed ? SWAP_REASONS.ITEM_REMOVED : SWAP_REASONS.SIZE_OUT_OF_STOCK)
@@ -398,13 +435,19 @@ export function revalidateOutfit(input, outfit) {
 
 /**
  * Spec §04 step 5: "another look" replaces at least two items when possible.
+ * A dress in place of top + bottom (or the reverse) replaces two pieces, though it adds only one.
  * @param ranked  outfits from buildOutfit
  * @param current the outfit on screen
  * @param shownKeys keys already shown in this session (skipped while others remain)
  */
 export function nextLook(ranked, current, shownKeys = new Set()) {
   const ids = new Set(current.items.map((x) => x.item.id))
-  const diff = (o) => o.items.filter((x) => !ids.has(x.item.id)).length
+  const diff = (o) => {
+    const next = new Set(o.items.map((x) => x.item.id))
+    const added = o.items.filter((x) => !ids.has(x.item.id)).length
+    const dropped = current.items.filter((x) => !next.has(x.item.id)).length
+    return Math.max(added, dropped)
+  }
   const fresh = ranked.filter((o) => o.key !== current.key && !shownKeys.has(o.key))
   const pool = fresh.length ? fresh : ranked.filter((o) => o.key !== current.key)
   return pool.find((o) => diff(o) >= 2) || pool[0] || null

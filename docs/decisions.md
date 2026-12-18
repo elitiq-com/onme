@@ -36,3 +36,4 @@ Defaults picked where the spec or brief left a gap. Change any of them by editin
 | D30 | One price per item: the highest across its sizes. | A look must never cost more than shown. | `build.js` |
 | D31 | A department is offered only with ≥3 items in each of the 5 categories. | Below that the engine cannot give a real choice or "another look". | `build.js` `MIN_PER_CATEGORY` |
 | D32 | A fresh random click id per click-out (`clickref` for Awin, `subId1` for Impact), with no personal data. | Spec "money path". | `src/ui/links.js` |
+| D33 | Focus the result heading on explicit build or when a focused action disappears. Otherwise preserve focus and announce a short update. | Keyboard users can review a new result or keep changing preferences without hearing every item on each change. | `src/main.js`, `test/accessibility.mjs` |

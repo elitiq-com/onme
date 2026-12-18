@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { awin, impact } from '../src/feed-import/adapters.js'
@@ -90,5 +91,27 @@ describe('gate sample', () => {
     expect(md).toContain('fewer than 1000')
     expect(md).toMatch(/\| yes\/no|match \(yes\/no\)/)
     expect(md.split('\n').filter((l) => /^\| \d+ \|/.test(l)).every((l) => l.endsWith('|  |  |  |  |  |  |'))).toBe(true)
+  })
+})
+
+describe('gate:sample CLI', () => {
+  const run = (...args) => spawnSync(process.execPath, ['scripts/gate-sample.mjs', ...args], { encoding: 'utf8' })
+
+  it('uses the same catalog and seed with either option syntax', () => {
+    const spaced = run('--catalog', 'src/data/catalog.json', '--seed', '7')
+    const equals = run('--catalog=src/data/catalog.json', '--seed=7')
+    expect(spaced.status).toBe(0)
+    expect(spaced.stdout).toContain('Seed: 7 (')
+    expect(equals.status).toBe(0)
+    expect(equals.stdout).toBe(spaced.stdout)
+  })
+
+  it.each(['--seed', '--catalog'])('rejects missing and empty values for %s', (option) => {
+    for (const args of [[option], [option + '='], [option, '--seed', '7']]) {
+      const result = run(...args)
+      expect(result.status).toBe(1)
+      expect(result.stderr).toContain(option)
+      expect(result.stdout).toBe('')
+    }
   })
 })

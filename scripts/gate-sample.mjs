@@ -7,16 +7,26 @@
 // Reads a file only. No network calls; it never opens a store page.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 import { resolve } from 'node:path'
 import { pickGateSample, formatGateSample } from '../src/feed-import/gate-sample.js'
 
-function arg(name) {
-  const i = process.argv.indexOf(`--${name}`)
-  return i === -1 ? null : process.argv[i + 1] ?? ''
+let options
+try {
+  const { values } = parseArgs({
+    options: { catalog: { type: 'string' }, seed: { type: 'string' } },
+  })
+  for (const [name, value] of Object.entries(values)) {
+    if (!value.trim()) throw new Error('--' + name + ' requires a value')
+  }
+  options = values
+} catch (error) {
+  console.error(error.message)
+  process.exit(1)
 }
 
-const catalogPath = arg('catalog') ?? fileURLToPath(new URL('../src/data/catalog.feed.json', import.meta.url))
-const seedArg = arg('seed')
+const catalogPath = options.catalog ?? fileURLToPath(new URL('../src/data/catalog.feed.json', import.meta.url))
+const seedArg = options.seed
 const seed = seedArg == null ? Math.floor(Math.random() * 2 ** 32) : Number(seedArg)
 if (!Number.isInteger(seed) || seed < 0 || seed >= 2 ** 32) {
   console.error('--seed must be an integer from 0 to 4294967295')

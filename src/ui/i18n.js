@@ -1,4 +1,4 @@
-// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D33, draft copy).
+// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D34, draft copy).
 // `name` is each language's own name, shown on its toggle button.
 export const LANGS = {
   he: { dir: 'rtl', locale: 'he-IL', name: 'עברית' },
@@ -18,6 +18,10 @@ const he = {
   modeBasic: 'בסיסי · {n} פריטים',
   colors: 'צבעים אהובים',
   colorsHint: 'בלי בחירה, נבחר פלטה מתאימה',
+  avoidColor: 'להימנע מהצבע {color}',
+  avoidedState: 'מוחרג',
+  avoidHint: 'סימון ⊘ מוציא צבע מכל הלוקים. צבע לא יכול להיות גם אהוב וגם מוחרג.',
+  fixUnavoid: 'ביטול הצבעים שהוחרגו',
   colorMode: 'אופן שימוש בצבעים',
   colorOnly: 'רק הצבעים שבחרתי',
   colorPrefer: 'העדפה, לא חובה',
@@ -62,6 +66,7 @@ const he = {
     INVALID_BUDGET: 'הזינו תקציב חיובי בשקלים.',
     EMPTY_CATEGORY: 'אין בקטלוג פריטים מסוג {category} למחלקה הזו.',
     COLOR_NO_MATCH: 'אין {category} בצבעים שבחרתם ({colors}).',
+    COLOR_AVOIDED: 'אין {category} אחרי שהוחרגו הצבעים: {colors}.',
     SIZE_UNAVAILABLE: 'אין {category} במלאי במידה {size}{inColors}.',
     SIZE_UNAVAILABLE_COLORS: ' בצבעים שבחרתם. יש בצבעים אחרים',
     BUDGET_TOO_LOW: 'הלוק הזול ביותר עולה {cheapest}. חסרים {gap} כדי להגיע אליו.',
@@ -139,6 +144,10 @@ const en = {
   modeBasic: 'Basic · {n} items',
   colors: 'Favourite colors',
   colorsHint: 'No pick? We choose a palette',
+  avoidColor: 'Avoid {color}',
+  avoidedState: 'avoided',
+  avoidHint: 'Tap ⊘ to keep a color out of every look. A color cannot be both liked and avoided.',
+  fixUnavoid: 'Stop avoiding colors',
   colorMode: 'How to use colors',
   colorOnly: 'Only my colors',
   colorPrefer: 'Prefer, not required',
@@ -183,6 +192,7 @@ const en = {
     INVALID_BUDGET: 'Enter a positive budget in shekels.',
     EMPTY_CATEGORY: 'The catalog has no {category} for this department.',
     COLOR_NO_MATCH: 'No {category} in your colors ({colors}).',
+    COLOR_AVOIDED: 'No {category} left once these colors are avoided: {colors}.',
     SIZE_UNAVAILABLE: 'No {category} in stock in size {size}{inColors}.',
     SIZE_UNAVAILABLE_COLORS: ' in your colors. Other colors have it',
     BUDGET_TOO_LOW: 'The cheapest look costs {cheapest}. You are {gap} short.',
@@ -248,7 +258,7 @@ const en = {
   profileSummary: '{dept} · {sizes}',
 }
 
-// DRAFT Arabic copy (D33): machine-written, pending native-speaker review. Do not present it as reviewed.
+// DRAFT Arabic copy (D34): machine-written, pending native-speaker review. Do not present it as reviewed.
 const ar = {
   appTag: 'إطلالتك ضمن ميزانيتك',
   mySizes: 'مقاساتي',
@@ -261,6 +271,10 @@ const ar = {
   modeBasic: 'أساسية · {n} قطع',
   colors: 'الألوان المفضلة',
   colorsHint: 'بدون اختيار، سنختار لوحة ألوان مناسبة',
+  avoidColor: 'استبعاد اللون {color}',
+  avoidedState: 'مستبعد',
+  avoidHint: 'اضغط على ⊘ لاستبعاد لون من كل الإطلالات. لا يمكن أن يكون اللون مفضّلًا ومستبعدًا في الوقت نفسه.',
+  fixUnavoid: 'إلغاء استبعاد الألوان',
   colorMode: 'طريقة استخدام الألوان',
   colorOnly: 'ألواني فقط',
   colorPrefer: 'تفضيل وليس شرطًا',
@@ -305,6 +319,7 @@ const ar = {
     INVALID_BUDGET: 'أدخل ميزانية موجبة بالشيكل.',
     EMPTY_CATEGORY: 'لا توجد في الكتالوج قطع من نوع {category} لهذا القسم.',
     COLOR_NO_MATCH: 'لا توجد {category} بالألوان التي اخترتها ({colors}).',
+    COLOR_AVOIDED: 'لم تتبقّ أي {category} بعد استبعاد الألوان التالية: {colors}.',
     SIZE_UNAVAILABLE: 'لا توجد {category} متوفرة بالمقاس {size}{inColors}.',
     SIZE_UNAVAILABLE_COLORS: ' بالألوان التي اخترتها. وهي متوفرة بألوان أخرى',
     BUDGET_TOO_LOW: 'أرخص إطلالة تكلّف {cheapest}. ينقصك {gap} للوصول إليها.',

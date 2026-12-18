@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, validateCatalog, MODES } from '../src/outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, validateCatalog, MODES, COLORS } from '../src/outfit-engine/index.js'
 import realCatalog from '../src/data/catalog.json'
 import { smallCatalog, profile, prefs, ids, item, merchants } from './fixtures.js'
 
@@ -197,6 +197,63 @@ describe('color filtering', () => {
   it('forbidden colors are excluded up front', () => {
     const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white'] }) })
     for (const o of ok(r) && r.ranked) for (const x of o.items) expect(x.item.colors).not.toContain('white')
+  })
+
+  it('an avoided color never appears in the outfit, its alternatives or a re-validated outfit', () => {
+    const input = { catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['black'] }) }
+    const r = buildOutfit(input)
+    const o = ok(r)
+    for (const x of [o, ...r.ranked]) for (const i of x.items) expect(i.item.colors).not.toContain('black')
+    const v = revalidateOutfit(input, o)
+    for (const i of v.outfit.items) expect(i.item.colors).not.toContain('black')
+  })
+
+  it('drops newly avoided colors when revalidating an earlier outfit', () => {
+    const input = { catalog: smallCatalog(), profile, prefs: prefs() }
+    const original = ok(buildOutfit(input))
+    expect(original.items.some(({ item }) => item.colors.includes('black'))).toBe(true)
+
+    const updated = ok(revalidateOutfit({ ...input, prefs: prefs({ forbiddenColors: ['black'] }) }, original))
+    for (const { item } of updated.items) expect(item.colors).not.toContain('black')
+  })
+
+  it('random avoided colors never leak into any look on the real catalog', () => {
+    const sizes = { top: 'M', bottom: '48', outerwear: 'M', shoes: '42' }
+    let seed = 7
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296
+    let built = 0
+    for (let n = 0; n < 60; n++) {
+      const avoid = COLORS.filter(() => rnd() < 0.25)
+      const input = { catalog: realCatalog, profile: { department: 'men', sizes }, prefs: { budgetMinor: 150000, colors: [], mode: 'full', forbiddenColors: avoid } }
+      const r = buildOutfit(input)
+      if (!r.ok) continue
+      built++
+      const shown = new Set([r.outfit.key])
+      const look = nextLook(r.ranked, r.outfit, shown)
+      for (const o of [r.outfit, look, ...r.ranked].filter(Boolean)) for (const x of o.items) expect(x.item.colors.some((c) => avoid.includes(c))).toBe(false)
+    }
+    expect(built).toBeGreaterThan(10)
+  })
+
+  it.each([
+    { colors: ['navy'], forbiddenColors: ['white'], sizes: {} },
+    { colors: [], forbiddenColors: ['black', 'white', 'brown'], sizes: { shoes: '41' } },
+  ])('explains when exclusions remove all matching shoes for %j', ({ colors, forbiddenColors, sizes }) => {
+    const input = { catalog: realCatalog, profile: { department: 'men', sizes }, prefs: prefs({ colors, forbiddenColors }) }
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'COLOR_AVOIDED', category: 'shoes', colors: forbiddenColors } })
+  })
+
+  it('keeps the stock error when even the avoided shoes are sold out in the requested size', () => {
+    const stockOverride = { 'shoes-cheap-black': { 44: 0 }, 'shoes-white': { 44: 0 } }
+    const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white'] }), stockOverride })
+    expect(r).toMatchObject({ ok: false, error: { code: 'SIZE_UNAVAILABLE', category: 'shoes' } })
+  })
+
+  it('explains when avoided colors leave a category empty', () => {
+    const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white', 'black', 'grey', 'brown', 'beige', 'blue', 'navy'] }) })
+    expect(r.ok).toBe(false)
+    expect(r.error.code).toBe('COLOR_AVOIDED')
+    expect(r.error.category).toBeTruthy()
   })
 
   it('a swap respects the color filter', () => {

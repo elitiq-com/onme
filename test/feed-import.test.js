@@ -131,11 +131,16 @@ describe('image rights (D33)', () => {
     expect(part.report.images).toBe(`placeholders (rights ${label})`)
     expect(validateCatalog(c)).toEqual([])
   })
-  it('real sources in feeds/sources.json are not allowed until a person records it', () => {
+  it('real sources record a date and terms reference only once image rights are reviewed', () => {
     for (const s of config.sources) {
-      expect(s.imageRights, s.id).toBe('unreviewed')
-      expect(s.imageRightsCheckedAt, s.id).toBeNull()
-      expect(s.imageRightsSource, s.id).toBeNull()
+      if (s.imageRights === 'unreviewed') {
+        expect(s.imageRightsCheckedAt, s.id).toBeNull()
+        expect(s.imageRightsSource, s.id).toBeNull()
+      } else {
+        expect(['allowed', 'forbidden'], s.id).toContain(s.imageRights)
+        expect(s.imageRightsCheckedAt, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        expect(s.imageRightsSource, s.id).toMatch(/\S/)
+      }
     }
     expect(config.samples.every((s) => s.imageRights === 'allowed')).toBe(true)
   })

@@ -1,6 +1,6 @@
 // Turns adapter rows (one row per size variant) into ONME catalog items.
 // Pure: no network, no file system, no clock (the caller passes `now`).
-import { CATEGORIES, DEPARTMENTS } from '../outfit-engine/constants.js'
+import { CATEGORIES, DEPARTMENTS, ITEM_CATEGORIES } from '../outfit-engine/constants.js'
 import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
 
 /**
@@ -13,7 +13,7 @@ import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize
 export const DROP = {
   CURRENCY: 'currency is not ILS',
   PRICE: 'missing or invalid price',
-  CATEGORY: 'category not used (dress, swimwear, underwear…) or not recognised',
+  CATEGORY: 'category not used (swimwear, underwear, socks, playsuits…) or not recognised',
   DEPARTMENT: 'not an adult men/women item (kids, baby, maternity)',
   COLOR: 'color not recognised',
   SIZE: 'size label not understood (no conversion without a size chart)',
@@ -21,7 +21,11 @@ export const DROP = {
   LINK: 'missing https product link',
 }
 
-/** Minimum items per category before a department is offered (otherwise the engine cannot build a look). */
+/**
+ * Minimum items per category before a department is offered (otherwise the engine cannot build a look).
+ * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D35),
+ * so a department is never dropped for lacking them.
+ */
 export const MIN_PER_CATEGORY = 3
 
 /**
@@ -101,7 +105,7 @@ export function buildCatalog(parts, now, { sample = false } = {}) {
   const items = parts.flatMap((p) => p.items)
   const coverage = {}
   for (const d of DEPARTMENTS) {
-    coverage[d] = Object.fromEntries(CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
+    coverage[d] = Object.fromEntries(ITEM_CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
   }
   const departments = DEPARTMENTS.filter((d) => CATEGORIES.every((c) => coverage[d][c] >= MIN_PER_CATEGORY))
   const checked = items.map((i) => i.checkedAt).filter(Boolean).sort()

@@ -167,10 +167,10 @@ Generated with `npm run feeds:sample` then `npm run gate:sample -- --seed 7`, fi
 
 | # | item id | name | size label | catalog price (ILS) | catalog stock | checkedAt | sourceUrl | store price | store size label | store stock | color/category right? | match (yes/no) | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | sample-awin-hzhqiq | Straight jeans | 46 | 179.90 | 4 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/4 | 179.90 | 46 | in stock | yes | yes | SAMPLE |
-| 2 | sample-awin-15batxc | Tailored blazer | XXL | 349.90 | 19 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/25 | 349.90 | XXL | in stock | yes | yes | SAMPLE |
-| 3 | sample-awin-vitx72 | Trench coat | XS | 449.90 | 17 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/26 | 429.90 | XS | in stock | yes | no | SAMPLE: invented price mismatch; store lowered the price after checkedAt |
-| 4 | sample-awin-1gsrxb6 | Rib tank top | S | 49.90 | 10 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/17 | 49.90 | S | in stock | yes | yes | SAMPLE |
-| 5 | sample-awin-1q5av6d | Merino crew jumper | L | 189.90 | 3 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/2 | 189.90 | L | in stock | yes | yes | SAMPLE |
+| 1 | sample-awin-r2o8e3 | Leather shoulder bag | ONE | 229.90 | 5 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/28 | 229.90 | ONE | in stock | yes | yes | SAMPLE |
+| 2 | sample-awin-1fj6kx5 | Crew sweatshirt | XL | 139.90 | 2 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/sw | 139.90 | XL | in stock | yes | yes | SAMPLE |
+| 3 | sample-awin-el1nm9 | Chelsea boots | UK 8 | 399.90 | 5 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/8 | 379.90 | UK 8 | in stock | yes | no | SAMPLE invented mismatch, price dropped after checkedAt |
+| 4 | sample-awin-1xwa63r | Heavyweight tee | XS | 59.90 | 20 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/1 | 59.90 | XS | in stock | yes | yes | SAMPLE |
+| 5 | sample-awin-hzhqiq | Straight jeans | 46 | 179.90 | 4 | 2026-12-18T03:00:00.000Z | https://example.com/north/p/4 | 179.90 | 46 | in stock | yes | yes | SAMPLE |
 
-The same run also showed the short-store case: "Sample Store South" had only 20 in-stock pairs, so all 20 were listed with a line saying so.
+The same run also showed the short-store case: "Sample Store South" had only 23 in-stock pairs, so all 23 were listed with a line saying so.

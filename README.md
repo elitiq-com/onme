@@ -24,7 +24,10 @@ npm run preview    # serves dist/ locally
 
 ```bash
 npm test           # Vitest, engine unit tests
+npm run looks:check  # release gate: 1,000 random looks on the shipped catalog
 ```
+
+`npm run looks:check` (`scripts/check-looks.mjs`) builds 1,000 seeded random looks (department, sizes or guest mode, budget, mode, colors, only/prefer) on `catalog.feed.json` if present, else the mock catalog. It exits 1 if any look, or any alternative, is over budget with shipping included, has a size without stock, or has an item outside the chosen colors in "only" mode. Options: `--seed N`, `--n N`. CI runs it before every deploy, including the nightly one, so a failure keeps the last good site live. `test/check-looks.test.js` tests the checker itself.
 
 `test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
 
@@ -101,7 +104,7 @@ The build is plain static files with relative paths, so any static host works.
 - No dresses or jumpsuits replacing top + bottom yet.
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it.
-- Images are tinted category silhouettes, not product photos.
+- Images are tinted category silhouettes, not product photos. Feed photos stay off for every store until a person has read its programme's image terms and set `imageRights: "allowed"` in `feeds/sources.json` (D33, `docs/phase2-feeds.md`).
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).

@@ -97,6 +97,50 @@ describe('building items', () => {
   })
 })
 
+describe('image rights (D33)', () => {
+  const rows = awin(read('awin-sample.csv'))
+  const withPhoto = rows.filter((r) => /^https:\/\//.test(r.imageUrl || ''))
+  const placeholder = /^images\/placeholders\/(top|bottom|shoes|outerwear|accessory)\.svg$/
+  const withRights = (imageRights) => {
+    const src = { ...awinSrc }
+    delete src.imageRights
+    return imageRights === undefined ? src : { ...src, imageRights }
+  }
+  const build = (src) => {
+    const part = { source: src, ...buildItems(rows, src) }
+    return { part, catalog: buildCatalog([part], '2026-12-18T04:00:00.000Z', { sample: true }) }
+  }
+
+  it('the fixture has https image urls, so the checks below mean something', () => {
+    expect(withPhoto.length).toBeGreaterThan(0)
+  })
+  it('allowed: keeps the https image', () => {
+    const { part } = build(withRights('allowed'))
+    expect(part.report.images).toBe('photos')
+    expect(part.items.some((i) => /^https:\/\//.test(i.image))).toBe(true)
+  })
+  it.each([
+    ['unreviewed', 'unreviewed'],
+    ['forbidden', 'forbidden'],
+    [undefined, 'not recorded'],
+    ['yes', 'not recorded'],
+  ])('%s: placeholders only, the import still succeeds and the catalog is valid', (rights, label) => {
+    const { part, catalog: c } = build(withRights(rights))
+    expect(part.items.length).toBeGreaterThan(0)
+    expect(part.items.every((i) => placeholder.test(i.image))).toBe(true)
+    expect(part.report.images).toBe(`placeholders (rights ${label})`)
+    expect(validateCatalog(c)).toEqual([])
+  })
+  it('real sources in feeds/sources.json are not allowed until a person records it', () => {
+    for (const s of config.sources) {
+      expect(s.imageRights, s.id).toBe('unreviewed')
+      expect(s.imageRightsCheckedAt, s.id).toBeNull()
+      expect(s.imageRightsSource, s.id).toBeNull()
+    }
+    expect(config.samples.every((s) => s.imageRights === 'allowed')).toBe(true)
+  })
+})
+
 describe('feed catalog', () => {
   it('is valid for the engine and records where data came from', () => {
     expect(validateCatalog(catalog)).toEqual([])

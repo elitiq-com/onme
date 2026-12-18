@@ -373,7 +373,9 @@ export function revalidateOutfit(input, outfit) {
   const oldPrice = new Map(outfit.items.map((x) => [x.item.id, x.item.priceMinor]))
   const sameShape = outfit.items.length === slots.length && outfit.items.every((x, k) => x.category === slots[k].category)
 
-  if (sameShape) {
+  // Rebuild for a changed color constraint so it isn't reported as a stock swap.
+  const hasAvoidedColor = outfit.items.some(({ item }) => hasColor(byId.get(item.id) ?? item, prefs.forbiddenColors))
+  if (sameShape && !hasAvoidedColor) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
     const reason = (i) => (i._removed ? SWAP_REASONS.ITEM_REMOVED : SWAP_REASONS.SIZE_OUT_OF_STOCK)

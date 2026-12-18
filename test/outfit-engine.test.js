@@ -208,6 +208,15 @@ describe('color filtering', () => {
     for (const i of v.outfit.items) expect(i.item.colors).not.toContain('black')
   })
 
+  it('drops newly avoided colors when revalidating an earlier outfit', () => {
+    const input = { catalog: smallCatalog(), profile, prefs: prefs() }
+    const original = ok(buildOutfit(input))
+    expect(original.items.some(({ item }) => item.colors.includes('black'))).toBe(true)
+
+    const updated = ok(revalidateOutfit({ ...input, prefs: prefs({ forbiddenColors: ['black'] }) }, original))
+    for (const { item } of updated.items) expect(item.colors).not.toContain('black')
+  })
+
   it('random avoided colors never leak into any look on the real catalog', () => {
     const sizes = { top: 'M', bottom: '48', outerwear: 'M', shoes: '42' }
     let seed = 7

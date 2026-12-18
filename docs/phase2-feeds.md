@@ -59,22 +59,22 @@ Every run prints a report like this (sample feeds shown):
 
 I have **not** signed up for anything. Each step needs your details, a website review or accepting terms.
 
-1. **Join Awin as a publisher.** Use https://www.awin.com/ → "Join as a publisher". Give `https://rabea-dev.github.io/onme/` as the website and "content / comparison" as the promotion type. Awin may ask for a small refundable verification deposit; check the amount at sign-up.
+1. **Join Awin as a publisher.** Use https://www.awin.com/ → "Join as a publisher". Give `https://elitiq-com.github.io/onme/` as the website and "content / comparison" as the promotion type. Awin may ask for a small refundable verification deposit; check the amount at sign-up.
 2. **Apply to advertiser programmes** in the Awin dashboard. Start with stores that have an Israeli shekel storefront: ASOS (if its Israel programme is on Awin) and SHEIN. Approval can take days to weeks, and some programmes refuse new sites. Not tested.
 3. **Create a feed** for each approved advertiser: Toolbox → Create-a-Feed (CSV). Include at least the columns listed in "Feed columns used" below, filtered to ILS if the advertiser has several currencies. Copy the download URL. **It contains your feed key: treat it like a password.**
 4. **Fill in the store's shipping** in `feeds/sources.json`: `shippingMinor` (agorot), `freeShippingOverMinor` and `shippingCheckedAt`, copied from the store's Israel delivery page. Then set `enabled: true`. The importer refuses a store without shipping, because totals must include it.
 5. **Add the URL as a secret.** Run this yourself so the key never passes through chat:
    ```bash
-   gh secret set FEED_URL_ASOS_IL -R rabea-dev/onme
+   gh secret set FEED_URL_ASOS_IL -R elitiq-com/onme
    ```
    It prompts for the value. Paste the URL there. Use `FEED_URL_SHEIN_IL` for SHEIN.
-6. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R rabea-dev/onme`. The run log shows the import report and coverage table.
+6. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R elitiq-com/onme`. The run log shows the import report and coverage table.
 7. **Impact** (optional, once you join Impact.com and a brand approves you): put the brand's catalog ID in the `impact-store` entry in `feeds/sources.json`, fill in its shipping and set `enabled: true`. Then add your API credentials, which are in Impact → Settings → API:
    ```bash
-   gh secret set IMPACT_ACCOUNT_SID -R rabea-dev/onme
+   gh secret set IMPACT_ACCOUNT_SID -R elitiq-com/onme
    ```
    ```bash
-   gh secret set IMPACT_AUTH_TOKEN -R rabea-dev/onme
+   gh secret set IMPACT_AUTH_TOKEN -R elitiq-com/onme
    ```
    The paged download is written and tested against a simulated API, but not yet against the real one.
 

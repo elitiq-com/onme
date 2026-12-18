@@ -46,7 +46,7 @@ From the brief, refined by the spec:
 
 ## 3. Out of MVP scope (spec items deferred)
 
-3D fitting room and avatars (§05–06), photo capture, store connectors and live stock (§07–08), server/API (§09–10), commissions and payouts, admin console (§11), multiple stores in one checkout, kids/baby profiles, Arabic copy, occasion/weather data, sale-only mode, forbidden colors UI beyond a basic toggle. See `decisions.md`.
+3D fitting room and avatars (§05–06), photo capture, store connectors and live stock (§07–08), server/API (§09–10), commissions and payouts, admin console (§11), multiple stores in one checkout, kids/baby profiles, Arabic copy, occasion/weather data, sale-only mode. (Colors to avoid, a full UI with a strike-through in the color picker, moved into scope with issue #25: D33.) See `decisions.md`.
 
 ## 4. Conflicts found
 

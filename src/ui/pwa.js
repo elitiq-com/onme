@@ -32,10 +32,12 @@ export function registerWorker({ onUpdate, nav = navigator, reload = () => locat
       if (worker && nav.serviceWorker.controller) onUpdate(() => worker.postMessage({ type: 'SKIP_WAITING' }))
     }
     offer(reg.waiting)
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing
-      if (w) w.addEventListener('statechange', () => w.state === 'installed' && offer(w))
-    })
+    const onStateChange = ({ target }) => {
+      if (target.state === 'installed') offer(target)
+    }
+    const watchInstalling = () => reg.installing?.addEventListener('statechange', onStateChange)
+    watchInstalling()
+    reg.addEventListener('updatefound', watchInstalling)
     return reg
   })
 }

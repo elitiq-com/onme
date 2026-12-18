@@ -219,6 +219,23 @@ describe('offline notice and update flow', () => {
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
+  it.each([false, true])('observes an install already in progress once (updatefound later: %s)', async (updateFound) => {
+    const { nav, reg } = fakeNav({})
+    const onUpdate = vi.fn()
+    const worker = Object.assign(new EventTarget(), { state: 'installing', postMessage: vi.fn() })
+    reg.installing = worker
+    await registerWorker({ onUpdate, nav })
+    if (updateFound) reg.dispatchEvent(new Event('updatefound'))
+    expect(onUpdate).not.toHaveBeenCalled()
+
+    reg.installing = null
+    worker.state = 'installed'
+    worker.dispatchEvent(new Event('statechange'))
+    expect(onUpdate).toHaveBeenCalledTimes(1)
+    onUpdate.mock.calls[0][0]()
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' })
+  })
+
   it('does nothing without service worker support', () => {
     expect(registerWorker({ onUpdate: vi.fn(), nav: {} })).toBeNull()
   })

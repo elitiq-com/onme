@@ -4,7 +4,7 @@ import { compareSizes } from '../src/ui/sizes.js'
 import { makeT } from '../src/ui/i18n.js'
 import { DEPARTMENTS } from '../src/outfit-engine/index.js'
 
-describe('kids profile data minimisation (D33)', () => {
+describe('kids profile data minimisation (D34)', () => {
   const filled = {
     department: 'kids',
     sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '7-8Y', shoes: '30', extra: 'x' },

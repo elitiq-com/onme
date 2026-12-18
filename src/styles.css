@@ -166,3 +166,14 @@ legend { font-weight: 700; padding: 0 6px; }
 .out { font-size: 14px; font-weight: 700; margin-top: 4px; }
 .datanote { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .radio-row label:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+
+/* colors to avoid: a ⊘ toggle next to each color chip; an avoided chip is struck through (not color alone) */
+.chip-pair { display: inline-flex; align-items: stretch; }
+.chip-pair .chip { border-start-end-radius: 0; border-end-end-radius: 0; }
+.avoid { min-height: 40px; min-width: 40px; padding: 0 8px; font-size: 18px; border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: 999px; border-end-end-radius: 999px; margin-inline-start: -1px; }
+.avoid[aria-pressed=true] { background: var(--err); border-color: var(--err); color: #fff; }
+.chip.avoided { color: var(--muted); }
+.chip.avoided .cname { text-decoration: line-through; text-decoration-thickness: 2px; }
+.chip.avoided i { position: relative; opacity: .6; }
+.chip.avoided i::after { content: ''; position: absolute; inset: 50% -3px auto -3px; height: 2px; background: var(--err); transform: rotate(-45deg); }
+.hint { margin: 8px 0 0; color: var(--muted); }

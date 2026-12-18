@@ -74,7 +74,7 @@ const KIDS = WORDS(['kids?', 'kidswear', 'child', 'children', 'childrens', 'chil
 const TODDLER = WORDS(['toddlers?'])
 
 /**
- * Men, women, both for unisex, or kids (about ages 2–14, one department: decision D33).
+ * Men, women, both for unisex, or kids (about ages 2–14, one department: decision D34).
  * Baby (newborn, infant) and maternity → null: they stay excluded.
  */
 export function normalizeDepartments(genderText, ...context) {
@@ -91,7 +91,7 @@ export function normalizeDepartments(genderText, ...context) {
   return null
 }
 
-/** Toddler rows (e.g. Impact AgeGroup "Toddler") count as kids only in sizes from 2 years up (D33). */
+/** Toddler rows (e.g. Impact AgeGroup "Toddler") count as kids only in sizes from 2 years up (D34). */
 export function isToddler(genderText, ...context) {
   return TODDLER.test(` ${[genderText, ...context].join(' ').toLowerCase()} `)
 }
@@ -104,7 +104,7 @@ const LETTER = {
 }
 const ONE = new Set(['', 'one size', 'onesize', 'one-size', 'os', 'o/s', 'no size', 'n/a', 'one', 'osfa'])
 
-/** Kids shoes use EU 24–38 (D33); adult shoes EU 33–50. */
+/** Kids shoes use EU 24–38 (D34); adult shoes EU 33–50. */
 const EU_SHOES = { kids: [24, 38], adult: [33, 50] }
 
 /**
@@ -123,7 +123,7 @@ export function normalizeAge(text) {
 }
 
 /**
- * True when a kids row is really a baby item and must be dropped (D33): sizes in months,
+ * True when a kids row is really a baby item and must be dropped (D34): sizes in months,
  * newborn sizes, ages under 2 and EU shoes below 24. A toddler row is kept only when its size
  * shows 2 years or older (an age label from 2Y, or EU kids shoes 24–38).
  */
@@ -147,7 +147,7 @@ export function isBabySize(text, category, { toddler = false } = {}) {
  * Returns a canonical size label, or null when the label is not understood.
  * Sizes keep their own system (EU / UK / US / letters / age) – nothing is converted.
  * @param {object} [opts] { shoeSystem: 'EU'|'UK'|'US' } for bare shoe numbers below 16;
- *                        { kids: true } for kids rows: age labels, EU kids shoes 24–38 (D33)
+ *                        { kids: true } for kids rows: age labels, EU kids shoes 24–38 (D34)
  */
 export function normalizeSize(text, category, opts = {}) {
   const raw = String(text ?? '').trim()

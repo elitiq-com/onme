@@ -1,16 +1,28 @@
 // Local-only persistence (spec: no account/backend in the MVP).
 // Everything lives under one versioned key so a future schema change can migrate it.
+import { COLORS } from '../outfit-engine/constants.js'
+
 const KEY = 'onme.v1'
 
 const blank = () => ({
   lang: 'he',
   profile: null, // { department, sizes: {top,bottom,shoes,outerwear}, fit, body: {...}, savedAt }; kids: see minimiseProfile
-  prefs: { budget: 1000, colors: [], colorMode: 'only', mode: 'full', occasion: '' },
+  prefs: { budget: 1000, colors: [], avoidColors: [], colorMode: 'only', mode: 'full', occasion: '' },
   taste: {}, // itemId → -8..8
   saved: [], // [{ savedAt, totalMinor, itemIds, sizes, mode }]
 })
 
 const SIZED = ['top', 'bottom', 'outerwear', 'shoes'] // accessories are one size
+
+/**
+ * Older saved profiles have no `avoidColors`; unknown ids are dropped, and a color
+ * can never be both liked and avoided (D33: avoiding wins if a stored value has both).
+ */
+export function normalizePrefs(prefs) {
+  const known = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((c) => COLORS.includes(c))
+  const avoidColors = known(prefs.avoidColors)
+  return { ...prefs, colors: known(prefs.colors).filter((c) => !avoidColors.includes(c)), avoidColors }
+}
 
 let memory = null // fallback when localStorage is blocked (private mode, sandboxed frames)
 
@@ -20,14 +32,14 @@ export function load() {
     if (!raw) return blank()
     const data = JSON.parse(raw)
     const b = blank()
-    return { ...b, ...data, profile: minimiseProfile(data.profile ?? null), prefs: { ...b.prefs, ...data.prefs } }
+    return { ...b, ...data, profile: minimiseProfile(data.profile ?? null), prefs: normalizePrefs({ ...b.prefs, ...data.prefs }) }
   } catch {
     return memory ? structuredClone(memory) : blank()
   }
 }
 
 /**
- * Data minimisation for children (D33): a kids profile keeps only the department and the size
+ * Data minimisation for children (D34): a kids profile keeps only the department and the size
  * labels. No fit, body measurements, name, age or birth date is stored for a child.
  */
 export function minimiseProfile(profile) {

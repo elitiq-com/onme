@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, validateCatalog, MODES, DEPARTMENTS, CATEGORIES } from '../src/outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, validateCatalog, MODES, COLORS, DEPARTMENTS, CATEGORIES } from '../src/outfit-engine/index.js'
 import realCatalog from '../src/data/catalog.json'
 import { smallCatalog, profile, prefs, ids, item, merchants } from './fixtures.js'
 
@@ -199,6 +199,63 @@ describe('color filtering', () => {
     for (const o of ok(r) && r.ranked) for (const x of o.items) expect(x.item.colors).not.toContain('white')
   })
 
+  it('an avoided color never appears in the outfit, its alternatives or a re-validated outfit', () => {
+    const input = { catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['black'] }) }
+    const r = buildOutfit(input)
+    const o = ok(r)
+    for (const x of [o, ...r.ranked]) for (const i of x.items) expect(i.item.colors).not.toContain('black')
+    const v = revalidateOutfit(input, o)
+    for (const i of v.outfit.items) expect(i.item.colors).not.toContain('black')
+  })
+
+  it('drops newly avoided colors when revalidating an earlier outfit', () => {
+    const input = { catalog: smallCatalog(), profile, prefs: prefs() }
+    const original = ok(buildOutfit(input))
+    expect(original.items.some(({ item }) => item.colors.includes('black'))).toBe(true)
+
+    const updated = ok(revalidateOutfit({ ...input, prefs: prefs({ forbiddenColors: ['black'] }) }, original))
+    for (const { item } of updated.items) expect(item.colors).not.toContain('black')
+  })
+
+  it('random avoided colors never leak into any look on the real catalog', () => {
+    const sizes = { top: 'M', bottom: '48', outerwear: 'M', shoes: '42' }
+    let seed = 7
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296
+    let built = 0
+    for (let n = 0; n < 60; n++) {
+      const avoid = COLORS.filter(() => rnd() < 0.25)
+      const input = { catalog: realCatalog, profile: { department: 'men', sizes }, prefs: { budgetMinor: 150000, colors: [], mode: 'full', forbiddenColors: avoid } }
+      const r = buildOutfit(input)
+      if (!r.ok) continue
+      built++
+      const shown = new Set([r.outfit.key])
+      const look = nextLook(r.ranked, r.outfit, shown)
+      for (const o of [r.outfit, look, ...r.ranked].filter(Boolean)) for (const x of o.items) expect(x.item.colors.some((c) => avoid.includes(c))).toBe(false)
+    }
+    expect(built).toBeGreaterThan(10)
+  })
+
+  it.each([
+    { colors: ['navy'], forbiddenColors: ['white'], sizes: {} },
+    { colors: [], forbiddenColors: ['black', 'white', 'brown'], sizes: { shoes: '41' } },
+  ])('explains when exclusions remove all matching shoes for %j', ({ colors, forbiddenColors, sizes }) => {
+    const input = { catalog: realCatalog, profile: { department: 'men', sizes }, prefs: prefs({ colors, forbiddenColors }) }
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'COLOR_AVOIDED', category: 'shoes', colors: forbiddenColors } })
+  })
+
+  it('keeps the stock error when even the avoided shoes are sold out in the requested size', () => {
+    const stockOverride = { 'shoes-cheap-black': { 44: 0 }, 'shoes-white': { 44: 0 } }
+    const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white'] }), stockOverride })
+    expect(r).toMatchObject({ ok: false, error: { code: 'SIZE_UNAVAILABLE', category: 'shoes' } })
+  })
+
+  it('explains when avoided colors leave a category empty', () => {
+    const r = buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ forbiddenColors: ['white', 'black', 'grey', 'brown', 'beige', 'blue', 'navy'] }) })
+    expect(r.ok).toBe(false)
+    expect(r.error.code).toBe('COLOR_AVOIDED')
+    expect(r.error.category).toBeTruthy()
+  })
+
   it('a swap respects the color filter', () => {
     const c = smallCatalog()
     c.items.push(item('shoes', 5000, ['red'], { 44: 5 }, { id: 'shoes-red-cheap' }))
@@ -215,7 +272,7 @@ describe('color filtering', () => {
   })
 })
 
-describe('kids department (D33)', () => {
+describe('kids department (D34)', () => {
   const kidsProfile = { department: 'kids', sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '5-6Y', shoes: '30' } }
 
   it('builds a full kids look in the exact age sizes and swaps the white sneakers sold out in 30', () => {
@@ -289,13 +346,13 @@ describe('another look and modes', () => {
 describe('catalog', () => {
   it('the mock catalog is valid; the adult departments keep 60–100 items across all five categories', () => {
     expect(validateCatalog(realCatalog)).toEqual([])
-    const adult = realCatalog.items.filter((i) => i.department !== 'kids') // the brief's MVP catalog (kids came later, D33)
+    const adult = realCatalog.items.filter((i) => i.department !== 'kids') // the brief's MVP catalog (kids came later, D34)
     expect(adult.length).toBeGreaterThanOrEqual(60)
     expect(adult.length).toBeLessThanOrEqual(100)
     for (const cat of MODES.full) expect(adult.some((i) => i.category === cat)).toBe(true)
   })
 
-  it('every department, kids included, has at least 3 items in each category (D31, D33)', () => {
+  it('every department, kids included, has at least 3 items in each category (D31, D34)', () => {
     expect(DEPARTMENTS).toEqual(['men', 'women', 'kids'])
     for (const d of DEPARTMENTS)
       for (const c of CATEGORIES) expect(realCatalog.items.filter((i) => i.department === d && i.category === c).length, `${d}/${c}`).toBeGreaterThanOrEqual(3)

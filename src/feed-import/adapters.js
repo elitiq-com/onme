@@ -132,7 +132,7 @@ export function impact(text) {
       name: f.name,
       brand: f.brand,
       categoryText: f.categoryText,
-      // AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn/Infant → dropped (D33).
+      // AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn/Infant → dropped (D34).
       genderText: [f.genderText, f.ageGroup].filter(Boolean).join(' '),
       colorText: Array.isArray(f.colorText) ? f.colorText.join('/') : f.colorText,
       sizeText: f.sizeText,

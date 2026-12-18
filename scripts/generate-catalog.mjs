@@ -27,7 +27,7 @@ const SIZES = {
     shoes: ['36', '37', '38', '39', '40', '41', '42'],
     accessory: ['ONE'],
   },
-  // Kids, about ages 2–14 (D33): age labels, EU kids shoes 24–38. Exact labels, never converted.
+  // Kids, about ages 2–14 (D34): age labels, EU kids shoes 24–38. Exact labels, never converted.
   kids: {
     top: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
     outerwear: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
@@ -210,7 +210,7 @@ const pinned = {
   'm-shoes-01': { 44: 0 }, // black derby: best black shoe, but not in 44
   'm-shoes-02': { 44: 0 }, // white sneakers: not in 44 either
   'w-shoes-04': { 38: 0 },
-  // Kids (D33). The seed above overflows for ids longer than ~10 characters, so every kids bottom
+  // Kids (D34). The seed above overflows for ids longer than ~10 characters, so every kids bottom
   // and outer layer gets the same stock (sold out in 4-5Y/5-6Y and in 3-4Y/7-8Y). These pins give
   // each age a real choice and keep a few sold-out sizes for the swap demo. The PRNG is left as it
   // is, because changing it would change the stock of every existing item.

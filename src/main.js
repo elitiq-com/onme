@@ -1,7 +1,7 @@
 import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
 
@@ -29,7 +29,7 @@ let started = false
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
-// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D34).
+// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D38).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
 // For HTML text: the English name inside RTL Arabic text is isolated so it keeps its own direction.
 const itemHtml = (i) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(itemName(i))}</bdi>` : esc(itemName(i)))
@@ -257,7 +257,7 @@ function renderProfileChip() {
   const p = state.profile
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
-  const sizes = ['top', 'bottom', 'outerwear', 'shoes'].map((c) => p.sizes?.[c]).filter(Boolean)
+  const sizes = SIZED_CATEGORIES.map((c) => p.sizes?.[c]).filter(Boolean)
   el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
 }
 
@@ -298,17 +298,20 @@ function renderResult() {
   if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
   if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
   why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: t.number(o.stores.length) }))
-  if (o.items.some((x) => !x.sizeVerified)) why.push(t('whyUnverified'))
+  // Name the pieces without a saved size: a profile can lack just one (for example the dress size).
+  const unverified = o.items.filter((x) => !x.sizeVerified)
+  if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(state.lang === 'ar' ? '، ' : ', ') }))
   why.push(t('whyScore', { score: t.number(Math.round(o.score)), max: t.number(100) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
   const ref = clickId(o.key)
 
   el.innerHTML = `
     <div class="result-head">
-      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${t.number(o.items.length)} ${esc(t('items'))}</h2>
+      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${t.number(o.items.length)} ${esc(t('pieces'))}</h2>
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
+    ${o.items.some((x) => x.category === ONE_PIECE) ? `<p class="datanote">${esc(t('onePieceNote', { n: t.number(o.items.length), m: t.number(o.items.length + 1) }))}</p>` : ''}
     ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale', { hours: t.number(48) })) : ''}</p>` : ''}
     ${notice?.type === 'rebuilt' ? `<div class="notice" role="status">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
@@ -504,7 +507,7 @@ function openProfile() {
     `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
       .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
       .join('')}</select></label>`
-  const sizesBlock = (dept, sizes) => ['top', 'bottom', 'outerwear', 'shoes'].map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.filter((c) => sizesFor(dept, c).length).map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
   openDialog(
     `<form class="dlg" id="profileForm" method="dialog">
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
@@ -543,7 +546,7 @@ function openProfile() {
         const d = new FormData(form)
         state.profile = {
           department: d.get('department') || catalog.departments[0],
-          sizes: Object.fromEntries(['top', 'bottom', 'outerwear', 'shoes'].map((c) => [c, d.get(`size_${c}`) || ''])),
+          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, d.get(`size_${c}`) || ''])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),

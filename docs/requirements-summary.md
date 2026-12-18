@@ -46,7 +46,7 @@ From the brief, refined by the spec:
 
 ## 3. Out of MVP scope (spec items deferred)
 
-3D fitting room and avatars (§05–06), photo capture, store connectors and live stock (§07–08), server/API (§09–10), commissions and payouts, admin console (§11), multiple stores in one checkout, kids/baby profiles, Arabic copy, occasion/weather data, sale-only mode, forbidden colors UI beyond a basic toggle. See `decisions.md`.
+3D fitting room and avatars (§05–06), photo capture, store connectors and live stock (§07–08), server/API (§09–10), commissions and payouts, admin console (§11), multiple stores in one checkout, kids/baby profiles, Arabic copy, occasion/weather data, sale-only mode. (Colors to avoid, a full UI with a strike-through in the color picker, moved into scope with issue #25: D33.) See `decisions.md`.
 
 ## 4. Conflicts found
 
@@ -55,7 +55,7 @@ Rule from the brief: where spec and prototype disagree, follow the spec.
 | # | Topic | Prototype (`ONME-Test.html`) | Spec (`ONME-Business.html`) / brief | Followed |
 |---|---|---|---|---|
 | C1 | Spec file | – | Brief mentions three files; only two exist. Spec is inside the business file, which itself names `ONME-Complete.html` as the starting prototype, not `ONME-Test.html`. | Spec sections of the business file; `ONME-Test.html` as the prototype. |
-| C2 | Outfit pieces | Per profile, ad hoc: men "shirt, pants, shoes, jacket, belt/scarf"; women "dress/set, bag, shoes, jacket, scarf". | Basic top/bottom/shoes; full adds outer layer + accessory. Dress may replace top+bottom with the real piece count shown. | Spec: top, bottom, shoes, outerwear, accessory, or a dress / jumpsuit in place of top + bottom with the real piece count shown (D5, D33). |
+| C2 | Outfit pieces | Per profile, ad hoc: men "shirt, pants, shoes, jacket, belt/scarf"; women "dress/set, bag, shoes, jacket, scarf". | Basic top/bottom/shoes; full adds outer layer + accessory. Dress may replace top+bottom with the real piece count shown. | Spec: top, bottom, shoes, outerwear, accessory, or a dress / jumpsuit in place of top + bottom with the real piece count shown (D5, D34). |
 | C3 | Default sizes | Pre-filled XL / 46 / 44 / XXL and used straight away. | Demo defaults must not become a real profile without confirmation. | Profile starts empty; the spec's XL/46/44/XXL is offered as a one-click *example* that the user must save. |
 | C4 | Stock model | One `stock` number per product; "simulate out of size" blocks the whole product. | Stock per variant (size + color), per seller and market. | Per-size stock in the catalog. |
 | C5 | Ranking | `hits×100 + …` ad-hoc score; exhaustive cartesian product. | Weighted 100-point score, beam search (30 / 100), cheapest-completion pruning. | Spec. |

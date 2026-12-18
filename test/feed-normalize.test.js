@@ -43,7 +43,7 @@ describe('categories', () => {
     ['Accessories', 'Leather belt', 'accessory'],
     ['Women > Knitwear', 'Ribbed cardigan', 'top'],
   ])('%s / %s → %s', (cat, name, want) => expect(normalizeCategory(cat, name)).toBe(want))
-  it('maps dresses and jumpsuits to one-piece items (decisions D33, D36)', () => {
+  it('maps dresses and jumpsuits to one-piece items (decisions D34, D37)', () => {
     expect(normalizeCategory('Women > Dresses', 'Midi dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Clothing > Dresses > Maxi Dresses', 'Floral maxi dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Jumpsuits', 'Wide-leg jumpsuit')).toBe('onepiece')
@@ -104,7 +104,7 @@ describe('categories', () => {
     // agreement and silence are fine
     expect(normalizeCategory('Women > Dresses', 'Wrap dress')).toBe('onepiece')
     expect(normalizeCategory('Women > Dresses', 'Floral print frock')).toBe('onepiece')
-    // unclear without a path that says "dresses": dropped, never guessed (D36)
+    // unclear without a path that says "dresses": dropped, never guessed (D37)
     expect(normalizeCategory('Women > Clothing', 'Floral dress midi length')).toBeNull() // reads like "dress shirt"
     expect(normalizeCategory('Women > Clothing', 'Linen sundress')).toBeNull() // one word, not recognised
     expect(normalizeCategory('Women > Dresses', 'Linen sundress')).toBe('onepiece') // the path says it

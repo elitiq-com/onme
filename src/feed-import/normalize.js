@@ -43,7 +43,7 @@ export function normalizeColors(text) {
 // ───────────── categories ─────────────
 const W = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`, 'i')
 const EXCLUDE = W(['playsuits?', '(night|sleep)[ -]?dress(es)?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
-// A dress or jumpsuit is one item that replaces top + bottom (decision D36). The singular "dress"
+// A dress or jumpsuit is one item that replaces top + bottom (decision D37). The singular "dress"
 // in front of another word of the same phrase only describes that word (dress shirt, dress shoes,
 // dress chinos, dress-up): it is no dress. A dress ends its phrase, or is followed by punctuation, a
 // spaced dash, a number or a joining word ("dress in satin", "dress with belt"). "Dresses" and
@@ -78,7 +78,7 @@ export function normalizeCategory(categoryText, name) {
   const fromName = classify(name)
   if (fromName === 'excluded') return null
   // A dress word that the other text contradicts (a "Tops" row named "Sweater dress", a
-  // "Dresses & Skirts" path with a skirt in it) is unclear: drop the row, never guess (D36).
+  // "Dresses & Skirts" path with a skirt in it) is unclear: drop the row, never guess (D37).
   if (fromCat && fromName && fromCat !== fromName && (fromCat === ONE_PIECE || fromName === ONE_PIECE)) return null
   return fromCat || fromName
 }

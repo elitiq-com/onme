@@ -23,7 +23,7 @@ export const DROP = {
 
 /**
  * Minimum items per category before a department is offered (otherwise the engine cannot build a look).
- * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D34),
+ * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D35),
  * so a department is never dropped for lacking them.
  */
 export const MIN_PER_CATEGORY = 3

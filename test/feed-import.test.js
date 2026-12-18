@@ -72,7 +72,7 @@ describe('building items', () => {
     expect(awinPart.items.some((i) => /playsuit|kids|socks|maternity/i.test(i.name))).toBe(false)
     expect(impactPart.report.dropped[DROP.DEPARTMENT]).toBe(1) // AgeGroup Kids
   })
-  it('keeps dresses and jumpsuits as one-piece items in the store\'s own size labels (decision D33)', () => {
+  it('keeps dresses and jumpsuits as one-piece items in the store\'s own size labels (decision D34)', () => {
     const dress = awinPart.items.find((i) => i.name === 'Shirt dress')
     expect(dress).toMatchObject({ category: 'onepiece', department: 'women', colors: ['blue'], priceMinor: 19990 })
     expect(Object.keys(dress.sizes)).toEqual(['S', 'M'])
@@ -130,7 +130,7 @@ describe('feed catalog', () => {
     expect(thin.departments).toEqual([])
     expect(MIN_PER_CATEGORY).toBeGreaterThan(0)
   })
-  it('counts one-piece items but never needs them (decision D34)', () => {
+  it('counts one-piece items but never needs them (decision D35)', () => {
     const now = '2026-12-18T04:00:00.000Z'
     expect(catalog.coverage.women.onepiece).toBe(3)
     expect(catalog.coverage.men.onepiece).toBe(0)

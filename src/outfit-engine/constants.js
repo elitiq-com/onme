@@ -6,7 +6,7 @@ export const MODES = { full: CATEGORIES, basic: CATEGORIES.slice(0, 3) }
 
 /**
  * A dress or jumpsuit is one item that replaces top + bottom, so the look has one piece fewer
- * (spec §04, decision D33). It is an optional alternative to those two slots, not a sixth
+ * (spec §04, decision D34). It is an optional alternative to those two slots, not a sixth
  * required slot: a department is never dropped, and no look is refused, for lacking one.
  */
 export const ONE_PIECE = 'onepiece'
@@ -36,6 +36,7 @@ export const ERRORS = {
   INVALID_BUDGET: 'INVALID_BUDGET',
   EMPTY_CATEGORY: 'EMPTY_CATEGORY',
   COLOR_NO_MATCH: 'COLOR_NO_MATCH',
+  COLOR_AVOIDED: 'COLOR_AVOIDED',
   SIZE_UNAVAILABLE: 'SIZE_UNAVAILABLE',
   BUDGET_TOO_LOW: 'BUDGET_TOO_LOW',
 }

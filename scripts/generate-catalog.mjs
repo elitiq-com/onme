@@ -146,7 +146,7 @@ const items = {
       T('08', 'Canvas tote', 'תיק טוט קנבס', 69, ['white'], null, ['casual', 'minimal'], 'basso'),
       T('09', 'Wool scarf', 'צעיף צמר', 119, ['navy'], null, ['casual', 'business'], 'urbano'),
     ],
-    // Dresses and jumpsuits replace top + bottom (decision D33). Only the women's department has them,
+    // Dresses and jumpsuits replace top + bottom (decision D34). Only the women's department has them,
     // which also shows that a department without any still works.
     onepiece: [
       T('01', 'Satin slip dress', 'שמלת סאטן', 219, ['burgundy'], 'regular', ['evening'], 'urbano'),

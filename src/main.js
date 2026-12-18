@@ -43,6 +43,7 @@ function engineInput() {
     prefs: {
       budgetMinor: Math.round(Number(state.prefs.budget) * 100),
       colors: state.prefs.colors,
+      forbiddenColors: state.prefs.avoidColors,
       colorMode: state.prefs.colorMode,
       mode: state.prefs.mode,
       occasion: state.prefs.occasion || null,
@@ -120,8 +121,11 @@ function renderShell() {
           <div class="field">
             <span class="label" id="lblColors">${esc(t('colors'))} <small>· ${esc(t('colorsHint'))}</small></span>
             <div class="chips" role="group" aria-labelledby="lblColors">
-              ${COLORS.map((c) => `<button type="button" class="chip" data-color="${c}"><i style="background:${HEX[c]}"></i>${esc(t(`colorNames.${c}`))}</button>`).join('')}
+              ${COLORS.map(
+                (c) => `<span class="chip-pair"><button type="button" class="chip" data-color="${c}"><i style="background:${HEX[c]}"></i><span class="cname">${esc(t(`colorNames.${c}`))}</span><span class="visually-hidden" data-avoided-state></span></button><button type="button" class="avoid" data-avoid="${c}" title="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}" aria-label="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}">⊘</button></span>`,
+              ).join('')}
             </div>
+            <p class="hint" id="avoidHint"><small>${esc(t('avoidHint'))}</small></p>
           </div>
 
           <div class="field">
@@ -204,6 +208,18 @@ function wireShell() {
       const c = b.dataset.color
       const cs = state.prefs.colors
       state.prefs.colors = cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]
+      // A color is never both liked and avoided (D33): liking it lifts the avoidance.
+      state.prefs.avoidColors = state.prefs.avoidColors.filter((x) => x !== c || !state.prefs.colors.includes(c))
+      save(state)
+      syncPrefs()
+      recomputeSoon()
+    }
+  for (const b of document.querySelectorAll('[data-avoid]'))
+    b.onclick = () => {
+      const c = b.dataset.avoid
+      const av = state.prefs.avoidColors
+      state.prefs.avoidColors = av.includes(c) ? av.filter((x) => x !== c) : [...av, c]
+      if (state.prefs.avoidColors.includes(c)) state.prefs.colors = state.prefs.colors.filter((x) => x !== c)
       save(state)
       syncPrefs()
       recomputeSoon()
@@ -220,7 +236,13 @@ function wireShell() {
 function syncPrefs() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.prefs.mode))
   for (const b of document.querySelectorAll('[data-cmode]')) b.setAttribute('aria-pressed', String(b.dataset.cmode === state.prefs.colorMode))
-  for (const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
+  for (const b of document.querySelectorAll('[data-color]')) {
+    const avoided = state.prefs.avoidColors.includes(b.dataset.color)
+    b.setAttribute('aria-pressed', String(state.prefs.colors.includes(b.dataset.color)))
+    b.classList.toggle('avoided', avoided)
+    b.querySelector('[data-avoided-state]').textContent = avoided ? ` (${t('avoidedState')})` : ''
+  }
+  for (const b of document.querySelectorAll('[data-avoid]')) b.setAttribute('aria-pressed', String(state.prefs.avoidColors.includes(b.dataset.avoid)))
   $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
 }
 
@@ -377,6 +399,7 @@ function renderError(el) {
   }
   const fixes = []
   if (e.code === 'COLOR_NO_MATCH' || (e.code === 'SIZE_UNAVAILABLE' && e.availableInOtherColors)) fixes.push(`<button type="button" data-fix="prefer">${esc(t('fixPrefer'))}</button>`)
+  if (e.code === 'COLOR_AVOIDED') fixes.push(`<button type="button" data-fix="unavoid">${esc(t('fixUnavoid'))}</button>`)
   if (e.code === 'SIZE_UNAVAILABLE') fixes.push(`<button type="button" data-fix="sizes">${esc(t('fixSizes'))}</button>`)
   if (e.code === 'SIZE_UNAVAILABLE' && Object.keys(stockOverride).length) fixes.push(`<button type="button" data-fix="reset">${esc(t('resetStock'))}</button>`)
   let basicNote = ''
@@ -397,6 +420,7 @@ function renderError(el) {
       const f = b.dataset.fix
       if (f === 'prefer') state.prefs.colorMode = 'prefer'
       if (f === 'basic') state.prefs.mode = 'basic'
+      if (f === 'unavoid') state.prefs.avoidColors = []
       if (f === 'reset') stockOverride = {}
       if (f === 'sizes') return openProfile()
       save(state)

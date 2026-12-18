@@ -14,6 +14,7 @@
     "catalog:validate": "node scripts/validate-catalog.mjs",
     "feeds:import": "node scripts/import-feeds.mjs",
     "feeds:sample": "node scripts/import-feeds.mjs --sample",
+    "gate:sample": "node scripts/gate-sample.mjs",
     "feeds:clear": "node -e \"require('fs').rmSync('src/data/catalog.feed.json',{force:true})\""
   },
   "devDependencies": {

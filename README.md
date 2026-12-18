@@ -26,7 +26,7 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/gate-sample.test.js` covers the gate draw: same seed same pairs, no repeated pair, only in-stock sizes, at most 30 per store. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
 
 ## Affiliate feeds (phase 2)
 
@@ -34,9 +34,10 @@ npm test           # Vitest, engine unit tests
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw 30 random in-stock item + size pairs per store for the by-hand gate check (reads a file, no network)
 ```
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. The by-hand gate check against the store pages (30 variants per store) is described in `docs/phase2-checks.md`; `gate:sample` only prepares the draw and the result tables.
 
 ## Update the mock catalog
 
@@ -114,3 +115,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md`: the by-hand gate check (30 variants per store), result tables and sign-off

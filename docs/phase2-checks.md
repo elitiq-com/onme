@@ -22,7 +22,7 @@ Do not use scraping tools or automated fetches on store pages (decision D15). Op
 3. Paste each store's table from the output into the matching section under "Results" and fill in the store columns.
 4. Delete the local feed catalog afterwards with `npm run feeds:clear` (it must not be committed).
 
-The script reads a file only; it makes no network calls. Per store it picks 30 random item + size pairs, only sizes with stock above zero, with no pair twice. A store with fewer than 30 such pairs lists all of them and says so; write that in the note, since the pass rule is then judged on the pairs available. Each store's draw uses its own seed derived from `N` and the store id, so adding a store does not change the others.
+The script reads a file only; it makes no network calls. Per store it picks 30 random item + size pairs, only sizes with stock above zero, with no pair twice. If a store has fewer than 30 eligible pairs, record all available pairs and note the shortfall. Leave the gate result and sign-off blank until a full sample of 30 can be checked. Each store's draw uses its own seed derived from `N` and the store id, so adding a store does not change the others.
 
 Record the draw (`seed`, catalog `importedAt`) next to each table.
 

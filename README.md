@@ -26,7 +26,7 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look". `test/feed-health.test.js` covers the store warnings (48 hours, 30%, exact boundaries) and `test/feed-alert.test.js` the alert issue (create or comment, only safe text).
 
 ## Affiliate feeds (phase 2)
 
@@ -35,6 +35,8 @@ npm run feeds:sample   # build the catalog from synthetic sample feeds (no accou
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
 ```
+
+The nightly run opens a GitHub issue (label `feeds`) when it fails or a store's data is over 48 hours old or its item count drops by more than 30%; see "Alerts" in `docs/phase2-feeds.md`.
 
 Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
 

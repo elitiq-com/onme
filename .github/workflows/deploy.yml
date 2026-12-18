@@ -1,6 +1,9 @@
 # Deploys the static build to GitHub Pages on every push to main and nightly.
 # The nightly run re-imports affiliate feeds (URLs come only from repo secrets).
 # If a configured feed fails, the job fails and the last good site stays live.
+# On scheduled runs the `alert` job then opens (or updates) a GitHub issue, and does the same when a
+# store's data is over 48 hours old or its item count fell by more than 30% (scripts/feed-alert.mjs).
+# To test the alert: Actions → Deploy to GitHub Pages → Run workflow → tick "test_alert".
 # One-time setup in the repo: Settings → Pages → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 on:
@@ -9,6 +12,11 @@ on:
   schedule:
     - cron: '30 1 * * *' # 01:30 UTC ≈ 03:30–04:30 Israel time
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Force a failure to test that the alert issue is created'
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -19,8 +27,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      health_warnings: ${{ steps.import.outputs.health_warnings }}
     steps:
       - uses: actions/checkout@v4
+      - name: Forced failure (alert test)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_alert
+        run: |
+          echo 'Forced failure to test the alert.'
+          exit 1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,7 +43,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run catalog:validate
+      - name: Restore previous item counts
+        uses: actions/cache@v4
+        with:
+          path: .feed-state
+          key: feed-state-${{ github.run_id }}
+          restore-keys: feed-state-
       - name: Import affiliate feeds
+        id: import
         run: npm run feeds:import
         env:
           FEED_URL_ASOS_IL: ${{ secrets.FEED_URL_ASOS_IL }}
@@ -48,3 +70,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  alert:
+    needs: [build, deploy]
+    # Scheduled runs only (and the manual test run). A cancelled run does not alert.
+    if: >-
+      always() &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_alert)) &&
+      (needs.build.result == 'failure' || needs.deploy.result == 'failure' ||
+      (needs.build.outputs.health_warnings != '' && needs.build.outputs.health_warnings != '[]'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open or update the alert issue
+        run: node scripts/feed-alert.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          HEALTH_WARNINGS: ${{ needs.build.outputs.health_warnings }}
+          TEST_ALERT: ${{ inputs.test_alert }}

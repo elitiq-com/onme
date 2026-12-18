@@ -12,6 +12,22 @@ export const CHART_FIELDS = {
 const META_KEYS = new Set(['mock', 'source', 'checkedAt'])
 const isRange = (r) => Array.isArray(r) && r.length === 2 && r.every((n) => typeof n === 'number' && Number.isFinite(n))
 
+function isHttpsSource(source) {
+  if (typeof source !== 'string' || !/^https:\/\//i.test(source)) return false
+  try {
+    const url = new URL(source)
+    return url.protocol === 'https:' && !!url.hostname
+  } catch {
+    return false
+  }
+}
+
+function isCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
 /** A form value (string, number or empty) → a positive number, or null. */
 function measure(v) {
   if (v == null || (typeof v === 'string' && v.trim() === '')) return null
@@ -72,8 +88,8 @@ export function validateSizeCharts(charts, { catalog } = {}) {
       if (chart.source != null || chart.checkedAt != null) problems.push(`${at}: a mock chart has no source or checkedAt`)
     } else {
       if (chart.mock != null) problems.push(`${at}: mock must be true or absent`)
-      if (!/^https:\/\//.test(chart.source || '')) problems.push(`${at}: source must be an https URL when the chart is not mock`)
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(chart.checkedAt || '') || Number.isNaN(Date.parse(chart.checkedAt)))
+      if (!isHttpsSource(chart.source)) problems.push(`${at}: source must be an https URL when the chart is not mock`)
+      if (!isCalendarDate(chart.checkedAt))
         problems.push(`${at}: checkedAt must be a YYYY-MM-DD date when the chart is not mock`)
     }
     for (const [dept, byCategory] of Object.entries(chart)) {

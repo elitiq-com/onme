@@ -186,6 +186,17 @@ describe('validateSizeCharts', () => {
     expect(withChart((c) => delete c.men.bottom[1].hips).join()).toMatch(/every row must give hips/)
   })
 
+  it('checks HTTPS hosts and rejects dates that roll into another month', () => {
+    const real = { men: chart.men, source: 'https://x.example/c', checkedAt: '2024-02-29' }
+    expect(validateSizeCharts({ linea: real })).toEqual([])
+    for (const source of ['https://', 'https://bad host/c']) {
+      expect(validateSizeCharts({ linea: { ...real, source } }).join()).toMatch(/source/)
+    }
+    for (const checkedAt of ['2026-02-31', '2026-02-29']) {
+      expect(validateSizeCharts({ linea: { ...real, checkedAt } }).join()).toMatch(/checkedAt/)
+    }
+  })
+
   it('requires a source URL and a date unless the chart is mock', () => {
     const real = { men: { top: [{ label: 'M', chest: [96, 104] }] } }
     expect(validateSizeCharts({ linea: real }).join()).toMatch(/source must be an https URL/)

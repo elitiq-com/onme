@@ -4,6 +4,7 @@ import { clickId, trackedLink } from './ui/links.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
+import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
@@ -24,6 +25,8 @@ let error = null
 let notice = null // { type: 'rebuilt', category, size }
 let stockOverride = {} // simulated stock changes, this tab only
 let started = false
+let offline = typeof navigator !== 'undefined' && navigator.onLine === false
+let applyUpdate = null // set when a new deploy is waiting
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -84,6 +87,7 @@ function renderShell() {
   document.documentElement.dir = L.dir
   document.title = `ONME · ${t('heroTitle')}`
   $('#app').innerHTML = `
+    <div id="status"></div>
     <header class="top">
       <div>
         <div class="logo" aria-label="ONME">ONME<span>.</span></div>
@@ -157,9 +161,21 @@ function renderShell() {
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
   wireShell()
+  renderStatus()
   syncPrefs()
   renderProfileChip()
   renderResult()
+}
+
+function renderStatus() {
+  const el = $('#status')
+  if (!el) return
+  const asOf = formatAsOf(pricesAsOf(catalog), LANGS[state.lang].locale)
+  el.innerHTML =
+    (offline ? `<div class="banner" role="status">${esc(t('offlineBanner', { time: asOf }))}</div>` : '') +
+    (applyUpdate ? `<div class="banner update" role="status"><span>${esc(t('updateReady'))}</span> <button type="button" id="btnUpdate">${esc(t('updateReload'))}</button></div>` : '')
+  const b = $('#btnUpdate')
+  if (b) b.onclick = () => applyUpdate()
 }
 
 function wireShell() {
@@ -581,6 +597,11 @@ function openSaved() {
 // ───────────────────────── start ─────────────────────────
 
 renderShell()
+window.addEventListener('offline', () => ((offline = true), renderStatus()))
+window.addEventListener('online', () => ((offline = false), renderStatus()))
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  registerWorker({ onUpdate: (apply) => ((applyUpdate = apply), renderStatus()) })?.catch(() => {})
+}
 // Broken real image → tinted placeholder silhouette.
 document.addEventListener(
   'error',

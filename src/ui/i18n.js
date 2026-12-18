@@ -121,6 +121,9 @@ const he = {
   simDemo: '(הדגמה)',
   deptUnavailable: 'אין עדיין מספיק פריטים במחלקה זו',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'אין חיבור. מחירים נכון ל-{time}',
+  updateReady: 'קטלוג חדש זמין',
+  updateReload: 'טעינה מחדש',
 }
 
 const en = {
@@ -243,6 +246,9 @@ const en = {
   simDemo: '(demo)',
   deptUnavailable: 'Not enough items in this department yet',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'Offline, prices as of {time}',
+  updateReady: 'New catalog available',
+  updateReload: 'Reload',
 }
 
 const dict = { he, en }

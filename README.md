@@ -104,7 +104,7 @@ The build is plain static files with relative paths, so any static host works.
 - Images are tinted category silhouettes, not product photos.
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
-- No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).
+- Offline support (D35): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
 
 ## Docs
 

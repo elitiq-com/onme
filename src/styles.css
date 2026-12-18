@@ -44,6 +44,11 @@ small, .muted { color: var(--muted); }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* offline / update banners */
+.banner { padding: 8px var(--pad); background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; text-align: center; }
+.banner.update { background: #effbcf; color: var(--ink); }
+.banner button { margin-inline-start: 8px; min-height: 32px; }
+
 /* header */
 .top {
   max-width: 1240px; margin: auto; padding: 12px var(--pad);

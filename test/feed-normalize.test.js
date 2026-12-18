@@ -43,11 +43,48 @@ describe('categories', () => {
     ['Accessories', 'Leather belt', 'accessory'],
     ['Women > Knitwear', 'Ribbed cardigan', 'top'],
   ])('%s / %s → %s', (cat, name, want) => expect(normalizeCategory(cat, name)).toBe(want))
-  it('excludes dresses, swimwear, underwear and socks (decision D5)', () => {
-    expect(normalizeCategory('Women > Dresses', 'Midi dress')).toBeNull()
-    expect(normalizeCategory('', 'Shirt dress')).toBeNull()
+  it('maps dresses and jumpsuits to one-piece items (decision D33)', () => {
+    expect(normalizeCategory('Women > Dresses', 'Midi dress')).toBe('onepiece')
+    expect(normalizeCategory('Women > Clothing > Dresses > Maxi Dresses', 'Floral maxi dress')).toBe('onepiece')
+    expect(normalizeCategory('Women > Jumpsuits', 'Wide-leg jumpsuit')).toBe('onepiece')
+    expect(normalizeCategory('', 'Tailored jumpsuit')).toBe('onepiece')
+    // the dress is the garment, even when another garment word comes first
+    expect(normalizeCategory('', 'Shirt dress')).toBe('onepiece')
+    expect(normalizeCategory('', 'Sweater dress')).toBe('onepiece')
+    expect(normalizeCategory('', 'Jumper dress with belt')).toBe('onepiece')
+    expect(normalizeCategory('', 'Satin slip dress, jacket sold separately')).toBe('onepiece')
+  })
+  it('reads "dress" in front of another garment as that garment, never as a one-piece', () => {
+    expect(normalizeCategory('Men > Shirts', 'Slim fit dress shirt')).toBe('top')
+    expect(normalizeCategory('Men > Dress > Shirts', 'Cotton shirt')).toBe('top')
+    expect(normalizeCategory('Men > Shoes', 'Leather dress shoes')).toBe('shoes')
+    expect(normalizeCategory('', 'Dress boots')).toBe('shoes')
+    expect(normalizeCategory('Men > Trousers', 'Dress pants')).toBe('bottom')
+    expect(normalizeCategory('', 'Dress-trousers, slim')).toBe('bottom')
+    expect(normalizeCategory('', 'Dress shorts')).toBe('bottom')
+    expect(normalizeCategory('', 'Dress coat')).toBe('outerwear')
+    expect(normalizeCategory('', 'Dress belt')).toBe('accessory')
+    expect(normalizeCategory('', 'Dress watch')).toBe('accessory')
+    expect(normalizeCategory('', 'Dress socks 3 pack')).toBeNull()
+    expect(normalizeCategory('', 'Dressing gown')).toBeNull()
+  })
+  it('excludes swimwear, underwear, socks, playsuits, bodysuits and nightwear', () => {
     expect(normalizeCategory('Swimwear', 'Bikini top')).toBeNull()
+    expect(normalizeCategory('Swimwear', 'Beach dress')).toBeNull()
     expect(normalizeCategory('Men', 'Sport socks 3 pack')).toBeNull()
+    expect(normalizeCategory('Women > Playsuits', 'Floral playsuit')).toBeNull()
+    expect(normalizeCategory('Women > Jumpsuits & Playsuits', 'Wide-leg jumpsuit')).toBeNull() // the whole path is a playsuit bucket
+    expect(normalizeCategory('', 'Bodysuit')).toBeNull()
+    expect(normalizeCategory('', 'Satin night dress')).toBeNull()
+    expect(normalizeCategory('Nightwear', 'Cotton nightdress')).toBeNull()
+  })
+  it('drops a row whose dress word contradicts the rest of its text instead of guessing', () => {
+    expect(normalizeCategory('Women > Tops', 'Sweater dress')).toBeNull()
+    expect(normalizeCategory('Women > Dresses & Skirts', 'Pleated midi skirt')).toBeNull()
+    expect(normalizeCategory('Women > Dresses', 'Cami top')).toBeNull()
+    // agreement and silence are fine
+    expect(normalizeCategory('Women > Dresses', 'Wrap dress')).toBe('onepiece')
+    expect(normalizeCategory('Women > Dresses', 'Floral print frock')).toBe('onepiece')
   })
 })
 
@@ -73,6 +110,9 @@ describe('sizes (no conversion between systems)', () => {
     ['X-Large', 'outerwear', {}, 'XL'],
     ['2XL', 'top', {}, 'XXL'],
     ['UK 10', 'top', {}, 'UK 10'],
+    ['M', 'onepiece', {}, 'M'],
+    ['UK 10', 'onepiece', {}, 'UK 10'],
+    ['EU 38', 'onepiece', {}, '38'],
     ['46', 'bottom', {}, '46'],
     ['W32 L32', 'bottom', {}, 'W32 L32'],
     ['W32/L34', 'bottom', {}, 'W32 L34'],
@@ -91,6 +131,8 @@ describe('sizes (no conversion between systems)', () => {
     expect(normalizeSize('One Size', 'top')).toBeNull()
     expect(normalizeSize('85cm', 'accessory')).toBeNull()
     expect(normalizeSize('Petite 8', 'bottom')).toBeNull()
+    expect(normalizeSize('10', 'onepiece')).toBeNull() // a bare number could be UK, US or EU
+    expect(normalizeSize('One Size', 'onepiece')).toBeNull()
   })
 })
 

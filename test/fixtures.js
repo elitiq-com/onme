@@ -47,6 +47,24 @@ export function smallCatalog() {
   }
 }
 
+/** The same profile with a dress / jumpsuit size. Department labels in these fixtures are arbitrary: the engine only compares them. */
+export const dressProfile = { ...profile, sizes: { ...profile.sizes, onepiece: 'M' } }
+
+/**
+ * smallCatalog() plus a black dress (120 ₪), a red dress (180 ₪) and a navy jumpsuit (250 ₪), all in size M.
+ * Cheapest full look with a dress = 120 + 100 + 100 + 50 = 370 ₪ in 4 pieces, against 450 ₪ in 5 pieces with top + bottom.
+ * Cheapest basic look with a dress = 120 + 100 = 220 ₪ in 2 pieces, against 300 ₪ in 3.
+ */
+export function dressCatalog() {
+  const c = smallCatalog()
+  c.items.push(
+    item('onepiece', 12000, ['black'], { M: 5 }, { id: 'dress-black' }),
+    item('onepiece', 18000, ['red'], { M: 5 }, { id: 'dress-red' }),
+    item('onepiece', 25000, ['navy'], { M: 5 }, { id: 'jumpsuit-navy' }),
+  )
+  return c
+}
+
 export const prefs = (over = {}) => ({ budgetMinor: 100000, colors: [], colorMode: 'only', mode: 'full', ...over })
 
 export const ids = (outfit) => outfit.items.map((x) => x.item.id)

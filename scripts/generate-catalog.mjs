@@ -26,6 +26,7 @@ const SIZES = {
     bottom: ['34', '36', '38', '40', '42', '44', '46'],
     shoes: ['36', '37', '38', '39', '40', '41', '42'],
     accessory: ['ONE'],
+    onepiece: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
   },
 }
 
@@ -145,6 +146,16 @@ const items = {
       T('08', 'Canvas tote', 'תיק טוט קנבס', 69, ['white'], null, ['casual', 'minimal'], 'basso'),
       T('09', 'Wool scarf', 'צעיף צמר', 119, ['navy'], null, ['casual', 'business'], 'urbano'),
     ],
+    // Dresses and jumpsuits replace top + bottom (decision D33). Only the women's department has them,
+    // which also shows that a department without any still works.
+    onepiece: [
+      T('01', 'Satin slip dress', 'שמלת סאטן', 219, ['burgundy'], 'regular', ['evening'], 'urbano'),
+      T('02', 'Linen shirt dress', 'שמלת חולצה מפשתן', 189, ['beige'], 'relaxed', ['casual', 'business'], 'linea'),
+      T('03', 'Knit midi dress', 'שמלת סריג מידי', 169, ['grey'], 'slim', ['casual', 'minimal'], 'basso'),
+      T('04', 'Floral wrap dress', 'שמלת מעטפת פרחונית', 199, ['green', 'white'], 'regular', ['casual', 'evening'], 'linea'),
+      T('05', 'Tailored jumpsuit', 'אוברול מחויט', 289, ['black'], 'regular', ['business', 'evening'], 'urbano'),
+      T('06', 'Denim jumpsuit', 'אוברול ג׳ינס', 229, ['blue'], 'relaxed', ['casual'], 'basso'),
+    ],
   },
 }
 
@@ -160,12 +171,17 @@ const pinned = {
   'm-shoes-01': { 44: 0 }, // black derby: best black shoe, but not in 44
   'm-shoes-02': { 44: 0 }, // white sneakers: not in 44 either
   'w-shoes-04': { 38: 0 },
+  // Dresses: ids this long overflow the seed above, so all six would share one stock pattern.
+  // Pin a few sold-out sizes so a dress swap shows up (and can be tested) on this catalog.
+  'w-onepiece-01': { XL: 0 },
+  'w-onepiece-02': { M: 0 },
+  'w-onepiece-04': { S: 0, L: 0 },
 }
 
 const out = []
 for (const dept of ['men', 'women']) {
-  for (const category of ['top', 'bottom', 'outerwear', 'shoes', 'accessory']) {
-    for (const t of items[dept][category]) {
+  for (const category of ['top', 'bottom', 'outerwear', 'shoes', 'accessory', 'onepiece']) {
+    for (const t of items[dept][category] || []) {
       const id = `${dept[0]}-${category}-${t.code}`
       const r = rng([...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7))
       const sizes = {}

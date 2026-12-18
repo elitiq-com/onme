@@ -74,7 +74,10 @@ describe('sendAlert', () => {
     const calls = []
     const request = async (method, path, body) => {
       calls.push({ method, path, body })
-      if (method === 'GET') return issues
+      if (method === 'GET') {
+        const page = Number(new URL(path, 'https://api.github.com').searchParams.get('page'))
+        return issues.slice((page - 1) * 100, page * 100)
+      }
       return { number: 77 }
     }
     return { calls, io: { repo: 'elitiq-com/onme', request } }
@@ -94,6 +97,12 @@ describe('sendAlert', () => {
     expect(calls.filter((c) => c.method === 'POST')).toEqual([
       { method: 'POST', path: '/repos/elitiq-com/onme/issues/5/comments', body: { body: alert.text } },
     ])
+  })
+  it('finds an open alert beyond the first 500 issues and pull requests', async () => {
+    const existing = { number: 5, user: { login: 'github-actions[bot]' }, body: MARKER }
+    const { calls, io } = fake([...Array(500).fill({ pull_request: {} }), existing])
+    expect(await sendAlert(alert, io)).toEqual({ action: 'commented', number: 5 })
+    expect(calls.at(-1).path).toBe('/repos/elitiq-com/onme/issues/5/comments')
   })
   it('never closes or edits an issue', async () => {
     const { calls, io } = fake([{ number: 5, user: { login: 'github-actions[bot]' }, body: MARKER }])

@@ -84,7 +84,7 @@ export function findAlertIssue(issues) {
  */
 export async function sendAlert(alert, { repo, request }) {
   let existing = null
-  for (let page = 1; page <= 5 && !existing; page++) {
+  for (let page = 1; !existing; page++) {
     const issues = await request('GET', `/repos/${repo}/issues?state=open&per_page=100&page=${page}`)
     existing = findAlertIssue(issues)
     if (issues.length < 100) break

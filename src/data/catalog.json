@@ -2527,6 +2527,176 @@
       },
       "image": "images/placeholders/accessory.svg",
       "sourceUrl": "https://example.com/urbano/p/w-accessory-09"
+    },
+    {
+      "id": "w-onepiece-01",
+      "name": "Satin slip dress",
+      "nameHe": "שמלת סאטן",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 21890,
+      "originalPriceMinor": 27365,
+      "currency": "ILS",
+      "colors": [
+        "burgundy"
+      ],
+      "fit": "regular",
+      "styles": [
+        "evening"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 24,
+        "M": 19,
+        "L": 15,
+        "XL": 0,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-onepiece-01"
+    },
+    {
+      "id": "w-onepiece-02",
+      "name": "Linen shirt dress",
+      "nameHe": "שמלת חולצה מפשתן",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 18890,
+      "currency": "ILS",
+      "colors": [
+        "beige"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual",
+        "business"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 24,
+        "M": 0,
+        "L": 15,
+        "XL": 19,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/linea/p/w-onepiece-02"
+    },
+    {
+      "id": "w-onepiece-03",
+      "name": "Knit midi dress",
+      "nameHe": "שמלת סריג מידי",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 16890,
+      "originalPriceMinor": 21115,
+      "currency": "ILS",
+      "colors": [
+        "grey"
+      ],
+      "fit": "slim",
+      "styles": [
+        "casual",
+        "minimal"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 24,
+        "M": 19,
+        "L": 15,
+        "XL": 19,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/basso/p/w-onepiece-03"
+    },
+    {
+      "id": "w-onepiece-04",
+      "name": "Floral wrap dress",
+      "nameHe": "שמלת מעטפת פרחונית",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "linea",
+      "priceMinor": 19890,
+      "currency": "ILS",
+      "colors": [
+        "green",
+        "white"
+      ],
+      "fit": "regular",
+      "styles": [
+        "casual",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 0,
+        "M": 19,
+        "L": 0,
+        "XL": 19,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/linea/p/w-onepiece-04"
+    },
+    {
+      "id": "w-onepiece-05",
+      "name": "Tailored jumpsuit",
+      "nameHe": "אוברול מחויט",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "urbano",
+      "priceMinor": 28890,
+      "originalPriceMinor": 36115,
+      "currency": "ILS",
+      "colors": [
+        "black"
+      ],
+      "fit": "regular",
+      "styles": [
+        "business",
+        "evening"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 24,
+        "M": 19,
+        "L": 15,
+        "XL": 19,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/urbano/p/w-onepiece-05"
+    },
+    {
+      "id": "w-onepiece-06",
+      "name": "Denim jumpsuit",
+      "nameHe": "אוברול ג׳ינס",
+      "category": "onepiece",
+      "department": "women",
+      "merchantId": "basso",
+      "priceMinor": 22890,
+      "currency": "ILS",
+      "colors": [
+        "blue"
+      ],
+      "fit": "relaxed",
+      "styles": [
+        "casual"
+      ],
+      "sizes": {
+        "XS": 27,
+        "S": 24,
+        "M": 19,
+        "L": 15,
+        "XL": 19,
+        "XXL": 24
+      },
+      "image": "images/placeholders/onepiece.svg",
+      "sourceUrl": "https://example.com/basso/p/w-onepiece-06"
     }
   ]
 }

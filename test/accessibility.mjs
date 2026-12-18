@@ -92,8 +92,11 @@ for (const lang of ['he', 'en']) {
       const chip = page.getByRole('button', { name, exact: true, pressed: false })
       assert.equal(await chip.innerText(), name)
     }
+    const redMark = () => page.locator('[data-color=red] i').evaluate((dot) => getComputedStyle(dot, '::after').content)
+    assert.equal(await redMark(), 'none')
     await press('Space') // red has no matching top
-    assert.ok(await page.getByRole('button', { name: t('colorNames.red'), pressed: true }).isVisible())
+    assert.ok(await page.getByRole('button', { name: t('colorNames.red'), exact: true, pressed: true }).isVisible())
+    assert.match(await redMark(), /✓/)
     await tab('[data-cmode=only]')
     await tab('[data-cmode=prefer]')
     await tab('#occasion')

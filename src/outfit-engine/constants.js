@@ -3,7 +3,8 @@
 /** Spec §04: basic = top, bottom, shoes. Full adds an outer layer and an accessory. */
 export const CATEGORIES = ['top', 'bottom', 'shoes', 'outerwear', 'accessory']
 export const MODES = { full: CATEGORIES, basic: CATEGORIES.slice(0, 3) }
-export const DEPARTMENTS = ['men', 'women']
+/** Kids is one department for about ages 2–14, not split by gender. Baby and maternity are excluded (D33). */
+export const DEPARTMENTS = ['men', 'women', 'kids']
 export const FITS = ['slim', 'regular', 'relaxed']
 export const STYLES = ['casual', 'business', 'sport', 'evening', 'minimal']
 

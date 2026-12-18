@@ -26,7 +26,7 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping (kids age labels and kids shoes included), grouping, dropped rows (baby, toddler under 2Y, maternity) and click-out links. `test/ui-profile.test.js` covers what a kids profile may store and the size order in the profile form. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode, "another look" and the kids department (exact age sizes, a sold-out swap, random budgets).
 
 ## Affiliate feeds (phase 2)
 
@@ -53,14 +53,14 @@ Item shape:
   "name": "Leather derby shoes",
   "nameHe": "נעלי דרבי מעור",
   "category": "shoes",            // top | bottom | shoes | outerwear | accessory
-  "department": "men",            // men | women
+  "department": "men",            // men | women | kids
   "merchantId": "urbano",         // must exist in "merchants"
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
   "currency": "ILS",
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js
   "fit": null,                    // slim | regular | relaxed | null
   "styles": ["business", "evening"],
-  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }
+  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }; kids: { "5-6Y": 4 }, shoes EU 24–38
   "image": "images/placeholders/shoes.svg",
   "sourceUrl": "https://example.com/urbano/p/m-shoes-01"
 }
@@ -95,12 +95,12 @@ The build is plain static files with relative paths, so any static host works.
 
 ## Known limitations
 
-- Until a network account and feed secret exist, the site runs on the mock catalog (90 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
+- Until a network account and feed secret exist, the site runs on the mock catalog (120 items: 90 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
-- Adults only (men / women). Kids and baby profiles from the prototype are deferred.
+- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D33). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - No dresses or jumpsuits replacing top + bottom yet.
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
-- One profile per browser; no sync between devices. Clearing browser data deletes it.
+- One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.
 - Images are tinted category silhouettes, not product photos.
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.

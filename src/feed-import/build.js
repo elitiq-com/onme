@@ -1,7 +1,7 @@
 // Turns adapter rows (one row per size variant) into ONME catalog items.
 // Pure: no network, no file system, no clock (the caller passes `now`).
 import { CATEGORIES, DEPARTMENTS } from '../outfit-engine/constants.js'
-import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
+import { isBabySize, isToddler, normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
 
 /**
  * Adapter row shape (what every network adapter must return):
@@ -14,7 +14,7 @@ export const DROP = {
   CURRENCY: 'currency is not ILS',
   PRICE: 'missing or invalid price',
   CATEGORY: 'category not used (dress, swimwear, underwear…) or not recognised',
-  DEPARTMENT: 'not an adult men/women item (kids, baby, maternity)',
+  DEPARTMENT: 'not a men, women or kids (2+) item (baby, maternity)',
   COLOR: 'color not recognised',
   SIZE: 'size label not understood (no conversion without a size chart)',
   STOCK: 'stock status unknown',
@@ -43,7 +43,10 @@ export function buildItems(rows, source) {
     if (!depts) { drop(DROP.DEPARTMENT); continue }
     const colors = normalizeColors(r.colorText) || normalizeColors(r.name)
     if (!colors) { drop(DROP.COLOR); continue }
-    const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem })
+    const kids = depts.includes('kids')
+    // Kids means about 2–14 (D33): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
+    if (kids && isBabySize(r.sizeText, category, { toddler: isToddler(r.genderText, r.categoryText, r.name) })) { drop(DROP.DEPARTMENT); continue }
+    const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem, kids })
     if (!size) { drop(DROP.SIZE); continue }
     if (r.inStock == null && r.stockQty == null) { drop(DROP.STOCK); continue }
     const url = /^https:\/\//.test(r.productUrl || '') ? r.productUrl : /^https:\/\//.test(r.deepLink || '') ? r.deepLink : null

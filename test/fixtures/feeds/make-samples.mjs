@@ -103,6 +103,28 @@ lines.push(row({ ...common, aw_deep_link: awLink(4, 'https://example.com/north/p
 lines.push(row({ ...common, aw_deep_link: awLink(5, 'https://example.com/north/p/x1'), product_name: 'Basic tee', aw_product_id: 5, merchant_category: 'Men > Tops', search_price: '19.99', currency: 'USD', merchant_deep_link: 'https://example.com/north/p/x1', colour: 'Grey', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // USD
 lines.push(row({ ...common, aw_deep_link: awLink(6, 'https://example.com/north/p/x2'), product_name: 'Polo shirt', aw_product_id: 6, merchant_category: 'Men > Tops', search_price: '', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x2', colour: 'Navy', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // no price
 lines.push(row({ ...common, aw_deep_link: awLink(7, 'https://example.com/north/p/x3'), product_name: 'Maternity jeans', aw_product_id: 7, merchant_category: 'Women > Jeans', search_price: '159.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x3', colour: 'Blue', suitable_for: 'Maternity', size: '38', stock_quantity: 5, in_stock: 1 })) // not offered
+// Kids (decision D33), appended after the generated rows so the rows above stay as they were.
+// Feed age labels in several spellings; shoes as UK labels and bare EU kids sizes. Stock is explicit.
+// [suitable_for, category path, name, colour, price ₪, [[size, stock], …]]
+const awinKids = [
+  ['Girls', 'Kids > Girls > Tops', 'Girls rib top', 'Pink', 49.9, [['Age 3-4', 4], ['Age 5-6', 7], ['Age 7-8', 0]]],
+  ['Boys', 'Kids > Boys > Jeans', 'Boys slim jeans', 'Blue', 89.9, [['3-4 Years', 3], ['5-6 Years', 5], ['7-8 Years', 2]]],
+  ['Kids', 'Kids > Trousers', 'Kids joggers', 'Grey', 59.9, [['3-4 yrs', 6], ['5-6 yrs', 4]]],
+  ['Kids', 'Kids > Coats & Jackets', 'Kids puffer jacket', 'Navy', 149.9, [['3-4Y', 2], ['5-6Y', 5], ['7-8Y', 3]]],
+  ['Kids', 'Kids > Coats & Jackets', 'Kids denim jacket', 'Light Blue', 119.9, [['Age 5-6', 3], ['Age 7-8', 1]]],
+  ['Kids', 'Kids > Shoes', 'Kids canvas trainers', 'Navy', 89.9, [['UK 10', 4], ['UK 11', 0], ['UK 12', 3]]],
+  ['Kids', 'Kids > Shoes', 'Kids sneakers', 'White', 129.9, [['28', 2], ['29', 5], ['30', 4]]],
+  ['Kids', 'Kids > Accessories', 'Kids beanie', 'Red', 34.9, [['One Size', 9]]],
+  ['Kids', 'Kids > Accessories', 'Kids backpack', 'Navy', 99.9, [['One Size', 3]]],
+  // rows the importer must drop: baby items stay excluded
+  ['Baby', 'Baby > Tops', 'Baby tee', 'White', 29.9, [['3-6M', 5]]], // baby department
+  ['Kids', 'Kids > Tops', 'Kids long sleeve tee', 'Green', 39.9, [['18-24M', 5]]], // baby size (months)
+  ['Kids', 'Kids > Shoes', 'Kids first shoes', 'Brown', 99.9, [['22', 5]]], // EU baby shoe size
+]
+awinKids.forEach(([suitable, cat, name, colour, price, sizes], p) => {
+  for (const [size, q] of sizes)
+    lines.push(row({ ...common, aw_deep_link: awLink(100 + p, `https://example.com/north/p/k${p}`), product_name: name, aw_product_id: `K${p}-${size}`, merchant_category: cat, search_price: price.toFixed(2), currency: 'ILS', merchant_deep_link: `https://example.com/north/p/k${p}`, colour, suitable_for: suitable, size, stock_quantity: q, in_stock: q ? 1 : 0 }))
+})
 writeFileSync(here('./awin-sample.csv'), lines.join('\n') + '\n')
 
 // Impact sample: a smaller second store, EU shoe sizes, Colors as an array.
@@ -146,5 +168,39 @@ impactProducts.forEach(([gender, cat, name, colors, price, sizes, ageGroup = 'Ad
 })
 // Make sure every documented StockAvailability value appears at least once.
 ;['OutOfStock', 'PreOrder', 'BackOrder', 'LimitedAvailability'].forEach((v, k) => (items[3 + k * 5].StockAvailability = v))
+// Kids (D33), appended after the generated items. AgeGroup Kids → kids; Toddler only from 2Y up;
+// Infant stays excluded. Stock is explicit.
+// [Gender, AgeGroup, Category, name, Colors, price ₪, [[size, StockAvailability], …]]
+const impactKids = [
+  ['Unisex', 'Kids', 'Kids > Bottoms', 'Kids cargo shorts', ['Olive'], 69.9, [['9-10Y', 'InStock'], ['11-12Y', 'InStock']]],
+  ['Unisex', 'Kids', 'Kids > Outerwear', 'Kids rain coat', ['Navy'], 129.9, [['3-4Y', 'InStock'], ['5-6Y', 'OutOfStock']]],
+  ['Unisex', 'Kids', 'Kids > Shoes', 'Kids running shoes', ['Grey'], 149.9, [['30', 'InStock'], ['31', 'LimitedAvailability'], ['32', 'InStock']]],
+  ['Unisex', 'Kids', 'Kids > Accessories', 'Kids cap', ['Blue'], 39.9, [['One Size', 'InStock']]],
+  ['Unisex', 'Toddler', 'Toddler > Tops', 'Toddler tee', ['Green'], 34.9, [['18-24M', 'InStock'], ['2-3Y', 'InStock']]], // 18-24M dropped
+  ['Unisex', 'Toddler', 'Toddler > Accessories', 'Toddler sun hat', ['Beige'], 39.9, [['One Size', 'InStock']]], // dropped: no age shown
+  ['Unisex', 'Infant', 'Infant > Tops', 'Infant tee', ['White'], 29.9, [['6-12M', 'InStock']]], // dropped: infant
+]
+impactKids.forEach(([gender, ageGroup, cat, name, colors, price, sizes], p) => {
+  for (const [size, stock] of sizes)
+    items.push({
+      Id: `IK-${p}-${size}`,
+      CatalogId: '0000',
+      CatalogItemId: `IK-${p}-${size}`,
+      Name: name,
+      Manufacturer: 'Southpaw',
+      Url: `https://example.com/c/1234567/654321/4321?prodsku=IK-${p}`,
+      ImageUrl: `https://example.com/img/sample-south/k${p}.jpg`,
+      CurrentPrice: price,
+      Currency: 'ILS',
+      StockAvailability: stock,
+      Gender: gender,
+      AgeGroup: ageGroup,
+      Category: cat,
+      Size: size,
+      Colors: colors,
+      ItemGroupId: `IK-${p}`,
+      _DateLastUpdated: '2026-12-18T02:00:00Z',
+    })
+})
 writeFileSync(here('./impact-sample.json'), JSON.stringify({ Items: items }, null, 2) + '\n')
 console.log(`awin-sample.csv: ${lines.length - 1} rows, impact-sample.json: ${items.length} items`)

@@ -27,6 +27,14 @@ const SIZES = {
     shoes: ['36', '37', '38', '39', '40', '41', '42'],
     accessory: ['ONE'],
   },
+  // Kids, about ages 2–14 (D33): age labels, EU kids shoes 24–38. Exact labels, never converted.
+  kids: {
+    top: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
+    outerwear: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
+    bottom: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
+    shoes: ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38'],
+    accessory: ['ONE'],
+  },
 }
 
 // [code, English name, Hebrew name, ILS price, colors, fit, styles, merchant]
@@ -146,6 +154,48 @@ const items = {
       T('09', 'Wool scarf', 'צעיף צמר', 119, ['navy'], null, ['casual', 'business'], 'urbano'),
     ],
   },
+  kids: {
+    top: [
+      T('01', 'Striped long-sleeve tee', 'חולצת פסים שרוול ארוך', 49, ['navy', 'white'], 'regular', ['casual'], 'basso'),
+      T('02', 'Graphic cotton T-shirt', 'טי־שירט כותנה מודפס', 39, ['red'], 'regular', ['casual', 'sport'], 'basso'),
+      T('03', 'Cotton poplin shirt', 'חולצת פופלין כותנה', 79, ['white'], 'regular', ['evening', 'casual'], 'linea'),
+      T('04', 'Hooded sweatshirt', 'סווטשירט עם קפוצ׳ון', 89, ['grey'], 'relaxed', ['casual', 'sport'], 'urbano'),
+      T('05', 'Rib-knit cardigan', 'קרדיגן סריג ריב', 99, ['pink'], 'regular', ['casual', 'minimal'], 'linea'),
+      T('06', 'Fleece pullover', 'סווטשירט פליז', 79, ['green'], 'relaxed', ['casual', 'sport'], 'urbano'),
+    ],
+    bottom: [
+      T('01', 'Pull-on jeans', 'ג׳ינס עם גומי', 89, ['blue'], 'regular', ['casual'], 'basso'),
+      T('02', 'Cotton joggers', 'מכנסי ג׳וגר כותנה', 59, ['grey'], 'relaxed', ['sport', 'casual'], 'basso'),
+      T('03', 'Twill chinos', 'מכנסי צ׳ינו טוויל', 99, ['beige'], 'regular', ['evening', 'casual'], 'linea'),
+      T('04', 'Pleated skirt', 'חצאית קפלים', 79, ['navy'], 'regular', ['evening', 'casual'], 'linea'),
+      T('05', 'Cargo trousers', 'מכנסי דגמ״ח', 89, ['olive'], 'relaxed', ['casual'], 'urbano'),
+      T('06', 'Cotton leggings', 'טייץ כותנה', 39, ['black'], 'slim', ['sport', 'casual'], 'urbano'),
+    ],
+    outerwear: [
+      T('01', 'Hooded rain jacket', 'מעיל גשם עם כובע', 149, ['red'], 'regular', ['casual', 'sport'], 'urbano'),
+      T('02', 'Light puffer jacket', 'מעיל מרופד קל', 179, ['navy'], 'regular', ['casual'], 'basso'),
+      T('03', 'Denim jacket', 'ז׳קט ג׳ינס', 129, ['blue'], 'regular', ['casual'], 'basso'),
+      T('04', 'Zip fleece jacket', 'ז׳קט פליז עם רוכסן', 99, ['grey'], 'relaxed', ['sport', 'casual'], 'urbano'),
+      T('05', 'Corduroy jacket', 'ז׳קט קורדרוי', 139, ['brown'], 'regular', ['casual', 'evening'], 'linea'),
+      T('06', 'Cotton bomber jacket', 'ז׳קט בומבר כותנה', 119, ['olive'], 'regular', ['casual'], 'linea'),
+    ],
+    shoes: [
+      T('01', 'Velcro sneakers', 'סניקרס עם סקוטש', 149, ['white'], null, ['casual', 'sport'], 'basso'),
+      T('02', 'Canvas trainers', 'נעלי קנבס', 89, ['navy'], null, ['casual'], 'basso'),
+      T('03', 'Running shoes', 'נעלי ריצה', 169, ['grey'], null, ['sport'], 'urbano'),
+      T('04', 'Leather lace-up shoes', 'נעלי שרוכים מעור', 179, ['black'], null, ['evening', 'casual'], 'linea'),
+      T('05', 'Rain boots', 'מגפי גשם', 99, ['green'], null, ['casual'], 'urbano'),
+      T('06', 'Sport sandals', 'סנדלי ספורט', 99, ['blue'], null, ['sport', 'casual'], 'linea'),
+    ],
+    accessory: [
+      T('01', 'Knit beanie', 'כובע גרב', 39, ['red'], null, ['casual'], 'basso'),
+      T('02', 'Small backpack', 'תיק גב קטן', 99, ['navy'], null, ['casual', 'sport'], 'urbano'),
+      T('03', 'Baseball cap', 'כובע מצחייה', 39, ['blue'], null, ['sport', 'casual'], 'basso'),
+      T('04', 'Fleece scarf', 'צעיף פליז', 45, ['grey'], null, ['casual'], 'linea'),
+      T('05', 'Canvas belt', 'חגורת בד', 35, ['brown'], null, ['casual', 'minimal'], 'linea'),
+      T('06', 'Sun hat', 'כובע שמש', 49, ['beige'], null, ['casual'], 'urbano'),
+    ],
+  },
 }
 
 // Small deterministic PRNG so stock looks varied but never changes between runs.
@@ -160,10 +210,30 @@ const pinned = {
   'm-shoes-01': { 44: 0 }, // black derby: best black shoe, but not in 44
   'm-shoes-02': { 44: 0 }, // white sneakers: not in 44 either
   'w-shoes-04': { 38: 0 },
+  // Kids (D33). The seed above overflows for ids longer than ~10 characters, so every kids bottom
+  // and outer layer gets the same stock (sold out in 4-5Y/5-6Y and in 3-4Y/7-8Y). These pins give
+  // each age a real choice and keep a few sold-out sizes for the swap demo. The PRNG is left as it
+  // is, because changing it would change the stock of every existing item.
+  'k-shoes-01': { 30: 0 }, // white velcro sneakers: the only white kids shoe, not in 30
+  'k-shoes-02': { 24: 6 },
+  'k-shoes-03': { 24: 9 },
+  'k-shoes-05': { 24: 4 },
+  'k-bottom-01': { '4-5Y': 6, '5-6Y': 0 }, // jeans: sold out in 5-6Y
+  'k-bottom-02': { '4-5Y': 14, '5-6Y': 9 },
+  'k-bottom-03': { '4-5Y': 0, '5-6Y': 12 },
+  'k-bottom-04': { '4-5Y': 8, '5-6Y': 5 },
+  'k-bottom-05': { '4-5Y': 11, '5-6Y': 17 },
+  'k-bottom-06': { '4-5Y': 20, '5-6Y': 3 },
+  'k-outerwear-01': { '3-4Y': 7, '7-8Y': 0 }, // rain jacket: sold out in 7-8Y
+  'k-outerwear-02': { '3-4Y': 12, '7-8Y': 9 },
+  'k-outerwear-03': { '3-4Y': 0, '7-8Y': 15 },
+  'k-outerwear-04': { '3-4Y': 18, '7-8Y': 6 },
+  'k-outerwear-05': { '3-4Y': 4, '7-8Y': 11 },
+  'k-outerwear-06': { '3-4Y': 9, '7-8Y': 3 },
 }
 
 const out = []
-for (const dept of ['men', 'women']) {
+for (const dept of ['men', 'women', 'kids']) {
   for (const category of ['top', 'bottom', 'outerwear', 'shoes', 'accessory']) {
     for (const t of items[dept][category]) {
       const id = `${dept[0]}-${category}-${t.code}`

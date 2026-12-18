@@ -42,6 +42,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 a { color: inherit; }
 small, .muted { color: var(--muted); }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
+[hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* header */
@@ -127,7 +128,7 @@ dialog::backdrop { background: #0008; }
 .grid2 input { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); min-height: 44px; }
 fieldset { border: 1px solid var(--line); border-radius: 14px; margin: 14px 0 0; padding: 12px; }
 legend { font-weight: 700; padding: 0 6px; }
-.radio-row { display: flex; gap: 8px; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .radio-row label { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .dlg-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .dlg-actions .primary, .dlg-actions .lime { flex: 1 1 200px; }

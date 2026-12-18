@@ -64,13 +64,13 @@ describe('building items', () => {
   it('drops what it cannot use and says why', () => {
     expect(awinPart.report.dropped).toEqual({
       [DROP.CATEGORY]: 3, // dress (2 sizes) + socks
-      [DROP.DEPARTMENT]: 3, // kids tee (2 sizes) + maternity jeans
+      [DROP.DEPARTMENT]: 4, // maternity jeans, baby tee, kids tee in 18-24M, kids shoes in EU 22
       [DROP.COLOR]: 1,
       [DROP.CURRENCY]: 1,
       [DROP.PRICE]: 1,
     })
-    expect(awinPart.items.some((i) => /dress|kids|socks|maternity/i.test(i.name))).toBe(false)
-    expect(impactPart.report.dropped[DROP.DEPARTMENT]).toBe(1) // AgeGroup Kids
+    expect(awinPart.items.some((i) => /dress|socks|maternity|baby|long sleeve|first shoes/i.test(i.name))).toBe(false)
+    expect(impactPart.report.dropped[DROP.DEPARTMENT]).toBe(3) // toddler tee in 18-24M, toddler sun hat, infant tee
   })
   it('puts unisex items in both departments with different ids', () => {
     const caps = impactPart.items.filter((i) => i.name === 'Baseball cap')
@@ -100,7 +100,7 @@ describe('building items', () => {
 describe('feed catalog', () => {
   it('is valid for the engine and records where data came from', () => {
     expect(validateCatalog(catalog)).toEqual([])
-    expect(catalog).toMatchObject({ source: 'sample-feed', departments: ['men', 'women'], importedAt: '2026-12-18T04:00:00.000Z' })
+    expect(catalog).toMatchObject({ source: 'sample-feed', departments: ['men', 'women', 'kids'], importedAt: '2026-12-18T04:00:00.000Z' })
     expect(catalog.oldestCheckedAt <= catalog.importedAt).toBe(true)
   })
   it('only offers departments with enough items in every category', () => {
@@ -121,6 +121,49 @@ describe('feed catalog', () => {
     expect(r.outfit.items).toHaveLength(5)
     expect(r.outfit.items.find((x) => x.category === 'shoes').size).toBe('UK 9')
     expect(r.outfit.totalMinor).toBeLessThanOrEqual(120000)
+  })
+})
+
+describe('kids department (D33)', () => {
+  const kidsItem = (name) => [...awinPart.items, ...impactPart.items].find((i) => i.name === name)
+  it('kids, boys, girls and Impact AgeGroup Kids go to one kids department, sizes as canonical age labels', () => {
+    for (const name of ['Kids tee', 'Girls rib top', 'Boys slim jeans', 'Kids joggers', 'Kids puffer jacket', 'Kids cargo shorts', 'Kids cap'])
+      expect(kidsItem(name).department, name).toBe('kids')
+    expect(kidsItem('Girls rib top').sizes).toEqual({ '3-4Y': 4, '5-6Y': 7, '7-8Y': 0 }) // "Age 3-4"
+    expect(Object.keys(kidsItem('Boys slim jeans').sizes)).toEqual(['3-4Y', '5-6Y', '7-8Y']) // "3-4 Years"
+    expect(Object.keys(kidsItem('Kids joggers').sizes)).toEqual(['3-4Y', '5-6Y']) // "3-4 yrs"
+    expect(Object.keys(kidsItem('Kids tee').sizes)).toEqual(['7Y', '8Y'])
+    // Gender "Unisex" + AgeGroup "Kids": one kids item, not copied into men and women
+    expect(catalog.items.filter((i) => i.name === 'Kids cargo shorts').map((i) => i.department)).toEqual(['kids'])
+  })
+  it('kids shoes keep the store labels: UK stays UK, bare EU kids sizes stay EU', () => {
+    expect(Object.keys(kidsItem('Kids canvas trainers').sizes)).toEqual(['UK 10', 'UK 11', 'UK 12'])
+    expect(Object.keys(kidsItem('Kids sneakers').sizes)).toEqual(['28', '29', '30'])
+    expect(Object.keys(kidsItem('Kids running shoes').sizes)).toEqual(['30', '31', '32'])
+  })
+  it('Toddler counts as kids only from 2Y up; baby, infant and maternity stay out', () => {
+    expect(kidsItem('Toddler tee')).toMatchObject({ department: 'kids', sizes: { '2-3Y': 1 } }) // 18-24M row dropped
+    for (const name of ['Toddler sun hat', 'Infant tee', 'Baby tee', 'Kids long sleeve tee', 'Kids first shoes', 'Maternity jeans'])
+      expect(kidsItem(name), name).toBeUndefined()
+  })
+  it('kids is offered only with at least 3 items in every category, like the other departments (D31)', () => {
+    expect(catalog.coverage.kids).toEqual({ top: 4, bottom: 3, shoes: 3, outerwear: 3, accessory: 3 })
+    const lessAccessories = [awinPart, { ...impactPart, items: impactPart.items.filter((i) => i.name !== 'Kids cap') }]
+    const thin = buildCatalog(lessAccessories, '2026-12-18T04:00:00.000Z', { sample: true })
+    expect(thin.departments).toEqual(['men', 'women'])
+    expect(thin.items.some((i) => i.department === 'kids')).toBe(false)
+  })
+  it('the engine builds a kids look in budget from feed data, in exact age sizes', () => {
+    const sizes = { top: '5-6Y', bottom: '5-6Y', outerwear: '5-6Y', shoes: '30' }
+    const r = buildOutfit({ catalog, profile: { department: 'kids', sizes }, prefs: { budgetMinor: 80000, colors: [], mode: 'full' } })
+    expect(r.ok).toBe(true)
+    expect(r.outfit.items).toHaveLength(5)
+    for (const x of r.outfit.items) {
+      expect(x.item.department).toBe('kids')
+      expect(x.size).toBe(x.category === 'accessory' ? 'ONE' : sizes[x.category])
+      expect(x.item.sizes[x.size]).toBeGreaterThan(0)
+    }
+    expect(r.outfit.totalMinor).toBeLessThanOrEqual(80000)
   })
 })
 

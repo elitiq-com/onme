@@ -96,7 +96,7 @@ Keyed by `merchantId`, then department, then category (`top`, `bottom`, `outerwe
 - A store with no chart (or no chart for a department or category) is valid and gets no suggestion.
 - The three charts shipped are marked `mock` and are invented, like the mock stores. They are not any real brand's chart. Real charts wait until a store is approved; each needs its `source` and `checkedAt`.
 
-How it is used (`src/outfit-engine/size-charts.js`): `suggestSize(chart, department, category, body)` returns a label or `null`. It returns `null` with no chart, no measurement for that category, or a measurement outside every range; it never guesses or clamps. If waist and hips point to different rows it returns the larger size. In the profile form, each store with a chart shows its suggestion per category. A suggestion is applied only when the user presses its button, and only if that size select is empty. It is stored only when the profile is saved, and the result card then says "Size suggested from your measurements".
+How it is used (`src/outfit-engine/size-charts.js`): `suggestSize(chart, department, category, body)` returns a label or `null`. It returns `null` with no chart, no measurement for that category, or a measurement outside every range; it never guesses or clamps. If waist and hips point to different rows it returns the larger size. In the profile form, each store with a chart shows its suggestion per category. A suggestion is applied only when the user presses its button, and only if that size select is empty. It is stored only when the profile is saved. The result card says "Size suggested from your measurements" only if the item’s store recommends the accepted size for the current saved measurements.
 
 ## Project layout
 

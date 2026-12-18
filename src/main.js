@@ -1,7 +1,7 @@
 import './styles.css'
 import { catalog, sizeCharts } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, suggestionsFor, COLORS, STYLES, FITS } from './outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, isSuggestedSize, suggestionsFor, COLORS, STYLES, FITS } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
 
@@ -307,7 +307,7 @@ function renderResult() {
                 ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
                 <b>${money(item.priceMinor)}</b>
               </div>
-              ${sizeVerified && state.profile?.sizeFrom?.[category] === size ? `<small class="from-body">${esc(t('sizeFromBody'))}</small>` : ''}
+              ${sizeVerified && isSuggestedSize(sizeCharts, state.profile, item, size) ? `<small class="from-body">${esc(t('sizeFromBody'))}</small>` : ''}
               ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
               ${isFeed && trackedLink(item, '') ? `<a class="out" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
             </div>

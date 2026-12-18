@@ -45,6 +45,12 @@ export function suggestSize(chart, department, category, body) {
   return used ? rows[best].label : null
 }
 
+/** Only credit an accepted label while the item's store still recommends it. */
+export function isSuggestedSize(charts, profile, item, size) {
+  return size != null && profile?.sizeFrom?.[item.category] === size &&
+    suggestSize(charts[item.merchantId], item.department, item.category, profile.body) === size
+}
+
 /**
  * Returns a list of human-readable problems with a size-chart file. Empty list = valid.
  * Pass `{ catalog }` to also check that each store exists and that each label is a size the

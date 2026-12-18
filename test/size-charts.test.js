@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { suggestSize, suggestionsFor, validateSizeCharts } from '../src/outfit-engine/index.js'
+import { suggestSize, isSuggestedSize, suggestionsFor, validateSizeCharts } from '../src/outfit-engine/index.js'
 import catalog from '../src/data/catalog.json'
 import charts from '../src/data/size-charts.json'
+
+describe('isSuggestedSize', () => {
+  const item = { merchantId: 'urbano', department: 'men', category: 'top' }
+  const profile = { sizes: { top: 'L' }, sizeFrom: { top: 'L' }, body: { chest: '103' } }
+
+  it('requires acceptance and agreement from the item’s own store', () => {
+    expect(isSuggestedSize(charts, profile, item, 'L')).toBe(true)
+    expect(isSuggestedSize(charts, { ...profile, sizeFrom: {} }, item, 'L')).toBe(false)
+    expect(isSuggestedSize(charts, profile, { ...item, merchantId: 'basso' }, 'L')).toBe(false)
+    expect(isSuggestedSize({}, profile, item, 'L')).toBe(false)
+  })
+
+  it('hides the attribution after measurements change without changing the size', () => {
+    const updated = { ...profile, body: { chest: '90' } }
+    expect(isSuggestedSize(charts, updated, item, 'L')).toBe(false)
+    expect(updated.sizes.top).toBe('L')
+  })
+})
 
 const chart = {
   mock: true,

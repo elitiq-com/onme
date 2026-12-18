@@ -62,12 +62,20 @@ export function costOf(items, merchants) {
   return { itemsMinor, shippingMinor, totalMinor: itemsMinor + shippingMinor, stores }
 }
 
+/** Confirmed saving in agorot; missing or non-discounted prices yield zero. */
+export function savingOf(item) {
+  return Number.isInteger(item.originalPriceMinor) && Number.isInteger(item.priceMinor) &&
+    item.priceMinor > 0 && item.originalPriceMinor > item.priceMinor
+    ? item.originalPriceMinor - item.priceMinor : 0
+}
+
 function normPrefs(prefs = {}) {
   return {
     budgetMinor: prefs.budgetMinor,
     colors: [...new Set(prefs.colors || [])],
     colorMode: prefs.colorMode === 'prefer' ? 'prefer' : 'only',
     forbiddenColors: prefs.forbiddenColors || [],
+    saleOnly: prefs.saleOnly === true,
     mode: prefs.mode === 'basic' ? 'basic' : 'full',
     occasion: prefs.occasion || null,
   }
@@ -144,7 +152,7 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
   for (const category of MODES[prefs.mode]) {
     const size = sizeFor(category, profile)
     // A missing or invalid price is never treated as zero (spec §04 step 3).
-    const base = catalog.items.filter(
+    const available = catalog.items.filter(
       (i) =>
         i.department === dept &&
         i.category === category &&
@@ -153,7 +161,9 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }) {
         merchants[i.merchantId] &&
         !i.colors.some((c) => prefs.forbiddenColors.includes(c)),
     )
-    if (!base.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    if (!available.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    const base = prefs.saleOnly ? available.filter((i) => savingOf(i) > 0) : available
+    if (!base.length) return { error: { code: ERRORS.NO_SALE_ITEMS, category } }
     const colored = prefs.colorMode === 'only' && prefs.colors.length ? base.filter((i) => hasColor(i, prefs.colors)) : base
     if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
     const sortKey = (a, b) => b._s - a._s || a.priceMinor - b.priceMinor || (a.id < b.id ? -1 : 1)
@@ -280,7 +290,7 @@ function finish(items, slots, ctx, swaps = []) {
  * @param {object} input
  * @param {object} input.catalog   { merchants: [...], items: [...] }
  * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear }, fit } – sizes may be missing
- * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, mode: 'full'|'basic', occasion }
+ * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, saleOnly, mode: 'full'|'basic', occasion }
  * @param {object} [input.stockOverride] { itemId: { size: stock } }
  * @param {object} [input.taste]   { itemId: -8..8 } learned likes/dislikes
  * @returns {{ ok: true, outfit, ranked } | { ok: false, error }}
@@ -370,8 +380,9 @@ export function revalidateOutfit(input, outfit) {
   if (sameShape) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
-    const reason = (i) => (i._removed ? SWAP_REASONS.ITEM_REMOVED : SWAP_REASONS.SIZE_OUT_OF_STOCK)
-    const broken = (item, slot) => item._removed || !madeInSize(item, slot.size) || stockOf(item, slot.size, ctx.stockOverride) <= 0
+    const saleEnded = (i) => prefs.saleOnly && savingOf(i) === 0
+    const reason = (i) => i._removed ? SWAP_REASONS.ITEM_REMOVED : saleEnded(i) ? SWAP_REASONS.SALE_ENDED : SWAP_REASONS.SIZE_OUT_OF_STOCK
+    const broken = (item, slot) => item._removed || saleEnded(item) || !madeInSize(item, slot.size) || stockOf(item, slot.size, ctx.stockOverride) <= 0
     let r = repair(items, slots, ctx, broken, reason)
     if (r.ok && costOf(r.items, ctx.merchants).totalMinor > prefs.budgetMinor) {
       // Prices rose past the budget: swap the items whose price went up (spec §08).

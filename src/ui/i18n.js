@@ -15,6 +15,9 @@ const he = {
   colors: 'צבעים אהובים',
   colorsHint: 'בלי בחירה, נבחר פלטה מתאימה',
   colorMode: 'אופן שימוש בצבעים',
+  saleOnly: 'פריטים במבצע בלבד',
+  saving: 'חיסכון של {amount}',
+  fixSale: 'לאפשר גם פריטים ללא מבצע',
   colorOnly: 'רק הצבעים שבחרתי',
   colorPrefer: 'העדפה, לא חובה',
   occasion: 'אירוע (רשות)',
@@ -43,6 +46,7 @@ const he = {
   reasons: {
     SIZE_OUT_OF_STOCK: 'אזל במידה {size}',
     ITEM_REMOVED: 'הפריט הוסר מהקטלוג',
+    SALE_ENDED: 'הפריט כבר לא במבצע',
     PRICE_INCREASE: 'המחיר עלה מעבר לתקציב',
   },
   rebuilt: 'לא הייתה החלפה מתאימה ל{category} במידה {size}, לכן הרכבנו לוק חדש.',
@@ -57,6 +61,7 @@ const he = {
   err: {
     INVALID_BUDGET: 'הזינו תקציב חיובי בשקלים.',
     EMPTY_CATEGORY: 'אין בקטלוג פריטים מסוג {category} למחלקה הזו.',
+    NO_SALE_ITEMS: 'אין פריטים במבצע מסוג {category}.',
     COLOR_NO_MATCH: 'אין {category} בצבעים שבחרתם ({colors}).',
     SIZE_UNAVAILABLE: 'אין {category} במלאי במידה {size}{inColors}.',
     SIZE_UNAVAILABLE_COLORS: ' בצבעים שבחרתם. יש בצבעים אחרים',
@@ -137,6 +142,9 @@ const en = {
   colors: 'Favourite colors',
   colorsHint: 'No pick? We choose a palette',
   colorMode: 'How to use colors',
+  saleOnly: 'Sale items only',
+  saving: 'Save {amount}',
+  fixSale: 'Allow items at any price',
   colorOnly: 'Only my colors',
   colorPrefer: 'Prefer, not required',
   occasion: 'Occasion (optional)',
@@ -165,6 +173,7 @@ const en = {
   reasons: {
     SIZE_OUT_OF_STOCK: 'sold out in size {size}',
     ITEM_REMOVED: 'removed from the catalog',
+    SALE_ENDED: 'no longer on sale',
     PRICE_INCREASE: 'price rose past the budget',
   },
   rebuilt: 'No suitable {category} in size {size} to swap in, so we built a new look.',
@@ -179,6 +188,7 @@ const en = {
   err: {
     INVALID_BUDGET: 'Enter a positive budget in shekels.',
     EMPTY_CATEGORY: 'The catalog has no {category} for this department.',
+    NO_SALE_ITEMS: 'No {category} on sale.',
     COLOR_NO_MATCH: 'No {category} in your colors ({colors}).',
     SIZE_UNAVAILABLE: 'No {category} in stock in size {size}{inColors}.',
     SIZE_UNAVAILABLE_COLORS: ' in your colors. Other colors have it',

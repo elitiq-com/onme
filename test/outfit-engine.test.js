@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, validateCatalog, MODES } from '../src/outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, validateCatalog, MODES } from '../src/outfit-engine/index.js'
 import realCatalog from '../src/data/catalog.json'
 import { smallCatalog, profile, prefs, ids, item, merchants } from './fixtures.js'
 
@@ -250,5 +250,45 @@ describe('catalog', () => {
     bad.items[1].colors = ['teal']
     bad.items[2].sizes = { 46: -1 }
     expect(validateCatalog(bad)).toHaveLength(3)
+  })
+})
+
+describe('sale-only mode', () => {
+  it('calculates card savings only for valid discounts', () => {
+    expect(savingOf({ priceMinor: 10000, originalPriceMinor: 12550 })).toBe(2550)
+    for (const originalPriceMinor of [undefined, null, 0, 10000, 9000, 12000.5, '15000']) {
+      expect(savingOf({ priceMinor: 10000, originalPriceMinor })).toBe(0)
+    }
+  })
+
+  it('requires a confirmed discount for every item and alternative', () => {
+    const catalog = smallCatalog()
+    for (const i of catalog.items) {
+      if (!i.id.includes('cheap')) i.originalPriceMinor = i.priceMinor + 5000
+    }
+    const input = { catalog, profile, prefs: prefs({ budgetMinor: 150000, saleOnly: true }) }
+    const result = buildOutfit(input)
+    expect(ok(result).items).toHaveLength(5)
+    for (const o of result.ranked) {
+      expect(o.items.every(({ item }) => item.originalPriceMinor > item.priceMinor)).toBe(true)
+      expect(o.totalMinor).toBeLessThanOrEqual(input.prefs.budgetMinor)
+    }
+    expect(ok(buildOutfit({ ...input, prefs: prefs({ budgetMinor: 45000 }) })).totalMinor).toBe(45000)
+    const top = catalog.items.find((i) => i.id === 'top-white')
+    top.originalPriceMinor = top.priceMinor
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'NO_SALE_ITEMS', category: 'top' } })
+  })
+
+  it('swaps an item whose discount ends, without using regular-price items', () => {
+    const catalog = smallCatalog()
+    for (const i of catalog.items) i.originalPriceMinor = i.priceMinor + 5000
+    const input = { catalog, profile, prefs: prefs({ budgetMinor: 150000, saleOnly: true }) }
+    const outfit = ok(buildOutfit(input))
+    const top = catalog.items.find((i) => i.id === outfit.items[0].item.id)
+    top.originalPriceMinor = top.priceMinor
+    const refreshed = ok(revalidateOutfit(input, outfit))
+    expect(refreshed.items[0].item.id).not.toBe(top.id)
+    expect(refreshed.items.every(({ item }) => item.originalPriceMinor > item.priceMinor)).toBe(true)
+    expect(refreshed.swaps[0].reason).toBe('SALE_ENDED')
   })
 })

@@ -37,6 +37,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 13890,
+      "originalPriceMinor": 17365,
       "currency": "ILS",
       "colors": [
         "white"
@@ -93,6 +94,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 15890,
+      "originalPriceMinor": 19865,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -148,6 +150,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 12890,
+      "originalPriceMinor": 16115,
       "currency": "ILS",
       "colors": [
         "blue",
@@ -204,6 +207,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 17890,
+      "originalPriceMinor": 22365,
       "currency": "ILS",
       "colors": [
         "olive"
@@ -259,6 +263,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 4890,
+      "originalPriceMinor": 6115,
       "currency": "ILS",
       "colors": [
         "white"
@@ -287,6 +292,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 15890,
+      "originalPriceMinor": 19865,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -344,6 +350,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 21890,
+      "originalPriceMinor": 27365,
       "currency": "ILS",
       "colors": [
         "black"
@@ -401,6 +408,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 23890,
+      "originalPriceMinor": 29865,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -458,6 +466,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 14890,
+      "originalPriceMinor": 18615,
       "currency": "ILS",
       "colors": [
         "navy"
@@ -516,6 +525,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 19890,
+      "originalPriceMinor": 24865,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -544,6 +554,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 54890,
+      "originalPriceMinor": 68615,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -599,6 +610,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 39890,
+      "originalPriceMinor": 49865,
       "currency": "ILS",
       "colors": [
         "black"
@@ -654,6 +666,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 44890,
+      "originalPriceMinor": 56115,
       "currency": "ILS",
       "colors": [
         "navy"
@@ -710,6 +723,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 19890,
+      "originalPriceMinor": 24865,
       "currency": "ILS",
       "colors": [
         "black"
@@ -765,6 +779,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 16890,
+      "originalPriceMinor": 21115,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -793,6 +808,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 39890,
+      "originalPriceMinor": 49865,
       "currency": "ILS",
       "colors": [
         "black"
@@ -853,6 +869,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 44890,
+      "originalPriceMinor": 56115,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -913,6 +930,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 25890,
+      "originalPriceMinor": 32365,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -972,6 +990,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 27890,
+      "originalPriceMinor": 34865,
       "currency": "ILS",
       "colors": [
         "black"
@@ -1032,6 +1051,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 16890,
+      "originalPriceMinor": 21115,
       "currency": "ILS",
       "colors": [
         "black"
@@ -1062,6 +1082,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 9890,
+      "originalPriceMinor": 12365,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -1108,6 +1129,7 @@
       "department": "men",
       "merchantId": "urbano",
       "priceMinor": 12890,
+      "originalPriceMinor": 16115,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -1154,6 +1176,7 @@
       "department": "men",
       "merchantId": "basso",
       "priceMinor": 7890,
+      "originalPriceMinor": 9865,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -1199,6 +1222,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 8890,
+      "originalPriceMinor": 11115,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -1245,6 +1269,7 @@
       "department": "men",
       "merchantId": "linea",
       "priceMinor": 14890,
+      "originalPriceMinor": 18615,
       "currency": "ILS",
       "colors": [
         "olive"
@@ -1267,6 +1292,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 16890,
+      "originalPriceMinor": 21115,
       "currency": "ILS",
       "colors": [
         "white"
@@ -1323,6 +1349,7 @@
       "department": "women",
       "merchantId": "linea",
       "priceMinor": 14890,
+      "originalPriceMinor": 18615,
       "currency": "ILS",
       "colors": [
         "blue"
@@ -1379,6 +1406,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 11890,
+      "originalPriceMinor": 14865,
       "currency": "ILS",
       "colors": [
         "pink"
@@ -1434,6 +1462,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 12890,
+      "originalPriceMinor": 16115,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -1490,6 +1519,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 9890,
+      "originalPriceMinor": 12365,
       "currency": "ILS",
       "colors": [
         "burgundy"
@@ -1518,6 +1548,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 18890,
+      "originalPriceMinor": 23615,
       "currency": "ILS",
       "colors": [
         "black"
@@ -1575,6 +1606,7 @@
       "department": "women",
       "merchantId": "linea",
       "priceMinor": 16890,
+      "originalPriceMinor": 21115,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -1632,6 +1664,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 11890,
+      "originalPriceMinor": 14865,
       "currency": "ILS",
       "colors": [
         "blue"
@@ -1689,6 +1722,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 14890,
+      "originalPriceMinor": 18615,
       "currency": "ILS",
       "colors": [
         "olive"
@@ -1746,6 +1780,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 17890,
+      "originalPriceMinor": 22365,
       "currency": "ILS",
       "colors": [
         "burgundy"
@@ -1774,6 +1809,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 39890,
+      "originalPriceMinor": 49865,
       "currency": "ILS",
       "colors": [
         "black"
@@ -1830,6 +1866,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 22890,
+      "originalPriceMinor": 28615,
       "currency": "ILS",
       "colors": [
         "blue"
@@ -1885,6 +1922,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 54890,
+      "originalPriceMinor": 68615,
       "currency": "ILS",
       "colors": [
         "grey"
@@ -1939,6 +1977,7 @@
       "department": "women",
       "merchantId": "linea",
       "priceMinor": 25890,
+      "originalPriceMinor": 32365,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -1995,6 +2034,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 17890,
+      "originalPriceMinor": 22365,
       "currency": "ILS",
       "colors": [
         "navy"
@@ -2022,6 +2062,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 44890,
+      "originalPriceMinor": 56115,
       "currency": "ILS",
       "colors": [
         "black"
@@ -2080,6 +2121,7 @@
       "department": "women",
       "merchantId": "linea",
       "priceMinor": 29890,
+      "originalPriceMinor": 37365,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -2138,6 +2180,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 19890,
+      "originalPriceMinor": 24865,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -2195,6 +2238,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 28890,
+      "originalPriceMinor": 36115,
       "currency": "ILS",
       "colors": [
         "pink",
@@ -2253,6 +2297,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 54890,
+      "originalPriceMinor": 68615,
       "currency": "ILS",
       "colors": [
         "brown"
@@ -2282,6 +2327,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 24890,
+      "originalPriceMinor": 31115,
       "currency": "ILS",
       "colors": [
         "black"
@@ -2327,6 +2373,7 @@
       "department": "women",
       "merchantId": "linea",
       "priceMinor": 9890,
+      "originalPriceMinor": 12365,
       "currency": "ILS",
       "colors": [
         "pink"
@@ -2373,6 +2420,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 15890,
+      "originalPriceMinor": 19865,
       "currency": "ILS",
       "colors": [
         "burgundy"
@@ -2417,6 +2465,7 @@
       "department": "women",
       "merchantId": "basso",
       "priceMinor": 5890,
+      "originalPriceMinor": 7365,
       "currency": "ILS",
       "colors": [
         "beige"
@@ -2463,6 +2512,7 @@
       "department": "women",
       "merchantId": "urbano",
       "priceMinor": 11890,
+      "originalPriceMinor": 14865,
       "currency": "ILS",
       "colors": [
         "navy"

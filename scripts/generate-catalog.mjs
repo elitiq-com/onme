@@ -182,6 +182,8 @@ for (const dept of ['men', 'women']) {
         department: dept,
         merchantId: t.m,
         priceMinor: Math.round(t.ils * 100) - 10, // ₪139 → 138.90
+        // Synthetic sale prices for the demo, on a subset of each category.
+        ...(Number(t.code) % 2 === 1 ? { originalPriceMinor: Math.round(t.ils * 125) - 10 } : {}),
         currency: 'ILS',
         colors: t.colors,
         fit: t.fit,

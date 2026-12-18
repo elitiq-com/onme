@@ -35,7 +35,7 @@ jobs:
           FEED_URL_SHEIN_IL: ${{ secrets.FEED_URL_SHEIN_IL }}
           IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
           IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
-      - name: Gate - 1,000 random looks on the catalog being shipped
+      - name: Gate - 1,000 random outfit requests on the catalog being shipped
         run: npm run looks:check
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

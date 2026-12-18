@@ -1,8 +1,10 @@
 # ONME – outfit builder MVP
 
-Pick a budget and colors; ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
+Pick a budget and colors (and, with the ⊘ button next to each color, colors to avoid); ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
 **Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
+
+**Colors to avoid:** the ⊘ button next to a color in the picker keeps that color out of every look. The avoided color is shown struck through (and announced as "avoided" to screen readers). Avoided colors are saved with your preferences. A color cannot be both liked and avoided: marking one clears the other. If the avoided colors rule out every item in a category or every in-stock match for your colors and size, the app says so and offers to clear them (D33).
 
 ## Run it locally
 
@@ -24,12 +26,16 @@ npm run preview    # serves dist/ locally
 
 ```bash
 npm test           # Vitest, engine unit tests
-npm run looks:check  # release gate: 1,000 random looks on the shipped catalog
+npm run looks:check  # release gate: 1,000 random outfit requests on the shipped catalog
 ```
 
-`npm run looks:check` (`scripts/check-looks.mjs`) builds 1,000 seeded random looks (department, sizes or guest mode, budget, mode, colors, only/prefer) on `catalog.feed.json` if present, else the mock catalog. It exits 1 if any look, or any alternative, is over budget with shipping included, has a size without stock, or has an item outside the chosen colors in "only" mode. Options: `--seed N`, `--n N`. CI runs it before every deploy, including the nightly one, so a failure keeps the last good site live. `test/check-looks.test.js` tests the checker itself.
+`npm run looks:check` (`scripts/check-looks.mjs`) runs 1,000 seeded random outfit requests against the catalog being deployed. It uses `catalog.feed.json` if it lists at least one department and the mock catalog otherwise. Requests vary the department, sizes or guest mode, budget, outfit mode, colors and color mode. Pass `--seed N` or `--n N` after `npm run looks:check --` to change the seed or request count.
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering, basic mode and "another look".
+For every successful look and each alternative, the gate checks that the total including shipping matches the reported total and stays within budget, that each specified size is in stock, and that every item matches at least one selected color in "only" mode when colors are selected. Guest requests skip the size check. Individual requests may return no outfit. The gate exits with code 1 if any check fails or no request produces a look.
+
+CI runs the gate before every deploy, including the nightly one, so a failure keeps the last good site live. `test/check-looks.test.js` tests the checker itself.
+
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors never appearing in any look, alternative or re-validated outfit, and explanations for exclusions affecting color and size matches), basic mode and "another look".
 
 ## Affiliate feeds (phase 2)
 

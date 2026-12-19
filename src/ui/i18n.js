@@ -1,4 +1,4 @@
-// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D39, draft copy).
+// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D40, draft copy).
 // `name` is each language's own name, shown on its toggle button.
 export const LANGS = {
   he: { dir: 'rtl', locale: 'he-IL', name: 'עברית' },
@@ -24,6 +24,7 @@ const he = {
   fixUnavoid: 'ביטול הצבעים שהוחרגו',
   colorMode: 'אופן שימוש בצבעים',
   saleOnly: 'פריטים במבצע בלבד',
+  originalPrice: 'מחיר מקורי',
   saving: 'חיסכון של {amount}',
   fixSale: 'לאפשר גם פריטים ללא מבצע',
   colorOnly: 'רק הצבעים שבחרתי',
@@ -133,6 +134,11 @@ const he = {
   dataStale: 'הנתונים בני יותר מ־{hours} שעות ועלולים להיות לא עדכניים.',
   viewAt: 'ל־{store} ↗',
   commission: 'אנחנו עשויים לקבל עמלה על רכישה דרך הקישורים.',
+  ordersOne: 'הלוק הזה הוא הזמנה אחת, מחנות אחת.',
+  ordersMany: 'הלוק הזה נרכש ב־{n} הזמנות נפרדות, אחת בכל חנות, ולכל הזמנה משלוח משלה. המשלוחים כבר כלולים בסך הכול.',
+  storeTotal: 'סה״כ {store}',
+  openAll: 'לפתוח את כל הפריטים ב־{store}',
+  openAllHint: 'אם רק לשונית אחת נפתחה, אשרו חלונות קופצים או היעזרו בקישורים של כל פריט.',
   priceVaries: 'המחיר עשוי להשתנות לפי מידה; מוצג המחיר הגבוה',
   simDemo: '(הדגמה)',
   deptUnavailable: 'אין עדיין מספיק פריטים במחלקה זו',
@@ -157,6 +163,7 @@ const en = {
   fixUnavoid: 'Stop avoiding colors',
   colorMode: 'How to use colors',
   saleOnly: 'Sale items only',
+  originalPrice: 'Original price',
   saving: 'Save {amount}',
   fixSale: 'Allow items at any price',
   colorOnly: 'Only my colors',
@@ -266,13 +273,18 @@ const en = {
   dataStale: 'This data is more than {hours} hours old and may be out of date.',
   viewAt: 'View at {store} ↗',
   commission: 'We may earn a commission when you buy through these links.',
+  ordersOne: 'This look is one order, from one store.',
+  ordersMany: 'This look is bought in {n} separate orders, one per store, each with its own shipping. Shipping is already in the total.',
+  storeTotal: '{store} total',
+  openAll: 'Open all items at {store}',
+  openAllHint: 'If only one tab opens, allow pop-ups or use the item links.',
   priceVaries: 'Price may vary by size; the highest is shown',
   simDemo: '(demo)',
   deptUnavailable: 'Not enough items in this department yet',
   profileSummary: '{dept} · {sizes}',
 }
 
-// DRAFT Arabic copy (D39): machine-written, pending native-speaker review. Do not present it as reviewed.
+// DRAFT Arabic copy (D40): machine-written, pending native-speaker review. Do not present it as reviewed.
 const ar = {
   appTag: 'إطلالتك ضمن ميزانيتك',
   mySizes: 'مقاساتي',
@@ -292,6 +304,7 @@ const ar = {
   colorMode: 'طريقة استخدام الألوان',
   saleOnly: 'القطع المخفّضة فقط',
   saving: 'وفّر {amount}',
+  originalPrice: 'السعر الأصلي',
   fixSale: 'السماح أيضًا بالقطع غير المخفّضة',
   colorOnly: 'ألواني فقط',
   colorPrefer: 'تفضيل وليس شرطًا',
@@ -400,6 +413,11 @@ const ar = {
   dataStale: 'مرّ على هذه البيانات أكثر من {hours} ساعة وقد تكون قديمة.',
   viewAt: 'إلى {store} ↗',
   commission: 'قد نحصل على عمولة عند الشراء عبر هذه الروابط.',
+  ordersOne: 'هذا اللوك طلب واحد من متجر واحد.',
+  ordersMany: 'يُشترى هذا اللوك في {n} طلبات منفصلة، طلب لكل متجر، ولكل طلب شحنه الخاص. الشحن مشمول أصلاً في المجموع.',
+  storeTotal: 'مجموع {store}',
+  openAll: 'فتح كل القطع في {store}',
+  openAllHint: 'إذا فُتح تبويب واحد فقط، فاسمحوا بالنوافذ المنبثقة أو استخدموا روابط القطع.',
   priceVaries: 'قد يختلف السعر حسب المقاس؛ يظهر أعلى سعر',
   simDemo: '(تجريبي)',
   deptUnavailable: 'لا توجد بعد قطع كافية في هذا القسم',

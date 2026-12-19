@@ -1,6 +1,7 @@
 import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
+import { groupByStore } from './ui/store-groups.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
@@ -29,7 +30,7 @@ let started = false
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
-// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D39).
+// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D40).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
 // For HTML text: the English name inside RTL Arabic text is isolated so it keeps its own direction.
 const itemHtml = (i) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(itemName(i))}</bdi>` : esc(itemName(i)))
@@ -301,6 +302,8 @@ function renderResult(focusResult = false) {
   const active = document.activeElement
   const container = active.closest('#result, #sticky')
   const action = active.dataset.act
+  // A previous save notification can cover the focused action after regrouping.
+  document.querySelectorAll('.toast').forEach((toast) => toast.remove())
   drawResult(el, sticky)
   const budget = $('#budget')
   if (started && error?.code === 'INVALID_BUDGET') {
@@ -353,7 +356,39 @@ function drawResult(el, sticky) {
   if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(state.lang === 'ar' ? '، ' : ', ') }))
   why.push(t('whyScore', { score: t.number(Math.round(o.score)), max: t.number(100) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
-  const ref = clickId(o.key)
+  const groups = groupByStore(o, merchantsById, { isFeed })
+  const renderGroup = (g, gi) => {
+    const links = Object.fromEntries(g.links.map((l) => [l.itemId, l.href]))
+    return `<section class="store-group" aria-labelledby="store-${gi}">
+      <h3 id="store-${gi}">${esc(g.name)}</h3>
+      <div class="items">${g.entries.map((e) => renderItem(e, links[e.item.id])).join('')}</div>
+      <div class="summary store-sum">
+        <span>${esc(t('itemsTotal'))}</span><span>${money(g.itemsMinor)}</span>
+        <span>${esc(t('shipping'))}</span><span>${g.shippingMinor ? money(g.shippingMinor) : esc(t('free'))}</span>
+        <span class="tot">${esc(t('storeTotal', { store: g.name }))}</span><span class="tot">${money(g.totalMinor)}</span>
+      </div>
+      ${g.links.length > 1 ? `<div class="open-all"><button type="button" data-open-all="${esc(g.merchantId)}">${esc(t('openAll', { store: g.name }))} ↗</button><small>${esc(t('openAllHint'))}</small></div>` : ''}
+    </section>`
+  }
+  const renderItem = ({ item, size, sizeVerified, category }, href) => {
+    const saving = savingOf(item)
+    const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+    return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
+            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
+            <div class="body">
+              <div class="cat">${esc(catName(category))}</div>
+              <div class="name" id="item-${category}">${itemHtml(item)}</div>
+              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
+              <div class="row">
+                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                <b>${money(item.priceMinor)}</b>
+              </div>
+              ${saving > 0 ? `<small><span class="visually-hidden">${esc(t('originalPrice'))} </span><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
+              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
+              ${href ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
+            </div>
+          </article>`
+  }
 
   el.innerHTML = `
     <div class="result-head">
@@ -374,29 +409,8 @@ function drawResult(el, sticky) {
             .join('')}</ul></div>`
         : ''
     }
-    <div class="items">
-      ${o.items
-        .map(({ item, size, sizeVerified, category }) => {
-          const saving = savingOf(item)
-          const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
-          return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
-            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
-            <div class="body">
-              <div class="cat">${esc(catName(category))}</div>
-              <div class="name" id="item-${category}">${itemHtml(item)}</div>
-              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
-              <div class="row">
-                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
-                <b>${money(item.priceMinor)}</b>
-              </div>
-              ${saving > 0 ? `<small><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
-              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
-              ${isFeed && trackedLink(item, '') ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
-            </div>
-          </article>`
-        })
-        .join('')}
-    </div>
+    <p class="datanote orders" id="ordersNote">${esc(groups.length === 1 ? t('ordersOne') : t('ordersMany', { n: t.number(groups.length) }))}</p>
+    ${groups.map(renderGroup).join('')}
     <div class="summary" role="group" aria-label="${esc(t('total'))}">
       <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
       ${storeLines}
@@ -426,6 +440,13 @@ function drawResult(el, sticky) {
       const item = o.items.find((x) => x.item.id === a.dataset.out)?.item
       const href = item && trackedLink(item, clickId(o.key))
       if (href) a.href = href
+    }
+  // One action per store: every tab gets its own click id and opens inside this click, so the
+  // browser treats it as user-initiated. It may still block the later tabs (hint shown; item links stay).
+  for (const b of el.querySelectorAll('[data-open-all]'))
+    b.onclick = () => {
+      const g = groupByStore(o, merchantsById, { isFeed }).find((x) => x.merchantId === b.dataset.openAll)
+      for (const l of g?.links || []) window.open(l.href, '_blank', 'noopener,noreferrer')
     }
 }
 

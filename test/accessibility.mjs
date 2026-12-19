@@ -119,6 +119,11 @@ for (const lang of languages) {
     await press('Enter')
     await focused('#resultTitle')
     assert.equal(await page.getByRole('article').count(), 5)
+    const stores = await page.locator('.store-group').count()
+    assert.ok(stores > 0)
+    assert.equal(await page.locator('.store-group article').count(), 5)
+    assert.equal(await page.locator('#ordersNote').innerText(), stores === 1 ? t('ordersOne') : t('ordersMany', { n: stores }))
+    assert.equal(await page.locator('[data-open-all], a.out').count(), 0)
     await audit(page)
 
     await tab('#result [data-act=like]')

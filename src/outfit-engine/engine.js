@@ -19,17 +19,20 @@ import {
   SWAP_REASONS,
   WEIGHTS,
 } from './constants.js'
+import { savedLabels } from './sizes.js'
 
 // ───────────────────────── helpers ─────────────────────────
 
-/** The size this profile needs for a category, or null when unknown (spec: SIZE_UNKNOWN). */
+/** The saved labels for a category (one label, several labels, or null when unknown). */
 export function sizeFor(category, profile) {
   if (category === 'accessory') return ONE_SIZE
-  return profile?.sizes?.[category] || null
+  const labels = savedLabels(profile?.sizes?.[category])
+  return labels.length > 1 ? labels : labels[0] || null
 }
 
 /** Stock for one item in one size, with an optional override map { itemId: { size: n } }. */
 export function stockOf(item, size, stockOverride) {
+  if (Array.isArray(size)) return size.reduce((n, label) => n + stockOf(item, label, stockOverride), 0)
   const o = stockOverride?.[item.id]
   if (size == null) {
     // Size unknown: available if any size has stock.
@@ -41,7 +44,16 @@ export function stockOf(item, size, stockOverride) {
 
 /** Item is made in the exact size (stock may be 0). Never a neighbouring size (spec §03). */
 function madeInSize(item, size) {
-  return size == null || size in item.sizes
+  return Array.isArray(size) ? size.some((label) => madeInSize(item, label)) : size == null || size in item.sizes
+}
+
+// Select an actual label for display; when explaining a swap, prefer a
+// label carried by the original item even if it has sold out.
+function matchingSize(item, size, stockOverride) {
+  if (!Array.isArray(size)) return size
+  return size.find((label) => stockOf(item, label, stockOverride) > 0)
+    || size.find((label) => madeInSize(item, label))
+    || size.join(' / ')
 }
 
 function hasColor(item, colors) {
@@ -182,7 +194,7 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }, categories =
       }
       if (!colored.length) return { error: { code: ERRORS.COLOR_NO_MATCH, category, colors: prefs.colors } }
       const otherColors = only && base.some(available)
-      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size, availableInOtherColors: otherColors } }
+      return { error: { code: ERRORS.SIZE_UNAVAILABLE, category, size: Array.isArray(size) ? size.join(' / ') : size, availableInOtherColors: otherColors } }
     }
     slots.push({ category, size, made: made.slice(0, MAX_CANDIDATES_PER_CATEGORY), inStock: inStock.slice(0, MAX_CANDIDATES_PER_CATEGORY) })
   }
@@ -300,7 +312,7 @@ function repair(items, slots, ctx, isBroken, reasonFor) {
       if (!best || s > best.s) best = { c, s }
     }
     if (!best) return { ok: false, failedCategory: slots[k].category, size: slots[k].size }
-    swaps.push({ category: slots[k].category, size: slots[k].size, reason: reasonFor(current[k]), from: pickPublic(current[k]), to: pickPublic(best.c) })
+    swaps.push({ category: slots[k].category, size: matchingSize(current[k], slots[k].size, ctx.stockOverride), reason: reasonFor(current[k]), from: pickPublic(current[k]), to: pickPublic(best.c) })
     current[k] = best.c
   }
   return { ok: true, items: current, swaps }
@@ -316,7 +328,7 @@ function finish(items, slots, ctx, swaps = []) {
   const present = new Set(items.flatMap((i) => i.colors))
   const clean = items.map(({ _s, ...i }) => i)
   return {
-    items: clean.map((item, k) => ({ category: slots[k].category, size: slots[k].size, sizeVerified: slots[k].size != null, item })),
+    items: clean.map((item, k) => ({ category: slots[k].category, size: matchingSize(item, slots[k].size, ctx.stockOverride), sizeVerified: slots[k].size != null, item })),
     ...cost,
     remainingMinor: ctx.prefs.budgetMinor - cost.totalMinor,
     score,
@@ -333,7 +345,7 @@ function finish(items, slots, ctx, swaps = []) {
 /**
  * @param {object} input
  * @param {object} input.catalog   { merchants: [...], items: [...] }
- * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear, onepiece }, fit } – sizes may be missing
+ * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear, onepiece }, fit } – category sizes may be a system-to-label map, a legacy string, or missing
  * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, saleOnly, mode: 'full'|'basic', occasion }
  * @param {object} [input.stockOverride] { itemId: { size: stock } }
  * @param {object} [input.taste]   { itemId: -8..8 } learned likes/dislikes

@@ -37,7 +37,7 @@ export const MIN_PER_CATEGORY = 3
  * @returns {{ items, report }}
  */
 export function buildItems(rows, source) {
-  // D45: the store's photos are used only when a person recorded that its programme terms allow it.
+  // D46: the store's photos are used only when a person recorded that its programme terms allow it.
   // A missing or unknown value counts as not allowed.
   const photos = source.imageRights === 'allowed'
   const report = {

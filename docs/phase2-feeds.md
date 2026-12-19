@@ -26,7 +26,7 @@ vite build → GitHub Pages
 - **A failing feed stops the deploy.** The last good site stays live, with its "checked at" date. This avoids replacing real data with mock data overnight.
 - **Departments switch on separately.** A department (men / women / kids) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). Dresses and jumpsuits (`onepiece`) are optional and not counted, so a department is never dropped for lacking them. If none qualifies, the site stays on mock data.
 - **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning (see "Alerts" below).
-- **Sizes are not converted.** "UK 9" stays "UK 9". The profile size list is built from the sizes in the catalog, so a user picks the label the store uses. This follows spec §03: no conversion without a size chart. Kids age labels are only rewritten to one spelling ("Age 3-4", "3-4 Years" → "3-4Y"), never converted to heights or another system.
+- **Sizes are not converted.** "UK 9" stays "UK 9". The profile size lists are grouped by system and built from the catalog. A user can save one label per system in each category (e.g. EU 44 and UK 9 for shoes). An item fits when any saved label has stock. This follows spec §03: no conversion without a size chart. Kids age labels are only rewritten to one spelling ("Age 3-4", "3-4 Years" → "3-4Y"), never converted to heights or another system.
 - **Click-outs** use the network's tracking link plus a random click id: `clickref` for Awin, `subId1` for Impact. The id holds nothing personal. "We may earn a commission when you buy through these links" is shown next to the links.
 - **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown. The original price is the lowest across variants when all have a valid original price. Sale-only mode requires the original price to exceed the displayed current price.
 
@@ -81,7 +81,7 @@ I have **not** signed up for anything. Each step needs your details, a website r
    gh secret set FEED_URL_ASOS_IL -R elitiq-com/onme
    ```
    It prompts for the value. Paste the URL there. Use `FEED_URL_SHEIN_IL` for SHEIN.
-6. **Check the image and content rights** (issue #15). For each approved programme, read its image and content clauses (programme terms, the advertiser's page in the Awin dashboard, the publisher agreement). If hot-linking or showing product photos is allowed, set `imageRights` to `"allowed"` in that store's entry in `feeds/sources.json` or set `"forbidden"` if prohibited. Record `imageRightsCheckedAt` and `imageRightsSource` for either decision. Until then the store shows placeholders. See "Image and content rights" below.
+6. **Check the image and content rights** (issue #15). For each approved programme, read its image and content clauses (programme terms, the advertiser's page in the Awin dashboard, the publisher agreement). In the store’s entry in `feeds/sources.json`, set `imageRights` to `"allowed"` only if the programme permits displaying photos through the image URLs supplied in the feed (hot-linking). Set `"forbidden"` if the programme prohibits hot-linking. Record `imageRightsCheckedAt` and `imageRightsSource` for either decision. If permission is unclear, leave `imageRights` as `"unreviewed"` so the store uses placeholders. See "Image and content rights" below.
 7. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R elitiq-com/onme`. The run log shows the import report and coverage table.
 8. **Impact** (optional, once you join Impact.com and a brand approves you): put the brand's catalog ID in the `impact-store` entry in `feeds/sources.json`, fill in its shipping and set `enabled: true`. Then add your API credentials, which are in Impact → Settings → API:
    ```bash
@@ -96,7 +96,7 @@ Adding another Awin store means a new entry in `sources.json`, a new secret and 
 
 ## Image and content rights
 
-Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D45, extends D18).
+Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D46, extends D18).
 
 | Field in `feeds/sources.json` | Meaning |
 |---|---|
@@ -189,5 +189,5 @@ Sources: integrations.impact.com Partner API reference (Catalogs, Items model, P
 - **Real-network test:** both adapters and the Impact download are built from the documentation and tested on synthetic data only. The first real import may need small mapping fixes. Its report lists every dropped row by reason.
 - **Server-side click logging:** click ids go to the network only. Joining them to the network's sales report (spec "money path") needs a small backend or a weekly report import.
 - **Re-check at click-out:** the spec wants a fresh stock check before the user leaves. Feeds cannot do that, so the page shows the "checked at" time instead.
-- **Size charts:** profiles hold one size label per category. A user who wears EU 44 and UK 9 has to pick one. Multi-system sizes are planned with brand size charts.
+- **Size charts:** profiles support multiple size systems per category. Brand-specific size charts and automatic conversions are still planned.
 - **Image rights:** photos are off for every store until a person reads its programme's terms and records `imageRights` (see "Image and content rights"). Issue #15 stays open for that.

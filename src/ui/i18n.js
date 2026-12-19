@@ -1,4 +1,4 @@
-// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D38, draft copy).
+// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D39, draft copy).
 // `name` is each language's own name, shown on its toggle button.
 export const LANGS = {
   he: { dir: 'rtl', locale: 'he-IL', name: 'עברית' },
@@ -108,6 +108,7 @@ const he = {
   savedThen: 'בזמן השמירה',
   savedNow: 'עכשיו',
   remove: 'הסרה',
+  removeLook: 'הסרה של לוק {n}',
   manualTitle: 'בדיקה ידנית',
   manualText: 'קישור לבדיקה ידנית של מחיר, מידה ומלאי. פריטי הדמו אינם מוצרים של זארה, ולא נשלפים ממנה נתונים.',
   zara: 'זארה ישראל ↗',
@@ -235,6 +236,7 @@ const en = {
   savedThen: 'When saved',
   savedNow: 'Now',
   remove: 'Remove',
+  removeLook: 'Remove look {n}',
   manualTitle: 'Manual check',
   manualText: 'Link for checking price, size and stock by hand. Demo items are not Zara products and no data is pulled from Zara.',
   zara: 'Zara Israel ↗',
@@ -260,7 +262,7 @@ const en = {
   profileSummary: '{dept} · {sizes}',
 }
 
-// DRAFT Arabic copy (D38): machine-written, pending native-speaker review. Do not present it as reviewed.
+// DRAFT Arabic copy (D39): machine-written, pending native-speaker review. Do not present it as reviewed.
 const ar = {
   appTag: 'إطلالتك ضمن ميزانيتك',
   mySizes: 'مقاساتي',
@@ -363,6 +365,7 @@ const ar = {
   savedThen: 'وقت الحفظ',
   savedNow: 'الآن',
   remove: 'إزالة',
+  removeLook: 'إزالة الإطلالة رقم {n}',
   manualTitle: 'فحص يدوي',
   manualText: 'رابط لفحص السعر والمقاس والمخزون يدويًا. القطع التجريبية ليست منتجات زارا ولا تُسحب أي بيانات منها.',
   zara: 'زارا إسرائيل ↗',

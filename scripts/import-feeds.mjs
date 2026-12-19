@@ -73,7 +73,7 @@ for (const source of list) {
     const rows = adapter(text)
     const { items, report } = buildItems(rows, source)
     parts.push({ source, items, report })
-    console.log(`✓ ${source.id}: ${report.rows} rows → ${report.items} items`)
+    console.log(`✓ ${source.id}: ${report.rows} rows → ${report.items} items, images: ${report.images}`)
     for (const [why, n] of Object.entries(report.dropped)) console.log(`    dropped ${n}: ${why}`)
   } catch (e) {
     // Never print the URL or credentials: they contain the network's keys.

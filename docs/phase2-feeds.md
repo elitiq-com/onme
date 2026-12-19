@@ -81,8 +81,9 @@ I have **not** signed up for anything. Each step needs your details, a website r
    gh secret set FEED_URL_ASOS_IL -R elitiq-com/onme
    ```
    It prompts for the value. Paste the URL there. Use `FEED_URL_SHEIN_IL` for SHEIN.
-6. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R elitiq-com/onme`. The run log shows the import report and coverage table.
-7. **Impact** (optional, once you join Impact.com and a brand approves you): put the brand's catalog ID in the `impact-store` entry in `feeds/sources.json`, fill in its shipping and set `enabled: true`. Then add your API credentials, which are in Impact → Settings → API:
+6. **Check the image and content rights** (issue #15). For each approved programme, read its image and content clauses (programme terms, the advertiser's page in the Awin dashboard, the publisher agreement). In the store’s entry in `feeds/sources.json`, set `imageRights` to `"allowed"` only if the programme permits displaying photos through the image URLs supplied in the feed (hot-linking). Set `"forbidden"` if the programme prohibits hot-linking. Record `imageRightsCheckedAt` and `imageRightsSource` for either decision. If permission is unclear, leave `imageRights` as `"unreviewed"` so the store uses placeholders. See "Image and content rights" below.
+7. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R elitiq-com/onme`. The run log shows the import report and coverage table.
+8. **Impact** (optional, once you join Impact.com and a brand approves you): put the brand's catalog ID in the `impact-store` entry in `feeds/sources.json`, fill in its shipping and set `enabled: true`. Then add your API credentials, which are in Impact → Settings → API:
    ```bash
    gh secret set IMPACT_ACCOUNT_SID -R elitiq-com/onme
    ```
@@ -92,6 +93,26 @@ I have **not** signed up for anything. Each step needs your details, a website r
    The paged download is written and tested against a simulated API, but not yet against the real one.
 
 Adding another Awin store means a new entry in `sources.json`, a new secret and one more `env` line in `.github/workflows/deploy.yml`.
+
+## Image and content rights
+
+Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D46, extends D18).
+
+| Field in `feeds/sources.json` | Meaning |
+|---|---|
+| `imageRights` | `"unreviewed"` (default), `"allowed"` or `"forbidden"`. Only `"allowed"` permits HTTPS photos for adult items. Kids items always use bundled placeholders (D40). A missing field counts as not allowed. |
+| `imageRightsCheckedAt` | Date a person read the terms (`YYYY-MM-DD`), or `null`. |
+| `imageRightsSource` | Link or clause reference to the programme terms, or `null`. |
+
+An unreviewed or forbidden store still imports; it just gets placeholders. The import log says so: `images: placeholders (rights unreviewed)`. The two synthetic samples are set to `"allowed"` so `npm run feeds:sample` still renders real-image URLs.
+
+| Store | Programme | Status | Checked at | Clause |
+|---|---|---|---|---|
+| ASOS (`asos-il`) | Awin | not reviewed yet | – | – |
+| SHEIN (`shein-il`) | Awin | not reviewed yet | – | – |
+| Impact store (`impact-store`) | Impact | not reviewed yet | – | – |
+
+This is a legal judgement for the site owner. The code only records the answer; it does not decide it. The same read should cover content other than photos (product names, descriptions, brand logos) before launch.
 
 ## Try it locally without an account
 
@@ -169,4 +190,4 @@ Sources: integrations.impact.com Partner API reference (Catalogs, Items model, P
 - **Server-side click logging:** click ids go to the network only. Joining them to the network's sales report (spec "money path") needs a small backend or a weekly report import.
 - **Re-check at click-out:** the spec wants a fresh stock check before the user leaves. Feeds cannot do that, so the page shows the "checked at" time instead.
 - **Size charts:** profiles support multiple size systems per category. Brand-specific size charts and automatic conversions are still planned.
-- **Image rights:** feed images are hot-linked from the network or store. Check each programme's terms before launch.
+- **Image rights:** photos are off for every store until a person reads its programme's terms and records `imageRights` (see "Image and content rights"). Issue #15 stays open for that.

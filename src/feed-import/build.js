@@ -21,6 +21,8 @@ export const DROP = {
   LINK: 'missing https product link',
 }
 
+const IMAGE_RIGHTS_LABEL = { unreviewed: 'unreviewed', forbidden: 'forbidden' }
+
 /**
  * Minimum items per category before a department is offered (otherwise the engine cannot build a look).
  * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D35),
@@ -30,11 +32,21 @@ export const MIN_PER_CATEGORY = 3
 
 /**
  * @param {Array} rows      adapter rows
- * @param {object} source   { id, merchant: { id, name, url, shippingMinor, freeShippingOverMinor }, shoeSystem }
+ * @param {object} source   { id, merchant: { id, name, url, shippingMinor, freeShippingOverMinor }, shoeSystem,
+ *                            imageRights: "allowed" | "unreviewed" | "forbidden" }
  * @returns {{ items, report }}
  */
 export function buildItems(rows, source) {
-  const report = { source: source.id, rows: rows.length, kept: 0, dropped: {} }
+  // D46: the store's photos are used only when a person recorded that its programme terms allow it.
+  // A missing or unknown value counts as not allowed.
+  const photos = source.imageRights === 'allowed'
+  const report = {
+    source: source.id,
+    rows: rows.length,
+    kept: 0,
+    dropped: {},
+    images: photos ? 'photos' : `placeholders (rights ${IMAGE_RIGHTS_LABEL[source.imageRights] || 'not recorded'})`,
+  }
   const drop = (why) => (report.dropped[why] = (report.dropped[why] || 0) + 1)
   const groups = new Map()
 
@@ -75,7 +87,7 @@ export function buildItems(rows, source) {
           fit: null,
           styles: [],
           sizes: {},
-          image: !kids && /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
+          image: photos && !kids && /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
           sourceUrl: url,
           deepLink: /^https:\/\//.test(r.deepLink || '') ? r.deepLink : null,
           network: source.network,

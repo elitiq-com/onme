@@ -116,6 +116,62 @@ describe('building items', () => {
   })
 })
 
+describe('image rights (D46)', () => {
+  const rows = awin(read('awin-sample.csv'))
+  const withPhoto = rows.filter((r) => /^https:\/\//.test(r.imageUrl || ''))
+  const withRights = (imageRights) => {
+    const src = { ...awinSrc }
+    delete src.imageRights
+    return imageRights === undefined ? src : { ...src, imageRights }
+  }
+  const build = (src) => {
+    const part = { source: src, ...buildItems(rows, src) }
+    return { part, catalog: buildCatalog([part], '2026-12-18T04:00:00.000Z', { sample: true }) }
+  }
+
+  it('the fixture has https image urls, so the checks below mean something', () => {
+    expect(withPhoto.length).toBeGreaterThan(0)
+  })
+  it('keeps kids images local even when both programmes allow photos', () => {
+    const kids = catalog.items.filter((item) => item.department === 'kids')
+    expect(kids.length).toBeGreaterThan(0)
+    for (const item of kids) expect(item.image).toBe(`images/placeholders/${item.category}.svg`)
+  })
+  it('allowed: keeps the https image', () => {
+    const { part } = build(withRights('allowed'))
+    expect(part.report.images).toBe('photos')
+    expect(part.items.some((i) => /^https:\/\//.test(i.image))).toBe(true)
+  })
+  it.each([
+    ['unreviewed', 'unreviewed'],
+    ['forbidden', 'forbidden'],
+    [undefined, 'not recorded'],
+    ['yes', 'not recorded'],
+  ])('%s: placeholders only, the import still succeeds and the catalog is valid', (rights, label) => {
+    const { part, catalog: c } = build(withRights(rights))
+    expect(part.items.length).toBeGreaterThan(0)
+    expect(part.items.some((i) => i.category === 'onepiece')).toBe(true)
+    for (const item of part.items) {
+      expect(item.image).toBe(`images/placeholders/${item.category}.svg`)
+    }
+    expect(part.report.images).toBe(`placeholders (rights ${label})`)
+    expect(validateCatalog(c)).toEqual([])
+  })
+  it('real sources record a date and terms reference only once image rights are reviewed', () => {
+    for (const s of config.sources) {
+      if (s.imageRights === 'unreviewed') {
+        expect(s.imageRightsCheckedAt, s.id).toBeNull()
+        expect(s.imageRightsSource, s.id).toBeNull()
+      } else {
+        expect(['allowed', 'forbidden'], s.id).toContain(s.imageRights)
+        expect(s.imageRightsCheckedAt, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        expect(s.imageRightsSource, s.id).toMatch(/\S/)
+      }
+    }
+    expect(config.samples.every((s) => s.imageRights === 'allowed')).toBe(true)
+  })
+})
+
 describe('feed catalog', () => {
   it('is valid for the engine and records where data came from', () => {
     expect(validateCatalog(catalog)).toEqual([])

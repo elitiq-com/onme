@@ -76,6 +76,57 @@ describe('tight budget', () => {
   })
 })
 
+describe('multiple size systems', () => {
+  const mixed = { ...profile, sizes: { ...profile.sizes, shoes: { EU: '44', UK: 'UK 9' } } }
+  const shoeOf = (outfit) => outfit.items.find((x) => x.category === 'shoes')
+
+  it('offers shoes from both stores with the exact in-stock label', () => {
+    const catalog = smallCatalog()
+    catalog.items.find((i) => i.id === 'shoes-white').sizes = { 'UK 9': 4 }
+    catalog.items.find((i) => i.id === 'shoes-white').merchantId = 'b'
+    catalog.items.push(item('shoes', 1000, ['black'], { 'UK 8': 9, 43: 9 }, { id: 'wrong-size' }))
+    const r = buildOutfit({ catalog, profile: mixed, prefs: prefs() })
+    ok(r)
+    const shoes = r.ranked.map(shoeOf)
+    expect(new Set(shoes.map((x) => x.item.merchantId))).toEqual(new Set(['a', 'b']))
+    expect(new Set(shoes.map((x) => x.size))).toEqual(new Set(['44', 'UK 9']))
+    for (const shoe of shoes) {
+      expect(shoe.sizeVerified).toBe(true)
+      expect(shoe.item.sizes[shoe.size]).toBeGreaterThan(0)
+      expect(shoe.item.id).not.toBe('wrong-size')
+    }
+  })
+
+  it('distinguishes an avoided UK match from both saved sizes being sold out', () => {
+    const catalog = smallCatalog()
+    catalog.items.find((i) => i.id === 'shoes-white').sizes = { 'UK 9': 4 }
+    const stockOverride = { 'shoes-cheap-black': { 44: 0 } }
+    const input = { catalog, profile: mixed, prefs: prefs({ forbiddenColors: ['white'] }), stockOverride }
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'COLOR_AVOIDED', category: 'shoes' } })
+
+    stockOverride['shoes-white'] = { 'UK 9': 0 }
+    expect(buildOutfit(input)).toMatchObject({ ok: false, error: { code: 'SIZE_UNAVAILABLE', category: 'shoes', size: '44 / UK 9' } })
+  })
+
+  it('revalidates with another saved label on the same item before swapping stores', () => {
+    const catalog = smallCatalog()
+    catalog.items.find((i) => i.id === 'shoes-cheap-black').sizes = { 44: 5, 'UK 9': 3 }
+    catalog.items.find((i) => i.id === 'shoes-white').sizes = { 'UK 9': 4 }
+    const input = { catalog, profile: mixed, prefs: prefs() }
+    const first = ok(buildOutfit(input))
+    const shoe = shoeOf(first)
+    expect(shoe.size).toBe('44')
+    const updated = ok(revalidateOutfit({ ...input, stockOverride: { [shoe.item.id]: { 44: 0 } } }, first))
+    expect(shoeOf(updated)).toMatchObject({ size: 'UK 9', item: { id: shoe.item.id } })
+    expect(updated.swaps).toEqual([])
+    const swapped = ok(revalidateOutfit({ ...input, stockOverride: { [shoe.item.id]: { 44: 0, 'UK 9': 0 } } }, updated))
+    expect(shoeOf(swapped)).toMatchObject({ size: 'UK 9', item: { id: 'shoes-white' } })
+    expect(swapped.swaps[0]).toMatchObject({ reason: 'SIZE_OUT_OF_STOCK' })
+    const unavailable = buildOutfit({ ...input, stockOverride: { [shoe.item.id]: { 44: 0, 'UK 9': 0 }, 'shoes-white': { 'UK 9': 0 } } })
+    expect(unavailable).toMatchObject({ ok: false, error: { code: 'SIZE_UNAVAILABLE', category: 'shoes' } })
+  })
+})
+
 describe('missing size', () => {
   it('swaps an item that is out of stock in the exact size and says why', () => {
     const c = smallCatalog()
@@ -358,6 +409,15 @@ describe('dresses and jumpsuits replace top + bottom', () => {
   const shape = (o) => o.items.map((x) => x.category)
   const DRESS_LOOK = ['onepiece', 'shoes', 'outerwear', 'accessory']
   const firstWith = (r, category) => r.ranked.find((o) => o.items[0].category === category)
+
+  it('uses the in-stock dress label across systems independently of the top size', () => {
+    const request = input({ budgetMinor: 37000 })
+    request.catalog.items.find((i) => i.id === 'dress-black').sizes = { M: 0, 'UK 12': 2 }
+    request.profile = { ...dressProfile, sizes: { ...dressProfile.sizes, onepiece: { letters: 'M', UK: 'UK 12' } } }
+    const outfit = ok(buildOutfit(request))
+    expect(outfit.items[0]).toMatchObject({ category: 'onepiece', size: 'UK 12', sizeVerified: true })
+  })
+
   const byId = Object.fromEntries(merchants.map((m) => [m.id, m]))
 
   describe('budget', () => {

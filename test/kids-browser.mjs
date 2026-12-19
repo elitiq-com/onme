@@ -55,6 +55,31 @@ try {
   await page.waitForSelector('.pic .ph')
   assert.equal(await page.locator('.pic .ph').count(), 5)
   assert.equal(await page.locator('.store-group .item').count(), 5)
+  await page.click('[data-lang=ar]')
+  // DOM text still says 5-6Y when the browser paints 6Y-5. Check glyph positions.
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    const labels = await page.locator('#profileChip, .item .badge').evaluateAll((elements) => {
+      const results = []
+      for (const el of elements) {
+        const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let node; (node = nodes.nextNode());) {
+          for (const match of node.data.matchAll(/5-6Y/g)) {
+            const range = document.createRange()
+            results.push(Array.from(match[0], (_, i) => {
+              range.setStart(node, match.index + i)
+              range.setEnd(node, match.index + i + 1)
+              return range.getBoundingClientRect().left
+            }))
+          }
+        }
+      }
+      return results
+    })
+    assert.equal(labels.length, 6, 'three clothing sizes each in the header and badges')
+    for (const positions of labels) assert.deepEqual(positions, positions.toSorted((a, b) => a - b))
+  }
   await page.click('[data-act=like]')
   await page.click('#btnSizes')
   assert.ok(await height.isDisabled())

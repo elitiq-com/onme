@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import vm from 'node:vm'
 import { listFiles, versionOf, fillWorker } from '../scripts/sw-plugin.mjs'
 import { pricesAsOf, formatAsOf, registerWorker } from '../src/ui/pwa.js'
-import { makeT } from '../src/ui/i18n.js'
+import { LANGS, makeT } from '../src/ui/i18n.js'
 
 const swSource = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
 
@@ -147,8 +147,8 @@ describe('offline notice and update flow', () => {
     expect(formatAsOf('2026-12-18', 'en-IL')).toMatch(/2026/)
   })
 
-  it('has the strings in both languages', () => {
-    for (const lang of ['he', 'en']) {
+  it('has the strings in every supported language', () => {
+    for (const lang of Object.keys(LANGS)) {
       const t = makeT(lang)
       for (const k of ['offlineBanner', 'updateReady', 'updateReload']) expect(t(k)).not.toBe(k)
       expect(t('offlineBanner', { time: 'TIME' })).toContain('TIME')

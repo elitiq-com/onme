@@ -28,7 +28,8 @@ async function audit(page) {
   assert.ok(await root.evaluate((el) => el.scrollWidth <= el.clientWidth), 'no horizontal scrolling')
 }
 
-for (const lang of ['he', 'en']) {
+const languages = ['he', 'en', 'ar']
+for (const lang of languages) {
   test(`Keyboard flow and WCAG 2.1 A/AA checks (${lang})`, { timeout: 60000 }, async (ctx) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' })
     ctx.after(() => page.close())
@@ -53,11 +54,14 @@ for (const lang of ['he', 'en']) {
     await page.locator('dialog[open]').waitFor()
     await press('Escape')
     await focused('#btnSizes')
-    if (lang === 'en') {
+    if (lang !== 'he') {
       await tab('#btnSaved')
-      await tab('#btnLang')
+      const preceding = languages.slice(0, languages.indexOf(lang))
+      for (const code of preceding) await tab(`[data-lang=${code}]`)
+      await tab(`[data-lang=${lang}]`)
       await press('Enter')
-      await focused('#btnLang')
+      await focused(`[data-lang=${lang}][aria-pressed=true]`)
+      for (const code of preceding.reverse()) await tab(`[data-lang=${code}]`, true)
       await tab('#btnSaved', true)
       await tab('#btnSizes', true)
     }
@@ -79,7 +83,7 @@ for (const lang of ['he', 'en']) {
     await press('Enter')
     await focused('#btnSizes')
     await tab('#btnSaved')
-    await tab('#btnLang')
+    for (const code of languages) await tab(`[data-lang=${code}]`)
     await tab('#budget')
     await tab('#slider')
     await press('ArrowUp')
@@ -104,6 +108,7 @@ for (const lang of ['he', 'en']) {
     await tab('[data-cmode=only]')
     await tab('[data-cmode=prefer]')
     await tab('#saleOnly')
+    assert.ok(await page.getByRole('checkbox', { name: t('saleOnly'), checked: false }).isVisible())
     await tab('#occasion')
     await tab('#btnGo')
     await press('Enter')
@@ -150,6 +155,7 @@ for (const lang of ['he', 'en']) {
     await focused('[data-close]')
     await audit(page)
     await tab('[data-remove="1"]', true)
+    assert.equal(await page.locator('[data-remove="1"]').getAttribute('aria-label'), t('removeLook', { n: t.number(2) }))
     await press('Enter')
     await focused('[data-remove="0"]')
     await press('Enter')
@@ -160,7 +166,7 @@ for (const lang of ['he', 'en']) {
   })
 }
 
-for (const lang of ['he', 'en']) {
+for (const lang of languages) {
   test(`Legal pages are reachable from the footer, pass the checks and lead back (${lang})`, { timeout: 60000 }, async (ctx) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' })
     ctx.after(() => page.close())
@@ -184,8 +190,10 @@ for (const lang of ['he', 'en']) {
     await page.goto(`${server.resolvedUrls.local[0]}#privacy`)
     await page.waitForSelector('#legalTitle')
     assert.equal(await page.locator('dialog[open]').count(), 0)
-    await page.locator('#btnLang').click()
     const other = lang === 'he' ? 'en' : 'he'
+    await page.locator(`[data-lang=${other}]`).click()
+    assert.equal(await page.locator('[data-lang][aria-pressed=true]:focus').getAttribute('data-lang'), other)
+    assert.equal(await page.locator('html').getAttribute('dir'), LANGS[other].dir)
     assert.equal(await page.locator('#legalTitle').innerText(), makeT(other).d.legal.pages.privacy.title)
   })
 }

@@ -48,13 +48,13 @@ describe.each(Object.keys(LANGS))('legal pages (%s)', (lang) => {
   it('covers what the issue asks the pages to say', () => {
     const he = lang === 'he'
     // terms: prices and stock as of the feed time, the purchase happens at the store
-    expect(textOf('terms')).toMatch(he ? /לזמן שבו התקבל פיד/ : /as of the time the store’s product feed was received/)
-    expect(textOf('terms')).toMatch(he ? /הרכישה, התשלום.*החנות שמוכרת/ : /between you and the store that sells it/)
+    expect(textOf('terms')).toMatch(lang === 'ar' ? /وقت استلام بيانات المنتجات/ : he ? /לזמן שבו התקבל פיד/ : /as of the time the store’s product feed was received/)
+    expect(textOf('terms')).toMatch(lang === 'ar' ? /الشراء والدفع.*المتجر الذي يبيع/ : he ? /הרכישה, התשלום.*החנות שמוכרת/ : /between you and the store that sells it/)
     // privacy: measurements stay in the browser, no account
-    expect(textOf('privacy')).toMatch(he ? /רק בדפדפן שלכם/ : /only in your browser/)
-    expect(textOf('privacy')).toMatch(he ? /אינה דורשת הרשמה/ : /no sign-up/)
+    expect(textOf('privacy')).toMatch(lang === 'ar' ? /في متصفحك فقط/ : he ? /רק בדפדפן שלכם/ : /only in your browser/)
+    expect(textOf('privacy')).toMatch(lang === 'ar' ? /لا يتطلب.*التسجيل/ : he ? /אינה דורשת הרשמה/ : /no sign-up/)
     // commission: affiliate links earn a commission, which does not raise the price
-    expect(textOf('commission')).toMatch(he ? /עמלה/ : /commission/)
-    expect(textOf('commission')).toMatch(he ? /אינו גבוה יותר/ : /not higher/)
+    expect(textOf('commission')).toMatch(lang === 'ar' ? /عمولة/ : he ? /עמלה/ : /commission/)
+    expect(textOf('commission')).toMatch(lang === 'ar' ? /لا يزيد السعر/ : he ? /אינו גבוה יותר/ : /not higher/)
   })
 })

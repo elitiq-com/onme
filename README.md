@@ -32,6 +32,8 @@ npm test           # Vitest, engine unit tests
 
 `test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
 
+`test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
+
 ### Accessibility checks
 
 Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
@@ -49,9 +51,10 @@ Also check speech manually with VoiceOver in Safari, once per language. Enable k
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
 ## Update the mock catalog
 
@@ -130,3 +133,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md` covers the manual gate check, result tables and sign-off

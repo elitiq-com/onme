@@ -1,15 +1,16 @@
 import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
+import { groupByStore } from './ui/store-groups.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, DEPARTMENTS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
-import { load, save, clearProfile } from './ui/storage.js'
+import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
+import { compareSizes } from './ui/sizes.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
   brown: '#7a5642', olive: '#76764f', green: '#3f7d55', burgundy: '#7d2c3c', pink: '#ecbccb', red: '#c23a32',
 }
-const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
 const BODY_FIELDS = ['height', 'weight', 'chest', 'waist', 'hips', 'inseam', 'foot']
 const merchantsById = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
 const isFeed = catalog.source === 'affiliate-feed' || catalog.source === 'sample-feed'
@@ -291,6 +292,8 @@ function renderResult(focusResult = false) {
   const active = document.activeElement
   const container = active.closest('#result, #sticky')
   const action = active.dataset.act
+  // A previous save notification can cover the focused action after regrouping.
+  document.querySelectorAll('.toast').forEach((toast) => toast.remove())
   drawResult(el, sticky)
   const budget = $('#budget')
   if (started && error?.code === 'INVALID_BUDGET') {
@@ -343,7 +346,39 @@ function drawResult(el, sticky) {
   if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(', ') }))
   why.push(t('whyScore', { score: Math.round(o.score) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
-  const ref = clickId(o.key)
+  const groups = groupByStore(o, merchantsById, { isFeed })
+  const renderGroup = (g, gi) => {
+    const links = Object.fromEntries(g.links.map((l) => [l.itemId, l.href]))
+    return `<section class="store-group" aria-labelledby="store-${gi}">
+      <h3 id="store-${gi}">${esc(g.name)}</h3>
+      <div class="items">${g.entries.map((e) => renderItem(e, links[e.item.id])).join('')}</div>
+      <div class="summary store-sum">
+        <span>${esc(t('itemsTotal'))}</span><span>${money(g.itemsMinor)}</span>
+        <span>${esc(t('shipping'))}</span><span>${g.shippingMinor ? money(g.shippingMinor) : esc(t('free'))}</span>
+        <span class="tot">${esc(t('storeTotal', { store: g.name }))}</span><span class="tot">${money(g.totalMinor)}</span>
+      </div>
+      ${g.links.length > 1 ? `<div class="open-all"><button type="button" data-open-all="${esc(g.merchantId)}">${esc(t('openAll', { store: g.name }))} ↗</button><small>${esc(t('openAllHint'))}</small></div>` : ''}
+    </section>`
+  }
+  const renderItem = ({ item, size, sizeVerified, category }, href) => {
+    const saving = savingOf(item)
+    const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+    return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
+            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
+            <div class="body">
+              <div class="cat">${esc(catName(category))}</div>
+              <div class="name" id="item-${category}">${esc(itemName(item))}</div>
+              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
+              <div class="row">
+                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                <b>${money(item.priceMinor)}</b>
+              </div>
+              ${saving > 0 ? `<small><span class="visually-hidden">${esc(t('originalPrice'))} </span><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
+              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
+              ${href ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
+            </div>
+          </article>`
+  }
 
   el.innerHTML = `
     <div class="result-head">
@@ -366,29 +401,8 @@ function drawResult(el, sticky) {
             .join('')}</ul></div>`
         : ''
     }
-    <div class="items">
-      ${o.items
-        .map(({ item, size, sizeVerified, category }) => {
-          const saving = savingOf(item)
-          const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
-          return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
-            <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
-            <div class="body">
-              <div class="cat">${esc(catName(category))}</div>
-              <div class="name" id="item-${category}">${esc(itemName(item))}</div>
-              <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
-              <div class="row">
-                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
-                <b>${money(item.priceMinor)}</b>
-              </div>
-              ${saving > 0 ? `<small><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
-              ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
-              ${isFeed && trackedLink(item, '') ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
-            </div>
-          </article>`
-        })
-        .join('')}
-    </div>
+    <p class="datanote orders" id="ordersNote">${esc(groups.length === 1 ? t('ordersOne') : t('ordersMany', { n: groups.length }))}</p>
+    ${groups.map(renderGroup).join('')}
     <div class="summary" role="group" aria-label="${esc(t('total'))}">
       <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
       ${storeLines}
@@ -418,6 +432,13 @@ function drawResult(el, sticky) {
       const item = o.items.find((x) => x.item.id === a.dataset.out)?.item
       const href = item && trackedLink(item, clickId(o.key))
       if (href) a.href = href
+    }
+  // One action per store: every tab gets its own click id and opens inside this click, so the
+  // browser treats it as user-initiated. It may still block the later tabs (hint shown; item links stay).
+  for (const b of el.querySelectorAll('[data-open-all]'))
+    b.onclick = () => {
+      const g = groupByStore(o, merchantsById, { isFeed }).find((x) => x.merchantId === b.dataset.openAll)
+      for (const l of g?.links || []) window.open(l.href, '_blank', 'noopener,noreferrer')
     }
 }
 
@@ -481,7 +502,7 @@ function act(a) {
     state.saved.unshift({
       savedAt: new Date().toISOString(),
       itemIds: ids,
-      sizes: current.items.map((x) => x.size),
+      sizes: state.profile?.department === 'kids' ? [] : current.items.map((x) => x.size),
       totalMinor: current.totalMinor,
       budgetMinor: engineInput().prefs.budgetMinor,
     })
@@ -563,7 +584,7 @@ function openDialog(html, onReady) {
 function sizesFor(dept, category) {
   const set = new Set()
   for (const i of catalog.items) if (i.department === dept && i.category === category) Object.keys(i.sizes).forEach((s) => set.add(s))
-  return [...set].sort((a, b) => (isNaN(a) || isNaN(b) ? SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) : a - b))
+  return [...set].sort(compareSizes)
 }
 
 function openProfile() {
@@ -578,17 +599,18 @@ function openProfile() {
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
       <p class="muted" style="margin:0">${esc(t('profileIntro'))}</p>
       <fieldset><legend>${esc(t('dept'))}</legend><div class="radio-row">
-        ${['men', 'women'].map((d) => `<label title="${deptOk(d) ? '' : esc(t('deptUnavailable'))}"><input type="radio" name="department" value="${d}" ${p.department === d && deptOk(d) ? 'checked' : ''} ${deptOk(d) ? '' : 'disabled'}> ${esc(t(d))}${deptOk(d) ? '' : ` <small>· ${esc(t('deptUnavailable'))}</small>`}</label>`).join('')}
-      </div></fieldset>
+        ${DEPARTMENTS.map((d) => `<label title="${deptOk(d) ? '' : esc(t('deptUnavailable'))}"><input type="radio" name="department" value="${d}" ${p.department === d && deptOk(d) ? 'checked' : ''} ${deptOk(d) ? '' : 'disabled'}> ${esc(t(d))}${deptOk(d) ? '' : ` <small>· ${esc(t('deptUnavailable'))}</small>`}</label>`).join('')}
+      </div>
+      <p class="muted" id="kidsNote" style="margin:8px 0 0" ${p.department === 'kids' ? '' : 'hidden'}>${esc(t('kidsNote'))}</p></fieldset>
       <fieldset><legend>${esc(t('sizesTitle'))}</legend>
         <div class="grid2" id="sizeGrid">${sizesBlock(p.department, p.sizes)}</div>
-        <div class="grid2" style="margin-top:10px"><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
+        <div class="grid2" style="margin-top:10px" data-adult ${p.department === 'kids' ? 'hidden' : ''}><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
           (f) => `<option value="${f}" ${p.fit === f ? 'selected' : ''}>${esc(t(`fits.${f}`))}</option>`,
         ).join('')}</select></label></div>
         <button type="button" class="ghost" id="btnExample" style="margin-top:10px">${esc(t('example'))}</button>
         <small id="exampleNote" role="status"></small>
       </fieldset>
-      <fieldset><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
+      <fieldset data-adult ${p.department === 'kids' ? 'hidden' : ''}><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
         ${BODY_FIELDS.map((f) => `<label>${esc(t(`body.${f}`))}<input type="number" inputmode="decimal" name="body_${f}" min="1" max="400" step="0.1" value="${esc(p.body?.[f] ?? '')}"></label>`).join('')}
       </div></fieldset>
       <div class="dlg-actions">
@@ -598,36 +620,46 @@ function openProfile() {
     </form>`,
     () => {
       const form = $('#profileForm')
+      // Kids profiles (D40) hold size labels only: fit and body measurements are not asked for.
+      const showDept = (dept) => {
+        $('#kidsNote').hidden = dept !== 'kids'
+        for (const el of form.querySelectorAll('[data-adult]')) el.hidden = dept === 'kids'
+        for (const control of form.querySelectorAll('[data-adult] input, [data-adult] select')) control.disabled = dept === 'kids'
+      }
+      showDept(p.department)
       form.onchange = (e) => {
-        if (e.target.name === 'department') $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+        if (e.target.name !== 'department') return
+        $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+        showDept(e.target.value)
       }
       $('#btnExample').onclick = () => {
         form.department.value = 'men'
         $('#sizeGrid').innerHTML = sizesBlock('men', { top: 'XL', bottom: '46', outerwear: 'XXL', shoes: '44' })
+        showDept('men')
         $('#exampleNote').textContent = t('exampleNote')
       }
       form.onsubmit = (e) => {
         e.preventDefault()
         const d = new FormData(form)
-        state.profile = {
+        state.profile = minimiseProfile({
           department: d.get('department') || catalog.departments[0],
           sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, d.get(`size_${c}`) || ''])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),
-        }
+        })
         afterProfile()
       }
       const skip = $('#btnSkip')
       if (skip)
         skip.onclick = () => {
-          state.profile = { department: new FormData(form).get('department') || catalog.departments[0], sizes: {}, fit: '', body: {}, skipped: true }
+          state.profile = minimiseProfile({ department: new FormData(form).get('department') || catalog.departments[0], sizes: {}, fit: '', body: {}, skipped: true })
           afterProfile()
         }
       const clr = $('#btnClear')
       if (clr)
         clr.onclick = () => {
-          clearProfile(state)
+          clearProfile(state, catalog.items)
           dlg.close()
           renderProfileChip()
           started = false

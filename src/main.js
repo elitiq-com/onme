@@ -1,7 +1,7 @@
 import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile } from './ui/storage.js'
 import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
@@ -47,6 +47,7 @@ function engineInput() {
       colors: state.prefs.colors,
       forbiddenColors: state.prefs.avoidColors,
       colorMode: state.prefs.colorMode,
+      saleOnly: state.prefs.saleOnly,
       mode: state.prefs.mode,
       occasion: state.prefs.occasion || null,
     },
@@ -137,6 +138,10 @@ function renderShell() {
               <button type="button" data-cmode="only">${esc(t('colorOnly'))}</button>
               <button type="button" data-cmode="prefer">${esc(t('colorPrefer'))}</button>
             </div>
+          </div>
+
+          <div class="field">
+            <label><input id="saleOnly" type="checkbox" /> ${esc(t('saleOnly'))}</label>
           </div>
 
           <div class="field">
@@ -241,6 +246,11 @@ function wireShell() {
       syncPrefs()
       recomputeSoon()
     }
+  $('#saleOnly').onchange = (e) => {
+    state.prefs.saleOnly = e.target.checked
+    save(state)
+    if (started) compute()
+  }
   $('#occasion').onchange = (e) => {
     state.prefs.occasion = e.target.value
     save(state)
@@ -260,6 +270,7 @@ function syncPrefs() {
     b.querySelector('[data-avoided-state]').textContent = avoided ? ` (${t('avoidedState')})` : ''
   }
   for (const b of document.querySelectorAll('[data-avoid]')) b.setAttribute('aria-pressed', String(state.prefs.avoidColors.includes(b.dataset.avoid)))
+  $('#saleOnly').checked = state.prefs.saleOnly === true
   $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
 }
 
@@ -374,6 +385,7 @@ function drawResult(el, sticky) {
     <div class="items">
       ${o.items
         .map(({ item, size, sizeVerified, category }) => {
+          const saving = savingOf(item)
           const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
           return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
             <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
@@ -385,6 +397,7 @@ function drawResult(el, sticky) {
                 ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
                 <b>${money(item.priceMinor)}</b>
               </div>
+              ${saving > 0 ? `<small><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
               ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
               ${isFeed && trackedLink(item, '') ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
             </div>
@@ -435,6 +448,7 @@ function renderError(el) {
     gap: e.gapMinor != null ? money(e.gapMinor) : '',
   }
   const fixes = []
+  if (state.prefs.saleOnly) fixes.push(`<button type="button" data-fix="allPrices">${esc(t('fixSale'))}</button>`)
   if (e.code === 'COLOR_NO_MATCH' || (e.code === 'SIZE_UNAVAILABLE' && e.availableInOtherColors)) fixes.push(`<button type="button" data-fix="prefer">${esc(t('fixPrefer'))}</button>`)
   if (e.code === 'COLOR_AVOIDED') fixes.push(`<button type="button" data-fix="unavoid">${esc(t('fixUnavoid'))}</button>`)
   if (e.code === 'SIZE_UNAVAILABLE') fixes.push(`<button type="button" data-fix="sizes">${esc(t('fixSizes'))}</button>`)
@@ -455,6 +469,7 @@ function renderError(el) {
   for (const b of el.querySelectorAll('[data-fix]'))
     b.onclick = () => {
       const f = b.dataset.fix
+      if (f === 'allPrices') state.prefs.saleOnly = false
       if (f === 'prefer') state.prefs.colorMode = 'prefer'
       if (f === 'basic') state.prefs.mode = 'basic'
       if (f === 'unavoid') state.prefs.avoidColors = []

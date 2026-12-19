@@ -107,6 +107,8 @@ for (const lang of languages) {
     await tab('[data-avoid=red]')
     await tab('[data-cmode=only]')
     await tab('[data-cmode=prefer]')
+    await tab('#saleOnly')
+    assert.ok(await page.getByRole('checkbox', { name: t('saleOnly'), checked: false }).isVisible())
     await tab('#occasion')
     await tab('#btnGo')
     await press('Enter')

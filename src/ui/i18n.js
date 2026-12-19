@@ -23,6 +23,9 @@ const he = {
   avoidHint: 'סימון ⊘ מוציא צבע מכל הלוקים. צבע לא יכול להיות גם אהוב וגם מוחרג.',
   fixUnavoid: 'ביטול הצבעים שהוחרגו',
   colorMode: 'אופן שימוש בצבעים',
+  saleOnly: 'פריטים במבצע בלבד',
+  saving: 'חיסכון של {amount}',
+  fixSale: 'לאפשר גם פריטים ללא מבצע',
   colorOnly: 'רק הצבעים שבחרתי',
   colorPrefer: 'העדפה, לא חובה',
   occasion: 'אירוע (רשות)',
@@ -52,6 +55,7 @@ const he = {
   reasons: {
     SIZE_OUT_OF_STOCK: 'אזל במידה {size}',
     ITEM_REMOVED: 'הפריט הוסר מהקטלוג',
+    SALE_ENDED: 'הפריט כבר לא במבצע',
     PRICE_INCREASE: 'המחיר עלה מעבר לתקציב',
   },
   rebuilt: 'לא הייתה החלפה מתאימה ל{category} במידה {size}, לכן הרכבנו לוק חדש.',
@@ -66,6 +70,7 @@ const he = {
   err: {
     INVALID_BUDGET: 'הזינו תקציב חיובי בשקלים.',
     EMPTY_CATEGORY: 'אין בקטלוג פריטים מסוג {category} למחלקה הזו.',
+    NO_SALE_ITEMS: 'אין פריטים במבצע מסוג {category}.',
     COLOR_NO_MATCH: 'אין {category} בצבעים שבחרתם ({colors}).',
     COLOR_AVOIDED: 'אין {category} אחרי שהוחרגו הצבעים: {colors}.',
     SIZE_UNAVAILABLE: 'אין {category} במלאי במידה {size}{inColors}.',
@@ -151,6 +156,9 @@ const en = {
   avoidHint: 'Tap ⊘ to keep a color out of every look. A color cannot be both liked and avoided.',
   fixUnavoid: 'Stop avoiding colors',
   colorMode: 'How to use colors',
+  saleOnly: 'Sale items only',
+  saving: 'Save {amount}',
+  fixSale: 'Allow items at any price',
   colorOnly: 'Only my colors',
   colorPrefer: 'Prefer, not required',
   occasion: 'Occasion (optional)',
@@ -180,6 +188,7 @@ const en = {
   reasons: {
     SIZE_OUT_OF_STOCK: 'sold out in size {size}',
     ITEM_REMOVED: 'removed from the catalog',
+    SALE_ENDED: 'no longer on sale',
     PRICE_INCREASE: 'price rose past the budget',
   },
   rebuilt: 'No suitable {category} in size {size} to swap in, so we built a new look.',
@@ -194,6 +203,7 @@ const en = {
   err: {
     INVALID_BUDGET: 'Enter a positive budget in shekels.',
     EMPTY_CATEGORY: 'The catalog has no {category} for this department.',
+    NO_SALE_ITEMS: 'No {category} on sale.',
     COLOR_NO_MATCH: 'No {category} in your colors ({colors}).',
     COLOR_AVOIDED: 'No {category} left once these colors are avoided: {colors}.',
     SIZE_UNAVAILABLE: 'No {category} in stock in size {size}{inColors}.',
@@ -280,6 +290,9 @@ const ar = {
   avoidHint: 'اضغط على ⊘ لاستبعاد لون من كل الإطلالات. لا يمكن أن يكون اللون مفضّلًا ومستبعدًا في الوقت نفسه.',
   fixUnavoid: 'إلغاء استبعاد الألوان',
   colorMode: 'طريقة استخدام الألوان',
+  saleOnly: 'القطع المخفّضة فقط',
+  saving: 'وفّر {amount}',
+  fixSale: 'السماح أيضًا بالقطع غير المخفّضة',
   colorOnly: 'ألواني فقط',
   colorPrefer: 'تفضيل وليس شرطًا',
   occasion: 'المناسبة (اختياري)',
@@ -309,6 +322,7 @@ const ar = {
   reasons: {
     SIZE_OUT_OF_STOCK: 'نفد المقاس {size}',
     ITEM_REMOVED: 'أُزيلت القطعة من الكتالوج',
+    SALE_ENDED: 'انتهى التخفيض على القطعة',
     PRICE_INCREASE: 'ارتفع السعر وتجاوز الميزانية',
   },
   rebuilt: 'لم نجد بديلًا مناسبًا لـ{category} بالمقاس {size}، فركّبنا إطلالة جديدة.',
@@ -323,6 +337,7 @@ const ar = {
   err: {
     INVALID_BUDGET: 'أدخل ميزانية موجبة بالشيكل.',
     EMPTY_CATEGORY: 'لا توجد في الكتالوج قطع من نوع {category} لهذا القسم.',
+    NO_SALE_ITEMS: 'لا توجد قطع مخفّضة من فئة {category}.',
     COLOR_NO_MATCH: 'لا توجد {category} بالألوان التي اخترتها ({colors}).',
     COLOR_AVOIDED: 'لم تتبقّ أي {category} بعد استبعاد الألوان التالية: {colors}.',
     SIZE_UNAVAILABLE: 'لا توجد {category} متوفرة بالمقاس {size}{inColors}.',

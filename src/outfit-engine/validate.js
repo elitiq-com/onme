@@ -27,6 +27,7 @@ export function validateCatalog(catalog) {
     if (!DEPARTMENTS.includes(i.department)) problems.push(`${at}: unknown department "${i.department}"`)
     if (!merchantIds.has(i.merchantId)) problems.push(`${at}: unknown merchantId "${i.merchantId}"`)
     if (!Number.isInteger(i.priceMinor) || i.priceMinor <= 0) problems.push(`${at}: priceMinor must be a positive integer (agorot)`)
+    if (i.originalPriceMinor != null && (!Number.isInteger(i.originalPriceMinor) || i.originalPriceMinor <= 0)) problems.push(`${at}: originalPriceMinor must be a positive integer (agorot) or null`)
     if (i.currency !== 'ILS') problems.push(`${at}: currency must be ILS`)
     if (!Array.isArray(i.colors) || !i.colors.length || i.colors.some((c) => !COLORS.includes(c)))
       problems.push(`${at}: colors must be a non-empty list from ${COLORS.join(', ')}`)

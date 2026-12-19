@@ -162,6 +162,7 @@ function systemNumber(s, systems) {
 export function toMinor(value) {
   if (value == null) return null
   if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null
+  if (/[-−]/.test(String(value))) return null
   const m = String(value).replace(/[^\d.,]/g, '').match(/^(\d+)(?:[.,](\d{1,2}))?$/)
   if (!m) return null
   const minor = Number(m[1]) * 100 + Number((m[2] || '0').padEnd(2, '0'))

@@ -1,6 +1,6 @@
 # ONME – outfit builder MVP
 
-Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
+Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. Select "Sale items only" to require a confirmed discount on every piece. Discounted cards show the original price and saving. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
 **Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
 
@@ -32,6 +32,8 @@ npm test           # Vitest, engine unit tests
 
 `test/feed-health.test.js` covers the store warnings (48 hours, 30%, exact boundaries) and `test/feed-alert.test.js` the alert issue (create or comment, only safe text).
 
+`test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
+
 ### Accessibility checks
 
 Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
@@ -49,11 +51,12 @@ Also check speech manually with VoiceOver in Safari, once per language. Enable k
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
 
 The nightly run opens a GitHub issue (label `feeds`) when it fails or a store's data is over 48 hours old or its item count drops by more than 30%; see "Alerts" in `docs/phase2-feeds.md`.
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
 ## Update the mock catalog
 
@@ -72,6 +75,7 @@ Item shape:
   "category": "shoes",            // top | bottom | shoes | outerwear | accessory | onepiece (dress or jumpsuit)
   "department": "men",            // men | women
   "merchantId": "urbano",         // must exist in "merchants"
+  "originalPriceMinor": 49990,    // optional original price in agorot
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
   "currency": "ILS",
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js
@@ -131,3 +135,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md` covers the manual gate check, result tables and sign-off

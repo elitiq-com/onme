@@ -146,7 +146,7 @@ const he = {
         sections: [
           { h: 'אין חשבון', p: ['ONME אינה דורשת הרשמה, שם, כתובת דוא״ל או סיסמה, ואין לה שרת שמקבל את הפרטים שלכם.'] },
           { h: 'מה נשמר ואיפה', p: ['המידות, מידות הגוף שהזנתם (אם הזנתם), העדפות התקציב והצבעים, ולוקים שמורים נשמרים רק בדפדפן שלכם (localStorage). הם לא נשלחים אלינו ולא לאף גורם אחר.', 'אפשר למחוק את הפרופיל בכל עת בחלון "המידות שלי" ← "מחיקת הפרופיל", או על ידי ניקוי נתוני האתר בדפדפן. פרופיל ילדים שומר רק את תווית המידה, בלי שם, גיל, תאריך לידה, תמונה או מידות גוף.'] },
-          { h: 'אין מעקב באפליקציה', p: ['האפליקציה אינה משתמשת בכלי ניתוח, בפרסום או בעוגיות מעקב, ואינה מבצעת בקשות רשת משלה בזמן השימוש.'] },
+          { h: 'אין מעקב באפליקציה', p: ['האפליקציה אינה משתמשת בכלי ניתוח, בפרסום או בעוגיות מעקב.', 'הדפדפן שלכם עשוי לטעון תמונות מוצרים ישירות מהחנות או מרשת השותפים שלה, גם בלי ללחוץ על קישור לחנות. השרת שמספק את התמונות מקבל את כתובת ה-IP שלכם ופרטים על הדפדפן שלכם.'] },
           { h: 'כשעוברים לחנות', p: ['לחיצה על קישור לחנות פותחת את אתר החנות או רשת השותפים שלה. אנחנו מוסיפים לקישור מזהה לחיצה אקראי, כדי שהרשת תוכל לשייך רכישה לקישור. המזהה אינו כולל מידות, מידות גוף או פרטים אישיים. מרגע שהגעתם לאתר החנות, חלה מדיניות הפרטיות של החנות ושל הרשת, והן עשויות להשתמש בעוגיות.'] },
           { h: 'אחסון האתר', p: ['האתר מוגש כקבצים סטטיים. שירות האחסון עשוי לתעד כתובת IP ופרטי בקשה בלוגים שלו, לפי מדיניות שלו.'] },
         ],
@@ -327,7 +327,7 @@ const en = {
         sections: [
           { h: 'No account', p: ['ONME asks for no sign-up, name, email address or password, and has no server that receives your details.'] },
           { h: 'What is stored, and where', p: ['Your sizes, any body measurements you enter, your budget and color preferences, and saved looks are stored only in your browser (localStorage). They are not sent to us or to anyone else.', 'You can delete the profile at any time under “My sizes” → “Delete profile”, or by clearing this site’s data in your browser. A child’s profile keeps only the size labels: no name, age, date of birth, photo or body measurements.'] },
-          { h: 'No tracking in the app', p: ['The app uses no analytics, advertising or tracking cookies, and makes no network requests of its own while you use it.'] },
+          { h: 'No tracking in the app', p: ['The app uses no analytics, advertising or tracking cookies.', 'Your browser may load product photos directly from a store or its affiliate network, even if you never click a store link. The server providing the photos receives your IP address and browser details.'] },
           { h: 'When you go to a store', p: ['A store link opens the store’s website or its affiliate network. We add a random click ID to the link so the network can match a purchase to the link. The ID contains no sizes, body measurements or personal details. Once you are on the store’s site, the privacy policy of that store and of the network applies, and they may use cookies.'] },
           { h: 'Site hosting', p: ['The site is served as static files. The hosting service may record IP addresses and request details in its own logs, under its own policy.'] },
         ],
@@ -509,7 +509,7 @@ const ar = {
         sections: [
           { h: 'لا حاجة إلى حساب', p: ['لا يتطلب استخدام ONME التسجيل أو إدخال اسم أو بريد إلكتروني أو كلمة مرور، ولا يوجد لدينا خادم يستقبل بياناتك.'] },
           { h: 'ما الذي نحفظه وأين؟', p: ['تُحفظ مقاساتك وأي قياسات للجسم تدخلها وميزانيتك وتفضيلات الألوان والإطلالات المحفوظة في متصفحك فقط (localStorage). لا تُرسل إلينا أو إلى أي جهة أخرى.', 'يمكنك حذف الملف الشخصي في أي وقت باختيار «مقاساتي» ثم «حذف الملف الشخصي»، أو بمسح بيانات الموقع في متصفحك. يقتصر ملف الطفل على تسميات المقاسات، ولا يشمل الاسم أو العمر أو تاريخ الميلاد أو الصورة أو قياسات الجسم.'] },
-          { h: 'لا تتبّع في التطبيق', p: ['لا يستخدم التطبيق أدوات تحليل أو ملفات تعريف ارتباط للإعلانات أو التتبّع، ولا يرسل طلبات عبر الشبكة من تلقاء نفسه أثناء استخدامك له.'] },
+          { h: 'لا تتبّع في التطبيق', p: ['لا يستخدم التطبيق أدوات تحليل أو ملفات تعريف ارتباط للإعلانات أو التتبّع.', 'قد يحمّل متصفحك صور المنتجات مباشرة من المتجر أو شبكة التسويق بالعمولة التابعة له، حتى لو لم تنقر على رابط المتجر. يتلقى الخادم الذي يوفّر الصور عنوان IP الخاص بك وتفاصيل عن متصفحك.'] },
           { h: 'عند الانتقال إلى متجر', p: ['يفتح الرابط موقع المتجر أو شبكة التسويق بالعمولة التابعة له. نضيف إلى الرابط معرّفًا عشوائيًا للنقرة حتى تتمكن الشبكة من ربط الشراء بالرابط. لا يتضمن المعرّف مقاسات أو قياسات للجسم أو بيانات شخصية. عند وصولك إلى موقع المتجر، تسري سياسات الخصوصية الخاصة بالمتجر والشبكة، وقد يستخدمان ملفات تعريف الارتباط.'] },
           { h: 'استضافة الموقع', p: ['يُقدّم الموقع على شكل ملفات ثابتة. قد تسجّل خدمة الاستضافة عناوين IP وتفاصيل الطلبات في سجلاتها وفق سياستها الخاصة.'] },
         ],

@@ -45,6 +45,17 @@ describe.each(Object.keys(LANGS))('legal pages (%s)', (lang) => {
     expect(html).toContain('a&amp;b')
   })
 
+  it('discloses third-party photo requests even without a store click', () => {
+    const privacy = textOf('privacy')
+    const disclosure = {
+      he: /תמונות מוצרים.*חנות או מרשת השותפים.*גם בלי ללחוץ.*כתובת ה-IP.*פרטים על הדפדפן/,
+      en: /product photos.*store or its affiliate network.*even if you never click.*IP address.*browser details/,
+      ar: /صور المنتجات.*المتجر أو شبكة التسويق بالعمولة.*حتى لو لم تنقر.*عنوان IP.*تفاصيل عن متصفحك/,
+    }
+    expect(privacy).toMatch(disclosure[lang])
+    expect(privacy).not.toMatch(/אינה מבצעת בקשות רשת|makes no network requests|لا يرسل طلبات عبر الشبكة/)
+  })
+
   it('covers what the issue asks the pages to say', () => {
     const he = lang === 'he'
     // terms: prices and stock as of the feed time, the purchase happens at the store

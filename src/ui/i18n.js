@@ -1,4 +1,4 @@
-// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D41, draft copy).
+// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D42, draft copy).
 // `name` is each language's own name, shown on its toggle button.
 export const LANGS = {
   he: { dir: 'rtl', locale: 'he-IL', name: 'עברית' },
@@ -288,7 +288,7 @@ const en = {
   profileSummary: '{dept} · {sizes}',
 }
 
-// DRAFT Arabic copy (D41): machine-written, pending native-speaker review. Do not present it as reviewed.
+// DRAFT Arabic copy (D42): machine-written, pending native-speaker review. Do not present it as reviewed.
 const ar = {
   appTag: 'إطلالتك ضمن ميزانيتك',
   mySizes: 'مقاساتي',

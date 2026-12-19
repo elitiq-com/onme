@@ -30,7 +30,7 @@ let started = false
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
-// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D41).
+// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D42).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
 // For HTML text: the English name inside RTL Arabic text is isolated so it keeps its own direction.
 const itemHtml = (i) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(itemName(i))}</bdi>` : esc(itemName(i)))

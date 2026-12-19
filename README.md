@@ -1,6 +1,6 @@
 # ONME – outfit builder MVP
 
-Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
+Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. Select "Sale items only" to require a confirmed discount on every piece. Discounted cards show the original price and saving. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
 **Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
 
@@ -68,6 +68,7 @@ Item shape:
   "category": "shoes",            // top | bottom | shoes | outerwear | accessory | onepiece (dress or jumpsuit)
   "department": "men",            // men | women
   "merchantId": "urbano",         // must exist in "merchants"
+  "originalPriceMinor": 49990,    // optional original price in agorot
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
   "currency": "ILS",
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js

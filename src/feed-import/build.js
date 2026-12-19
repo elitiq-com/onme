@@ -6,7 +6,7 @@ import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize
 /**
  * Adapter row shape (what every network adapter must return):
  * { variantId, groupId, name, brand, categoryText, genderText, colorText, sizeText,
- *   priceMinor, currency, inStock (true|false|null), stockQty (int|null),
+ *   priceMinor, originalPriceMinor, currency, inStock (true|false|null), stockQty (int|null),
  *   productUrl, deepLink, imageUrl, updatedAt (ISO|null) }
  */
 
@@ -66,6 +66,7 @@ export function buildItems(rows, source) {
           department,
           merchantId: source.merchant.id,
           prices: [],
+          originalPrices: [],
           currency: 'ILS',
           colors,
           fit: null,
@@ -81,15 +82,19 @@ export function buildItems(rows, source) {
       }
       g.sizes[size] = (g.sizes[size] || 0) + stock
       g.prices.push(r.priceMinor)
+      g.originalPrices.push(r.originalPriceMinor)
       if (r.updatedAt && (!g.checkedAt || r.updatedAt > g.checkedAt)) g.checkedAt = r.updatedAt
     }
     report.kept++
   }
 
-  const items = [...groups.values()].map(({ prices, ...g }) => {
+  const items = [...groups.values()].map(({ prices, originalPrices, ...g }) => {
     // One price per item: the highest variant price, so a look never costs more than shown.
     const priceMinor = Math.max(...prices)
-    return { ...g, priceMinor, priceVaries: Math.min(...prices) !== priceMinor }
+    // Use the lowest original price only when all variants have a valid one.
+    const originalPriceMinor = originalPrices.every((p) => Number.isInteger(p) && p > 0)
+      ? Math.min(...originalPrices) : null
+    return { ...g, priceMinor, originalPriceMinor, priceVaries: Math.min(...prices) !== priceMinor }
   })
   report.items = items.length
   return { items, report }

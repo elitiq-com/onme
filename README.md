@@ -26,7 +26,14 @@ npm run preview    # serves dist/ locally
 
 ```bash
 npm test           # Vitest, engine unit tests
+npm run looks:check  # release gate: 1,000 random outfit requests on the shipped catalog
 ```
+
+`npm run looks:check` (`scripts/check-looks.mjs`) runs 1,000 seeded random outfit requests against the catalog being deployed. It uses `catalog.feed.json` if it lists at least one department and the mock catalog otherwise. Requests vary the department, sizes or guest mode, budget, outfit mode, colors and color mode. Pass `--seed N` or `--n N` after `npm run looks:check --` to change the seed or request count.
+
+For every successful look and each alternative, the gate checks that the total including shipping matches the reported total and stays within budget, that each specified size is in stock, and that every item matches at least one selected color in "only" mode when colors are selected. Guest requests skip the size check. Individual requests may return no outfit. The gate exits with code 1 if any check fails or no request produces a look.
+
+CI runs the gate before every deploy, including the nightly one, so a failure keeps the last good site live. `test/check-looks.test.js` tests the checker itself.
 
 `test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows, image rights and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English. `test/ui-profile.test.js` covers what a kids profile may store and the size order in the profile form. Kids tests cover age labels, shoes, excluded baby and maternity rows, swaps and random budgets.
 
@@ -122,7 +129,7 @@ The build is plain static files with relative paths, so any static host works.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.
-- Mock and kids items always use tinted category silhouettes. Adult feed items use placeholders unless a person records `imageRights: "allowed"` for the store in `feeds/sources.json` and the feed provides an HTTPS photo (D41, `docs/phase2-feeds.md`).
+- Mock and kids items always use tinted category silhouettes. Adult feed items use placeholders unless a person records `imageRights: "allowed"` for the store in `feeds/sources.json` and the feed provides an HTTPS photo (D42, `docs/phase2-feeds.md`).
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).

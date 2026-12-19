@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "catalog:generate": "node scripts/generate-catalog.mjs",
     "catalog:validate": "node scripts/validate-catalog.mjs",
+    "looks:check": "node scripts/check-looks.mjs",
     "feeds:import": "node scripts/import-feeds.mjs",
     "feeds:sample": "node scripts/import-feeds.mjs --sample",
     "gate:sample": "node scripts/gate-sample.mjs",

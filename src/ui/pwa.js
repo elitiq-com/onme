@@ -1,4 +1,4 @@
-// Offline support helpers (D39). No DOM except in registerWorker, which only runs in production.
+// Offline support helpers (D42). No DOM except in registerWorker, which only runs in production.
 
 // The time the shown prices are from: the feed's oldest check (the safe bound), else the build date.
 export function pricesAsOf(catalog) {

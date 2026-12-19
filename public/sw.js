@@ -1,4 +1,4 @@
-// ONME service worker (D39). Hand-written, no library.
+// ONME service worker (D42). Hand-written, no library.
 // The build (scripts/sw-plugin.mjs) replaces the two placeholders below with the
 // precache list and a cache version, so a new deploy gets a new cache.
 // Every URL is resolved against the worker's scope, so it works under any sub-path.

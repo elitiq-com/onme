@@ -1,6 +1,6 @@
 # ONME – outfit builder MVP
 
-Pick a budget and colors (and, with the ⊘ button next to each color, colors to avoid); ONME puts together a complete 5-piece outfit in your saved sizes, within budget (shipping included). If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
+Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. Select "Sale items only" to require a confirmed discount on every piece. Discounted cards show the original price and saving. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
 **Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
 
@@ -28,8 +28,20 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category, department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors never appearing in any look, alternative or re-validated outfit, and explanations for exclusions affecting color and size matches), basic mode and "another look".
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
+
 `test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
+
+### Accessibility checks
+
+Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
+
+Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English, dismiss the initial dialog, switch languages and reopen My sizes.
+
+1. Check that VoiceOver reads the profile title, field groups and labels in the selected language. Tab and Shift+Tab should wrap inside the dialog. Escape should return to My sizes.
+2. Fill the example and save. Check the budget and color buttons. Each color should have a visible name, a spoken pressed state and a check mark when selected. Each ⊘ button should be read as "Avoid" plus the color with its pressed state, and an avoided color as "avoided".
+3. Choose red only and build a look. Listen for the error, allow other colors and review the total and items. Try another look, simulate sold out and reset. Listen for the swap explanation and check that focus stays visible.
+4. Save a look and open Saved. Remove it, check focus on Close and dismiss the dialog. Focus should return to Saved.
 
 ## Affiliate feeds (phase 2)
 
@@ -55,9 +67,10 @@ Item shape:
   "id": "m-shoes-01",
   "name": "Leather derby shoes",
   "nameHe": "נעלי דרבי מעור",
-  "category": "shoes",            // top | bottom | shoes | outerwear | accessory
+  "category": "shoes",            // top | bottom | shoes | outerwear | accessory | onepiece (dress or jumpsuit)
   "department": "men",            // men | women
   "merchantId": "urbano",         // must exist in "merchants"
+  "originalPriceMinor": 49990,    // optional original price in agorot
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
   "currency": "ILS",
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js
@@ -98,10 +111,10 @@ The build is plain static files with relative paths, so any static host works.
 
 ## Known limitations
 
-- Until a network account and feed secret exist, the site runs on the mock catalog (90 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
+- Until a network account and feed secret exist, the site runs on the mock catalog (96 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
 - Adults only (men / women). Kids and baby profiles from the prototype are deferred.
-- No dresses or jumpsuits replacing top + bottom yet.
+- A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it.
 - Images are tinted category silhouettes, not product photos.

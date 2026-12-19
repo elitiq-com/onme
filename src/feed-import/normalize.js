@@ -1,6 +1,7 @@
 // Maps free-text feed values onto ONME's fixed vocabularies.
 // Every function returns null when it is not sure: the importer then drops the
 // row and records why, instead of guessing (spec §03: no size conversion without a chart).
+import { ONE_PIECE } from '../outfit-engine/constants.js'
 
 // ───────────── colors ─────────────
 // Longest phrases first so "navy blue" wins over "blue", "off white" over "white".
@@ -41,7 +42,18 @@ export function normalizeColors(text) {
 
 // ───────────── categories ─────────────
 const W = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`, 'i')
-const EXCLUDE = W(['dress(es)?', 'jumpsuits?', 'playsuits?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+const EXCLUDE = W(['playsuits?', '(night|sleep)[ -]?dress(es)?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+// A dress or jumpsuit is one item that replaces top + bottom (decision D37). The singular "dress"
+// in front of another word of the same phrase only describes that word (dress shirt, dress shoes,
+// dress chinos, dress-up): it is no dress. A dress ends its phrase, or is followed by punctuation, a
+// spaced dash, a number or a joining word ("dress in satin", "dress with belt"). "Dresses" and
+// "jumpsuit(s)" are always the garment. A path separator (">") counts as the same phrase, so the
+// men's "Dress > Shirts" stays a shirt.
+const JOINERS = 'with|in|for|and|by|from|to|of|on|at'
+const ONE_PIECE_WORDS = new RegExp(
+  `(^|[^a-z])(dresses|jumpsuits?|dress(?!(\\s*>\\s*|\\s+|-)(?!(${JOINERS})(?![a-z]))[a-z]))(?![a-z])`,
+  'i',
+)
 const RULES = [
   ['bottom', W(['jeans', 'trousers?', 'pants', 'chinos?', 'shorts', 'skirts?', 'leggings', 'joggers?', 'cargos?', 'culottes'])],
   ['outerwear', W(['jackets?', 'coats?', 'blazers?', 'parkas?', 'puffers?', 'trench', 'gilets?', 'overcoats?', 'bombers?', 'anoraks?', 'windbreakers?'])],
@@ -53,6 +65,8 @@ const RULES = [
 function classify(text) {
   if (!text) return null
   if (EXCLUDE.test(text)) return 'excluded'
+  // Before the other garment words: in "shirt dress" or "jumper dress" the dress is the garment.
+  if (ONE_PIECE_WORDS.test(text)) return ONE_PIECE
   for (const [cat, re] of RULES) if (re.test(text)) return cat
   return null
 }
@@ -63,6 +77,9 @@ export function normalizeCategory(categoryText, name) {
   if (fromCat === 'excluded') return null
   const fromName = classify(name)
   if (fromName === 'excluded') return null
+  // A dress word that the other text contradicts (a "Tops" row named "Sweater dress", a
+  // "Dresses & Skirts" path with a skirt in it) is unclear: drop the row, never guess (D37).
+  if (fromCat && fromName && fromCat !== fromName && (fromCat === ONE_PIECE || fromName === ONE_PIECE)) return null
   return fromCat || fromName
 }
 
@@ -100,7 +117,7 @@ export function normalizeSize(text, category, opts = {}) {
   const s = raw.toLowerCase().replace(/\s+/g, ' ')
   if (category === 'accessory') return ONE.has(s) ? 'ONE' : null
   if (ONE.has(s)) return null // a one-size top or shoe cannot be matched to a profile
-  if (category === 'top' || category === 'outerwear') {
+  if (category === 'top' || category === 'outerwear' || category === ONE_PIECE) {
     const l = LETTER[s.replace(/^(size|uk|eu|us) /, '')]
     if (l) return l
     return systemNumber(s, ['uk', 'us', 'eu']) // e.g. "UK 10", "EU 48"
@@ -145,6 +162,7 @@ function systemNumber(s, systems) {
 export function toMinor(value) {
   if (value == null) return null
   if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null
+  if (/[-−]/.test(String(value))) return null
   const m = String(value).replace(/[^\d.,]/g, '').match(/^(\d+)(?:[.,](\d{1,2}))?$/)
   if (!m) return null
   const minor = Number(m[1]) * 100 + Number((m[2] || '0').padEnd(2, '0'))

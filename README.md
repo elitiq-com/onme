@@ -26,9 +26,18 @@ npm run preview    # serves dist/ locally
 
 ```bash
 npm test           # Vitest, engine unit tests
+npm run looks:check  # release gate: 1,000 random outfit requests on the shipped catalog
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), mixed EU and UK stock, missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
+`npm run looks:check` (`scripts/check-looks.mjs`) runs 1,000 seeded random outfit requests against the catalog being deployed. It uses `catalog.feed.json` if it lists at least one department and the mock catalog otherwise. Requests vary the department, sizes or guest mode, budget, outfit mode, colors and color mode. Pass `--seed N` or `--n N` after `npm run looks:check --` to change the seed or request count.
+
+For every successful look and each alternative, the gate checks that the total including shipping matches the reported total and stays within budget, that each specified size is in stock, and that every item matches at least one selected color in "only" mode when colors are selected. Guest requests skip the size check. Individual requests may return no outfit. The gate exits with code 1 if any check fails or no request produces a look.
+
+CI runs the gate before every deploy, including the nightly one, so a failure keeps the last good site live. `test/check-looks.test.js` tests the checker itself.
+
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), mixed EU and UK stock, missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew, English and Arabic. `test/ui-profile.test.js` covers what a kids profile may store and the size order in the profile form. Kids tests cover age labels, shoes, excluded baby and maternity rows, swaps and random budgets.
+
+Run `npm run test:kids` with Chromium at `/usr/bin/chromium` or set `CHROME_PATH`. It renders a synthetic feed outfit, checks for third-party requests and the visual order of Arabic kids size labels at 375px and 1280px, then likes the look, deletes the profile and checks storage after reload. Kids feed images use bundled placeholders and saved kids looks omit sizes.
 
 `test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
 
@@ -36,9 +45,9 @@ npm test           # Vitest, engine unit tests
 
 ### Accessibility checks
 
-Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
+Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew, English and Arabic at 320 CSS pixels and budget correction as a desktop guest.
 
-Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English, dismiss the initial dialog, switch languages and reopen My sizes.
+Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English or Arabic, dismiss the initial dialog, switch languages and reopen My sizes.
 
 1. Check that VoiceOver reads the profile title, field groups and labels in the selected language. Tab and Shift+Tab should wrap inside the dialog. Escape should return to My sizes.
 2. Fill the example and save. Check the budget and color buttons. Each color should have a visible name, a spoken pressed state and a check mark when selected. Each ⊘ button should be read as "Avoid" plus the color with its pressed state, and an avoided color as "avoided".
@@ -71,7 +80,7 @@ Item shape:
   "name": "Leather derby shoes",
   "nameHe": "נעלי דרבי מעור",
   "category": "shoes",            // top | bottom | shoes | outerwear | accessory | onepiece (dress or jumpsuit)
-  "department": "men",            // men | women
+  "department": "men",            // men | women | kids
   "merchantId": "urbano",         // must exist in "merchants"
   "originalPriceMinor": 49990,    // optional original price in agorot
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
@@ -79,7 +88,7 @@ Item shape:
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js
   "fit": null,                    // slim | regular | relaxed | null
   "styles": ["business", "evening"],
-  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }
+  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }; kids: { "5-6Y": 4 }, shoes EU 24–38
   "image": "images/placeholders/shoes.svg",
   "sourceUrl": "https://example.com/urbano/p/m-shoes-01"
 }
@@ -114,14 +123,14 @@ The build is plain static files with relative paths, so any static host works.
 
 ## Known limitations
 
-- Until a network account and feed secret exist, the site runs on the mock catalog (96 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
+- Until a network account and feed secret exist, the site runs on the mock catalog (126 items: 96 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
-- Adults only (men / women). Kids and baby profiles from the prototype are deferred.
+- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D40). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
-- One profile per browser; no sync between devices. Clearing browser data deletes it.
+- One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.
 - Images are tinted category silhouettes, not product photos.
-- Hebrew and English only; Arabic is planned.
+- Hebrew, English and Arabic (RTL) are offered. The Arabic copy is a draft written without a native speaker and still needs a native-speaker review (D42). Items have only English and Hebrew names, so Arabic shows the English item name.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).
 

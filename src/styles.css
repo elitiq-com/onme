@@ -20,7 +20,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Arial, 'Noto Sans Hebrew', sans-serif;
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Arial, 'Noto Sans Hebrew', 'Noto Sans Arabic', sans-serif;
 }
 button, select, input { font: inherit; color: inherit; }
 button {
@@ -43,6 +43,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 a { color: inherit; }
 small, .muted { color: var(--muted); }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
+[hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* header */
@@ -54,7 +55,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .logo { font: 800 30px/1 Arial, sans-serif; letter-spacing: -2px; direction: ltr; }
 .logo span { color: #8ca835; }
 .top nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.langs { display: inline-flex; gap: 4px; }
+.lang-btn[aria-pressed=true] { background: var(--dark); color: #fff; border-color: var(--dark); }
 .profile-chip { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.profile-chip bdi { white-space: nowrap; }
 
 /* layout */
 main { max-width: 1240px; margin: auto; padding: 18px var(--pad) 40px; }

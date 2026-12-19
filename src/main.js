@@ -2,22 +2,23 @@ import './styles.css'
 import { catalog } from './data/index.js'
 import { clickId, trackedLink } from './ui/links.js'
 import { groupByStore } from './ui/store-groups.js'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, DEPARTMENTS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
-import { load, save, clearProfile } from './ui/storage.js'
+import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
+import { compareSizes } from './ui/sizes.js'
 import { savedLabels, sizeSystem } from './outfit-engine/sizes.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
   brown: '#7a5642', olive: '#76764f', green: '#3f7d55', burgundy: '#7d2c3c', pink: '#ecbccb', red: '#c23a32',
 }
-const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
 const BODY_FIELDS = ['height', 'weight', 'chest', 'waist', 'hips', 'inseam', 'foot']
 const merchantsById = Object.fromEntries(catalog.merchants.map((m) => [m.id, m]))
 const isFeed = catalog.source === 'affiliate-feed' || catalog.source === 'sample-feed'
 const deptOk = (d) => catalog.departments.includes(d)
 
 const state = load()
+if (!LANGS[state.lang]) state.lang = 'he'
 let t = makeT(state.lang)
 let current = null // outfit on screen
 let ranked = []
@@ -30,8 +31,12 @@ let started = false
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
+// Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D42).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
-const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'he' ? ', ' : ', ')
+// Keep English names and catalog sizes in reading order within Arabic text.
+const catalogHtml = (value) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(value)}</bdi>` : esc(value))
+const itemHtml = (i) => catalogHtml(itemName(i))
+const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'ar' ? '، ' : ', ')
 const catName = (c) => t(`categories.${c}`)
 
 // ───────────────────────── engine input ─────────────────────────
@@ -96,7 +101,9 @@ function renderShell() {
       <nav aria-label="ONME">
         <button type="button" id="btnSizes">${esc(t('mySizes'))}</button>
         <button type="button" id="btnSaved">♡ ${esc(t('saved'))} <span id="savedCount"></span></button>
-        <button type="button" id="btnLang" lang="${state.lang === 'he' ? 'en' : 'he'}">${esc(t('langSwitch'))}</button>
+        <span class="langs" role="group" aria-label="Language / שפה / اللغة">
+          ${Object.entries(LANGS).map(([code, l]) => `<button type="button" class="lang-btn" data-lang="${code}" lang="${code}" aria-pressed="${code === state.lang}">${esc(l.name)}</button>`).join('')}
+        </span>
       </nav>
     </header>
     <main>
@@ -115,8 +122,8 @@ function renderShell() {
           <div class="field">
             <span class="label" id="lblMode">${esc(t('look'))}</span>
             <div class="seg" role="group" aria-labelledby="lblMode">
-              <button type="button" data-mode="full">${esc(t('modeFull'))}</button>
-              <button type="button" data-mode="basic">${esc(t('modeBasic'))}</button>
+              <button type="button" data-mode="full">${esc(t('modeFull', { n: t.number(5) }))}</button>
+              <button type="button" data-mode="basic">${esc(t('modeBasic', { n: t.number(3) }))}</button>
             </div>
           </div>
 
@@ -177,13 +184,15 @@ function renderShell() {
 function wireShell() {
   $('#btnSizes').onclick = openProfile
   $('#btnSaved').onclick = openSaved
-  $('#btnLang').onclick = () => {
-    state.lang = state.lang === 'he' ? 'en' : 'he'
-    t = makeT(state.lang)
-    save(state)
-    renderShell()
-    $('#btnLang').focus()
-  }
+  for (const b of document.querySelectorAll('[data-lang]'))
+    b.onclick = () => {
+      if (b.dataset.lang === state.lang) return
+      state.lang = b.dataset.lang
+      t = makeT(state.lang)
+      save(state)
+      renderShell()
+      $(`[data-lang="${state.lang}"]`).focus()
+    }
   const budget = $('#budget')
   budget.oninput = () => {
     state.prefs.budget = budget.value === '' ? '' : Number(budget.value)
@@ -257,7 +266,7 @@ function syncPrefs() {
   }
   for (const b of document.querySelectorAll('[data-avoid]')) b.setAttribute('aria-pressed', String(state.prefs.avoidColors.includes(b.dataset.avoid)))
   $('#saleOnly').checked = state.prefs.saleOnly === true
-  $('#savedCount').textContent = state.saved.length ? `(${state.saved.length})` : ''
+  $('#savedCount').textContent = state.saved.length ? `(${t.number(state.saved.length)})` : ''
 }
 
 function renderProfileChip() {
@@ -265,7 +274,7 @@ function renderProfileChip() {
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
   const sizes = SIZED_CATEGORIES.flatMap((c) => savedLabels(p.sizes?.[c]))
-  el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
+  el.innerHTML = t('profileSummary', { dept: esc(t(p.department)), sizes: sizes.length ? sizes.map(catalogHtml).join(' · ') : esc(t('guest')) })
 }
 
 // ───────────────────────── result ─────────────────────────
@@ -288,6 +297,8 @@ function pic(item) {
 }
 
 function renderResult(focusResult = false) {
+  // A previous save confirmation can cover the focused action after a swap.
+  document.querySelectorAll('.toast').forEach((el) => el.remove())
   const el = $('#result')
   const sticky = $('#sticky')
   const active = document.activeElement
@@ -341,11 +352,11 @@ function drawResult(el, sticky) {
   const why = []
   if (o.colorsCovered.length) why.push(t('whyColors', { list: colorList(o.colorsCovered) }))
   if (o.colorsMissing.length) why.push(t('whyMissing', { list: colorList(o.colorsMissing) }))
-  why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: o.stores.length }))
+  why.push(o.stores.length === 1 ? t('whyOneStore') : t('whyStores', { n: t.number(o.stores.length) }))
   // Name the pieces without a saved size: a profile can lack just one (for example the dress size).
   const unverified = o.items.filter((x) => !x.sizeVerified)
-  if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(', ') }))
-  why.push(t('whyScore', { score: Math.round(o.score) }))
+  if (unverified.length) why.push(t('whyUnverified', { list: unverified.map((x) => catName(x.category)).join(state.lang === 'ar' ? '، ' : ', ') }))
+  why.push(t('whyScore', { score: t.number(Math.round(o.score)), max: t.number(100) }))
   const shoe = o.items.find((x) => x.category === 'shoes')
   const groups = groupByStore(o, merchantsById, { isFeed })
   const renderGroup = (g, gi) => {
@@ -363,15 +374,15 @@ function drawResult(el, sticky) {
   }
   const renderItem = ({ item, size, sizeVerified, category }, href) => {
     const saving = savingOf(item)
-    const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+    const sz = size === 'ONE' ? esc(t('oneSize')) : `${esc(t('size'))} ${catalogHtml(size)}`
     return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
             <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
             <div class="body">
               <div class="cat">${esc(catName(category))}</div>
-              <div class="name" id="item-${category}">${esc(itemName(item))}</div>
+              <div class="name" id="item-${category}">${itemHtml(item)}</div>
               <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
               <div class="row">
-                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                ${sizeVerified ? `<span class="badge">${sz}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
                 <b>${money(item.priceMinor)}</b>
               </div>
               ${saving > 0 ? `<small><span class="visually-hidden">${esc(t('originalPrice'))} </span><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
@@ -383,26 +394,24 @@ function drawResult(el, sticky) {
 
   el.innerHTML = `
     <div class="result-head">
-      <h2 id="resultTitle" tabindex="-1">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('pieces'))}</h2>
+      <h2 id="resultTitle" tabindex="-1">${esc(t('resultTitle'))} · ${t.number(o.items.length)} ${esc(t('pieces'))}</h2>
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
-    ${o.items.some((x) => x.category === ONE_PIECE) ? `<p class="datanote">${esc(t('onePieceNote', { n: o.items.length, m: o.items.length + 1 }))}</p>` : ''}
-    ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale')) : ''}</p>` : ''}
+    ${o.items.some((x) => x.category === ONE_PIECE) ? `<p class="datanote">${esc(t('onePieceNote', { n: t.number(o.items.length), m: t.number(o.items.length + 1) }))}</p>` : ''}
+    ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale', { hours: t.number(48) })) : ''}</p>` : ''}
     ${notice?.type === 'rebuilt' ? `<div class="notice">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
       o.swaps.length
         ? `<div class="notice"><b>⇄ ${esc(t('swapTitle'))}</b><ul>${o.swaps
             .map(
               (s) =>
-                `<li>${esc(catName(s.category))}: ${esc(
-                  t('swapLine', { from: itemName(s.from), to: itemName(s.to), reason: t(`reasons.${s.reason}`, { size: s.size ?? '' }) }),
-                )}</li>`,
+                `<li>${esc(catName(s.category))}: ${t('swapLine', { from: itemHtml(s.from), to: itemHtml(s.to), reason: esc(t(`reasons.${s.reason}`, { size: s.size ?? '' })) })}</li>`,
             )
             .join('')}</ul></div>`
         : ''
     }
-    <p class="datanote orders" id="ordersNote">${esc(groups.length === 1 ? t('ordersOne') : t('ordersMany', { n: groups.length }))}</p>
+    <p class="datanote orders" id="ordersNote">${esc(groups.length === 1 ? t('ordersOne') : t('ordersMany', { n: t.number(groups.length) }))}</p>
     ${groups.map(renderGroup).join('')}
     <div class="summary" role="group" aria-label="${esc(t('total'))}">
       <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
@@ -461,7 +470,7 @@ function renderError(el) {
   if (e.code === 'SIZE_UNAVAILABLE' && Object.keys(stockOverride).length) fixes.push(`<button type="button" data-fix="reset">${esc(t('resetStock'))}</button>`)
   let basicNote = ''
   if (e.code === 'BUDGET_TOO_LOW' && e.basicCheapestMinor != null) {
-    if (e.basicFits) fixes.push(`<button type="button" class="primary" data-fix="basic">${esc(t('fixBasic', { price: money(e.basicCheapestMinor) }))}</button>`)
+    if (e.basicFits) fixes.push(`<button type="button" class="primary" data-fix="basic">${esc(t('fixBasic', { n: t.number(3), price: money(e.basicCheapestMinor) }))}</button>`)
     else basicNote = `<p style="margin:8px 0 0">${esc(t('fixBasicNo', { price: money(e.basicCheapestMinor) }))}</p>`
   }
   el.innerHTML = `
@@ -504,7 +513,7 @@ function act(a) {
     state.saved.unshift({
       savedAt: new Date().toISOString(),
       itemIds: ids,
-      sizes: current.items.map((x) => x.size),
+      sizes: state.profile?.department === 'kids' ? [] : current.items.map((x) => x.size),
       totalMinor: current.totalMinor,
       budgetMinor: engineInput().prefs.budgetMinor,
     })
@@ -586,10 +595,7 @@ function openDialog(html, onReady) {
 function sizesFor(dept, category) {
   const set = new Set()
   for (const i of catalog.items) if (i.department === dept && i.category === category) Object.keys(i.sizes).forEach((s) => set.add(s))
-  return [...set].sort((a, b) => {
-    if (SIZE_ORDER.includes(a) && SIZE_ORDER.includes(b)) return SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)
-    return a.localeCompare(b, undefined, { numeric: true })
-  })
+  return [...set].sort(compareSizes)
 }
 
 function openProfile() {
@@ -608,17 +614,18 @@ function openProfile() {
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
       <p class="muted" style="margin:0">${esc(t('profileIntro'))}</p>
       <fieldset><legend>${esc(t('dept'))}</legend><div class="radio-row">
-        ${['men', 'women'].map((d) => `<label title="${deptOk(d) ? '' : esc(t('deptUnavailable'))}"><input type="radio" name="department" value="${d}" ${p.department === d && deptOk(d) ? 'checked' : ''} ${deptOk(d) ? '' : 'disabled'}> ${esc(t(d))}${deptOk(d) ? '' : ` <small>· ${esc(t('deptUnavailable'))}</small>`}</label>`).join('')}
-      </div></fieldset>
+        ${DEPARTMENTS.map((d) => `<label title="${deptOk(d) ? '' : esc(t('deptUnavailable'))}"><input type="radio" name="department" value="${d}" ${p.department === d && deptOk(d) ? 'checked' : ''} ${deptOk(d) ? '' : 'disabled'}> ${esc(t(d))}${deptOk(d) ? '' : ` <small>· ${esc(t('deptUnavailable'))}</small>`}</label>`).join('')}
+      </div>
+      <p class="muted" id="kidsNote" style="margin:8px 0 0" ${p.department === 'kids' ? '' : 'hidden'}>${esc(t('kidsNote', { min: t.number(2), max: t.number(14) }))}</p></fieldset>
       <fieldset><legend>${esc(t('sizesTitle'))}</legend>
         <div class="grid2" id="sizeGrid">${sizesBlock(p.department, p.sizes)}</div>
-        <div class="grid2" style="margin-top:10px"><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
+        <div class="grid2" style="margin-top:10px" data-adult ${p.department === 'kids' ? 'hidden' : ''}><label>${esc(t('fit'))}<select name="fit"><option value="">${esc(t('fitAny'))}</option>${FITS.map(
           (f) => `<option value="${f}" ${p.fit === f ? 'selected' : ''}>${esc(t(`fits.${f}`))}</option>`,
         ).join('')}</select></label></div>
         <button type="button" class="ghost" id="btnExample" style="margin-top:10px">${esc(t('example'))}</button>
         <small id="exampleNote" role="status"></small>
       </fieldset>
-      <fieldset><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
+      <fieldset data-adult ${p.department === 'kids' ? 'hidden' : ''}><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
         ${BODY_FIELDS.map((f) => `<label>${esc(t(`body.${f}`))}<input type="number" inputmode="decimal" name="body_${f}" min="1" max="400" step="0.1" value="${esc(p.body?.[f] ?? '')}"></label>`).join('')}
       </div></fieldset>
       <div class="dlg-actions">
@@ -628,18 +635,28 @@ function openProfile() {
     </form>`,
     () => {
       const form = $('#profileForm')
+      // Kids profiles (D40) hold size labels only: fit and body measurements are not asked for.
+      const showDept = (dept) => {
+        $('#kidsNote').hidden = dept !== 'kids'
+        for (const el of form.querySelectorAll('[data-adult]')) el.hidden = dept === 'kids'
+        for (const control of form.querySelectorAll('[data-adult] input, [data-adult] select')) control.disabled = dept === 'kids'
+      }
+      showDept(p.department)
       form.onchange = (e) => {
-        if (e.target.name === 'department') $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+        if (e.target.name !== 'department') return
+        $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})
+        showDept(e.target.value)
       }
       $('#btnExample').onclick = () => {
         form.department.value = 'men'
         $('#sizeGrid').innerHTML = sizesBlock('men', { top: 'XL', bottom: '46', outerwear: 'XXL', shoes: '44' })
+        showDept('men')
         $('#exampleNote').textContent = t('exampleNote')
       }
       form.onsubmit = (e) => {
         e.preventDefault()
         const d = new FormData(form)
-        state.profile = {
+        state.profile = minimiseProfile({
           department: d.get('department') || catalog.departments[0],
           sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, Object.fromEntries(
             d.getAll(`size_${c}`).filter(Boolean).map((label) => [sizeSystem(label), label]),
@@ -647,19 +664,19 @@ function openProfile() {
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),
-        }
+        })
         afterProfile()
       }
       const skip = $('#btnSkip')
       if (skip)
         skip.onclick = () => {
-          state.profile = { department: new FormData(form).get('department') || catalog.departments[0], sizes: {}, fit: '', body: {}, skipped: true }
+          state.profile = minimiseProfile({ department: new FormData(form).get('department') || catalog.departments[0], sizes: {}, fit: '', body: {}, skipped: true })
           afterProfile()
         }
       const clr = $('#btnClear')
       if (clr)
         clr.onclick = () => {
-          clearProfile(state)
+          clearProfile(state, catalog.items)
           dlg.close()
           renderProfileChip()
           started = false
@@ -690,8 +707,8 @@ function openSaved() {
           <span>${esc(t('savedThen'))}: <b>${money(s.totalMinor)}</b> · ${esc(t('savedNow'))}: <b>${now == null ? '—' : money(now)}</b></span>
           <small>${esc(new Date(s.savedAt).toLocaleDateString(LANGS[state.lang].locale))}</small>
         </div>
-        <div class="mini">${items.map((i, k) => `<span>${esc(itemName(i))}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
-        <button type="button" data-remove="${idx}" aria-label="${esc(t('removeLook', { n: idx + 1 }))}">${esc(t('remove'))}</button>
+        <div class="mini">${items.map((i, k) => `<span>${itemHtml(i)}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
+        <button type="button" data-remove="${idx}" aria-label="${esc(t('removeLook', { n: t.number(idx + 1) }))}">${esc(t('remove'))}</button>
       </div>`
     })
     .join('')

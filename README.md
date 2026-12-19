@@ -30,6 +30,8 @@ npm test           # Vitest, engine unit tests
 
 `test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), mixed EU and UK stock, missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
 
+`test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
+
 ### Accessibility checks
 
 Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
@@ -47,9 +49,10 @@ Also check speech manually with VoiceOver in Safari, once per language. Enable k
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
 ## Update the mock catalog
 
@@ -128,3 +131,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md` covers the manual gate check, result tables and sign-off

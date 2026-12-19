@@ -86,7 +86,7 @@ export function normalizeCategory(categoryText, name) {
 // ───────────── departments ─────────────
 const WORDS = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`)
 // Whole words only, so "Boyfriend jeans" or "Girlfriend tee" stay adult items.
-const BABY = WORDS(['baby', 'babies', 'babys', 'infants?', 'newborns?', 'maternity'])
+const BABY = WORDS(['baby', 'babies', 'babys', 'infants?', 'newborns?', 'maternity', '(baby|infant|newborn|maternity)(wear|clothes|clothing)'])
 const KIDS = WORDS(['kids?', 'kidswear', 'child', 'children', 'childrens', 'childrenswear', 'boys?', 'girls?', 'juniors?', 'teens?', 'teenagers?', 'toddlers?'])
 const TODDLER = WORDS(['toddlers?'])
 

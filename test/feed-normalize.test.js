@@ -138,6 +138,8 @@ describe('departments', () => {
     expect(normalizeDepartments('Unisex Newborn')).toBeNull()
     expect(normalizeDepartments('Unisex Infant')).toBeNull()
     expect(normalizeDepartments('Baby')).toBeNull()
+    for (const section of ['Babywear', 'Infantwear', 'NewbornClothing', 'Maternitywear', 'MaternityClothes'])
+      expect(normalizeDepartments('Unisex', section + ' > Hats', 'Cotton cap'), section).toBeNull()
     expect(normalizeDepartments('', 'Baby > Girls > Tops')).toBeNull()
   })
   it('matches whole words, so "Boyfriend jeans" and "Girlfriend tee" stay adult', () => {

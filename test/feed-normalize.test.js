@@ -121,7 +121,7 @@ describe('departments', () => {
     expect(normalizeDepartments('', 'Womens shoes')).toEqual(['women']) // "women" must not read as "men"
     expect(normalizeDepartments('', 'Accessories')).toBeNull()
   })
-  it('maps kid, child, boy, girl, junior, teen and Impact AgeGroup Kids / Toddler to one kids department (D38)', () => {
+  it('maps kid, child, boy, girl, junior, teen and Impact AgeGroup Kids / Toddler to one kids department (D39)', () => {
     expect(normalizeDepartments('kids')).toEqual(['kids'])
     expect(normalizeDepartments('Boys')).toEqual(['kids'])
     expect(normalizeDepartments('Girls')).toEqual(['kids'])
@@ -182,7 +182,7 @@ describe('sizes (no conversion between systems)', () => {
   })
 })
 
-describe('kids sizes (D38: age labels, EU kids shoes, never converted)', () => {
+describe('kids sizes (D39: age labels, EU kids shoes, never converted)', () => {
   const kids = { kids: true }
   it.each([
     ['Age 3-4', 'top', kids, '3-4Y'],

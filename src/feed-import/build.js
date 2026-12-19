@@ -48,7 +48,7 @@ export function buildItems(rows, source) {
     const colors = normalizeColors(r.colorText) || normalizeColors(r.name)
     if (!colors) { drop(DROP.COLOR); continue }
     const kids = depts.includes('kids')
-    // Kids means about 2–14 (D38): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
+    // Kids means about 2–14 (D39): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
     if (kids && isBabySize(r.sizeText, category, { toddler: isToddler(r.genderText, r.categoryText, r.name) })) { drop(DROP.DEPARTMENT); continue }
     const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem, kids })
     if (!size) { drop(DROP.SIZE); continue }

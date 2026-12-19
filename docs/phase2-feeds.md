@@ -51,7 +51,7 @@ Every run prints a report like this (sample feeds shown):
 | currency is not ILS | Only shekel prices are used. There is no FX guessing; a currency feed needs a separate decision. |
 | missing or invalid price | Never treated as 0. |
 | category not used | Swimwear, underwear, socks, nightwear (also "night dress" and "sleep dress"), playsuits, bodysuits, gift cards, beauty, or not recognised. A dress word that contradicts the rest of the row's text (a "Tops" row named "Sweater dress") is dropped too (decision D37). "Dress" followed by another word ("Dress chinos") describes that word: the row is read as that garment or, when the word is unknown, dropped. |
-| not a men, women or kids (2+) item | Baby (newborn, infant, sizes in months, EU shoes below 24), toddler rows whose size does not show 2Y or older, maternity, or no department found (D38). Unisex goes to both adult departments; kids is one department. |
+| not a men, women or kids (2+) item | Baby (newborn, infant, sizes in months, EU shoes below 24), toddler rows whose size does not show 2Y or older, maternity, or no department found (D39). Unisex goes to both adult departments; kids is one department. |
 | color not recognised | Not in the 12-color list. Extend `COLOR_WORDS` in `normalize.js`. |
 | size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set, or a bare "10" for a dress (UK, US and EU cannot be told apart). |
 | stock status unknown | No `in_stock` and no `stock_quantity`. Spec §08: "unknown" is never shown as available. |
@@ -102,7 +102,7 @@ Checked against the networks' own pages on 2026-12-18. Each field is read from t
 |---|---|---|
 | name | `product_name` | |
 | category | `merchant_category`, then `merchant_product_category_path`, `category_name` | `category_name` is only filled in UK/US/CA/IE |
-| department | `suitable_for` | Male / Female / Unisex → men / women; Boys / Girls / Kids → kids (D38). Baby and Maternity are dropped |
+| department | `suitable_for` | Male / Female / Unisex → men / women; Boys / Girls / Kids → kids (D39). Baby and Maternity are dropped |
 | color | `colour` | British spelling |
 | size | `size` | Fashion column. Examples in Awin's docs: `ONE`, `11 (45)`, `O/S`, `8-10`. Kids age labels (`Age 3-4`, `3-4 Years`, `3-4 yrs`) become `3-4Y` |
 | price | `search_price` (fallback `store_price`) | |
@@ -129,7 +129,7 @@ Sources: Awin "Feed Column Descriptions" (PDF linked from the publisher guide); 
 | name | `Name` | |
 | group (sizes) | `ItemGroupId`, then `ParentSku` | |
 | category | `Category`, `SubCategory`, `OriginalFormatCategory` | |
-| department | `Gender` + `AgeGroup` | Male / Female / Unisex. AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn / Infant are dropped (D38) |
+| department | `Gender` + `AgeGroup` | Male / Female / Unisex. AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn / Infant are dropped (D39) |
 | color | `Colors` (array) | |
 | size | `Size` | |
 | price | `CurrentPrice` (fallback `OriginalPrice`) + `Currency` | |

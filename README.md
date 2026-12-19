@@ -32,6 +32,17 @@ npm test           # Vitest, engine unit tests
 
 Run `npm run test:kids` with Chromium at `/usr/bin/chromium` or set `CHROME_PATH`. It renders a synthetic feed outfit, checks for third-party requests, then likes the look, deletes the profile and checks storage after reload. Kids feed images use bundled placeholders and saved kids looks omit sizes.
 
+### Accessibility checks
+
+Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
+
+Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English, dismiss the initial dialog, switch languages and reopen My sizes.
+
+1. Check that VoiceOver reads the profile title, field groups and labels in the selected language. Tab and Shift+Tab should wrap inside the dialog. Escape should return to My sizes.
+2. Fill the example and save. Check the budget and color buttons. Each color should have a visible name, a spoken pressed state and a check mark when selected. Each ⊘ button should be read as "Avoid" plus the color with its pressed state, and an avoided color as "avoided".
+3. Choose red only and build a look. Listen for the error, allow other colors and review the total and items. Try another look, simulate sold out and reset. Listen for the swap explanation and check that focus stays visible.
+4. Save a look and open Saved. Remove it, check focus on Close and dismiss the dialog. Focus should return to Saved.
+
 ## Affiliate feeds (phase 2)
 
 ```bash
@@ -101,7 +112,7 @@ The build is plain static files with relative paths, so any static host works.
 
 - Until a network account and feed secret exist, the site runs on the mock catalog (126 items: 96 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
-- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D38). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
+- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D39). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.

@@ -37,7 +37,7 @@ export function load() {
 }
 
 /**
- * Data minimisation for children (D38): a kids profile keeps only the department and the size
+ * Data minimisation for children (D39): a kids profile keeps only the department and the size
  * labels. No fit, body measurements, name, age or birth date is stored for a child.
  */
 export function minimiseProfile(profile) {

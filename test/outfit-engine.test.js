@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, scoreOutfit, validateCatalog, MODES, COLORS } from '../src/outfit-engine/index.js'
+import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, scoreOutfit, validateCatalog, MODES, COLORS, DEPARTMENTS, CATEGORIES } from '../src/outfit-engine/index.js'
 import realCatalog from '../src/data/catalog.json'
 import { smallCatalog, dressCatalog, dressProfile, profile, prefs, ids, item, merchants } from './fixtures.js'
 
@@ -269,6 +269,64 @@ describe('color filtering', () => {
     const o = ok(buildOutfit({ catalog: smallCatalog(), profile, prefs: prefs({ colors: ['black', 'red'], colorMode: 'prefer' }) }))
     expect(o.colorsCovered).toEqual(['black'])
     expect(o.colorsMissing).toEqual(['red'])
+  })
+})
+
+describe('kids department (D40)', () => {
+  const kidsProfile = { department: 'kids', sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '5-6Y', shoes: '30' } }
+
+  it('builds a full kids look in the exact age sizes and swaps the white sneakers sold out in 30', () => {
+    const r = buildOutfit({ catalog: realCatalog, profile: kidsProfile, prefs: { budgetMinor: 80000, colors: ['white'], colorMode: 'prefer', mode: 'full' } })
+    const o = ok(r)
+    expect(o.items).toHaveLength(5)
+    for (const x of o.items) {
+      expect(x.item.department).toBe('kids')
+      expect(x.size).toBe(x.category === 'accessory' ? 'ONE' : kidsProfile.sizes[x.category])
+      expect(x.item.sizes[x.size]).toBeGreaterThan(0)
+    }
+    expect(o.swaps).toEqual([expect.objectContaining({ category: 'shoes', size: '30', reason: 'SIZE_OUT_OF_STOCK', from: expect.objectContaining({ id: 'k-shoes-01' }) })])
+    expect(o.totalMinor).toBeLessThanOrEqual(80000)
+  })
+
+  it('rebuilds every slot when the department changes, including shared shoe sizes and accessories', () => {
+    const input = { catalog: realCatalog, prefs: { budgetMinor: 200000, colors: [], mode: 'full' } }
+    const adult = ok(buildOutfit({ ...input, profile: { department: 'women', sizes: { shoes: '38' } } }))
+    const result = revalidateOutfit({ ...input, profile: { department: 'kids', sizes: { shoes: '38' } } }, adult)
+    expect(result.rebuilt).toBe(true)
+    for (const { item } of ok(result).items) expect(item.department).toBe('kids')
+  })
+
+  it('never offers an adult item to a kids profile, or a kids item to an adult one', () => {
+    const kids = buildOutfit({ catalog: realCatalog, profile: { department: 'kids' }, prefs: { budgetMinor: 200000, colors: [], mode: 'full' } })
+    for (const o of ok(kids) && kids.ranked) for (const x of o.items) expect(x.item.department).toBe('kids')
+    const men = buildOutfit({ catalog: realCatalog, profile: { department: 'men' }, prefs: { budgetMinor: 200000, colors: [], mode: 'full' } })
+    for (const o of ok(men) && men.ranked) for (const x of o.items) expect(x.item.department).toBe('men')
+  })
+
+  it('never exceeds the budget across random kids requests on the real catalog', () => {
+    let seed = 27
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+    const ages = ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y']
+    const colors = ['black', 'white', 'grey', 'navy', 'blue', 'red', 'green', 'pink']
+    let found = 0
+    for (let k = 0; k < 60; k++) {
+      const age = ages[Math.floor(rnd() * ages.length)]
+      const shoes = String(24 + Math.floor(rnd() * 15))
+      const budgetMinor = 15000 + Math.floor(rnd() * 60000)
+      const pick = colors.filter(() => rnd() < 0.3)
+      const r = buildOutfit({
+        catalog: realCatalog,
+        profile: { department: 'kids', sizes: { top: age, bottom: age, outerwear: age, shoes } },
+        prefs: { budgetMinor, colors: pick, colorMode: rnd() < 0.5 ? 'only' : 'prefer', mode: rnd() < 0.8 ? 'full' : 'basic' },
+      })
+      if (!r.ok) continue
+      found++
+      for (const o of r.ranked) {
+        expect(o.totalMinor).toBeLessThanOrEqual(budgetMinor)
+        expect(o.totalMinor).toBe(o.itemsMinor + o.shippingMinor)
+      }
+    }
+    expect(found).toBeGreaterThan(20)
   })
 })
 
@@ -612,11 +670,31 @@ describe('catalog', () => {
     expect(validateCatalog(bad)).toEqual(['item dress-red: unknown category "dress"'])
   })
 
-  it('the mock catalog is valid and has 60–100 items across all five categories', () => {
+  it('the mock catalog is valid; the adult departments keep 60–100 items across all five categories', () => {
     expect(validateCatalog(realCatalog)).toEqual([])
-    expect(realCatalog.items.length).toBeGreaterThanOrEqual(60)
-    expect(realCatalog.items.length).toBeLessThanOrEqual(100)
-    for (const cat of MODES.full) expect(realCatalog.items.some((i) => i.category === cat)).toBe(true)
+    const adult = realCatalog.items.filter((i) => i.department !== 'kids') // the brief's MVP catalog (kids came later, D40)
+    expect(adult.length).toBeGreaterThanOrEqual(60)
+    expect(adult.length).toBeLessThanOrEqual(100)
+    for (const cat of MODES.full) expect(adult.some((i) => i.category === cat)).toBe(true)
+  })
+
+  it('every department, kids included, has at least 3 items in each category (D31, D40)', () => {
+    expect(DEPARTMENTS).toEqual(['men', 'women', 'kids'])
+    for (const d of DEPARTMENTS)
+      for (const c of CATEGORIES) expect(realCatalog.items.filter((i) => i.department === d && i.category === c).length, `${d}/${c}`).toBeGreaterThanOrEqual(3)
+  })
+
+  it('kids items use age labels, EU kids shoes 24–38 and one-size accessories, on invented stores only', () => {
+    const kids = realCatalog.items.filter((i) => i.department === 'kids')
+    const ages = ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y']
+    for (const i of kids) {
+      const sizes = Object.keys(i.sizes)
+      if (i.category === 'accessory') expect(sizes).toEqual(['ONE'])
+      else if (i.category === 'shoes') for (const s of sizes) expect(Number(s) >= 24 && Number(s) <= 38, `${i.id} ${s}`).toBe(true)
+      else expect(sizes).toEqual(ages)
+      expect(i.sourceUrl).toMatch(/^https:\/\/example\.com\//)
+      expect(realCatalog.merchants.find((m) => m.id === i.merchantId).mock).toBe(true)
+    }
   })
 
   it('the validator catches a bad item', () => {

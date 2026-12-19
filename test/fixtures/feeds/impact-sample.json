@@ -692,6 +692,258 @@
       ],
       "ItemGroupId": "IS-11",
       "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-0-9-10Y",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-0-9-10Y",
+      "Name": "Kids cargo shorts",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-0",
+      "ImageUrl": "https://example.com/img/sample-south/k0.jpg",
+      "CurrentPrice": 69.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Bottoms",
+      "Size": "9-10Y",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IK-0",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-0-11-12Y",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-0-11-12Y",
+      "Name": "Kids cargo shorts",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-0",
+      "ImageUrl": "https://example.com/img/sample-south/k0.jpg",
+      "CurrentPrice": 69.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Bottoms",
+      "Size": "11-12Y",
+      "Colors": [
+        "Olive"
+      ],
+      "ItemGroupId": "IK-0",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-1-3-4Y",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-1-3-4Y",
+      "Name": "Kids rain coat",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-1",
+      "ImageUrl": "https://example.com/img/sample-south/k1.jpg",
+      "CurrentPrice": 129.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Outerwear",
+      "Size": "3-4Y",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IK-1",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-1-5-6Y",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-1-5-6Y",
+      "Name": "Kids rain coat",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-1",
+      "ImageUrl": "https://example.com/img/sample-south/k1.jpg",
+      "CurrentPrice": 129.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Outerwear",
+      "Size": "5-6Y",
+      "Colors": [
+        "Navy"
+      ],
+      "ItemGroupId": "IK-1",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-2-30",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-2-30",
+      "Name": "Kids running shoes",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-2",
+      "ImageUrl": "https://example.com/img/sample-south/k2.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Shoes",
+      "Size": "30",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IK-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-2-31",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-2-31",
+      "Name": "Kids running shoes",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-2",
+      "ImageUrl": "https://example.com/img/sample-south/k2.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "LimitedAvailability",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Shoes",
+      "Size": "31",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IK-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-2-32",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-2-32",
+      "Name": "Kids running shoes",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-2",
+      "ImageUrl": "https://example.com/img/sample-south/k2.jpg",
+      "CurrentPrice": 149.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Shoes",
+      "Size": "32",
+      "Colors": [
+        "Grey"
+      ],
+      "ItemGroupId": "IK-2",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-3-One Size",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-3-One Size",
+      "Name": "Kids cap",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-3",
+      "ImageUrl": "https://example.com/img/sample-south/k3.jpg",
+      "CurrentPrice": 39.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Kids",
+      "Category": "Kids > Accessories",
+      "Size": "One Size",
+      "Colors": [
+        "Blue"
+      ],
+      "ItemGroupId": "IK-3",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-4-18-24M",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-4-18-24M",
+      "Name": "Toddler tee",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-4",
+      "ImageUrl": "https://example.com/img/sample-south/k4.jpg",
+      "CurrentPrice": 34.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Toddler",
+      "Category": "Toddler > Tops",
+      "Size": "18-24M",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IK-4",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-4-2-3Y",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-4-2-3Y",
+      "Name": "Toddler tee",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-4",
+      "ImageUrl": "https://example.com/img/sample-south/k4.jpg",
+      "CurrentPrice": 34.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Toddler",
+      "Category": "Toddler > Tops",
+      "Size": "2-3Y",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IK-4",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-5-One Size",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-5-One Size",
+      "Name": "Toddler sun hat",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-5",
+      "ImageUrl": "https://example.com/img/sample-south/k5.jpg",
+      "CurrentPrice": 39.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Toddler",
+      "Category": "Toddler > Accessories",
+      "Size": "One Size",
+      "Colors": [
+        "Beige"
+      ],
+      "ItemGroupId": "IK-5",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IK-6-6-12M",
+      "CatalogId": "0000",
+      "CatalogItemId": "IK-6-6-12M",
+      "Name": "Infant tee",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IK-6",
+      "ImageUrl": "https://example.com/img/sample-south/k6.jpg",
+      "CurrentPrice": 29.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Unisex",
+      "AgeGroup": "Infant",
+      "Category": "Infant > Tops",
+      "Size": "6-12M",
+      "Colors": [
+        "White"
+      ],
+      "ItemGroupId": "IK-6",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
     }
   ]
 }

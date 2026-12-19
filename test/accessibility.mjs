@@ -103,6 +103,7 @@ for (const lang of ['he', 'en']) {
     await tab('[data-avoid=red]')
     await tab('[data-cmode=only]')
     await tab('[data-cmode=prefer]')
+    await tab('#saleOnly')
     await tab('#occasion')
     await tab('#btnGo')
     await press('Enter')

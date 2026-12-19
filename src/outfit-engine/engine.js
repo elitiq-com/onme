@@ -66,12 +66,20 @@ export function costOf(items, merchants) {
   return { itemsMinor, shippingMinor, totalMinor: itemsMinor + shippingMinor, stores }
 }
 
+/** Confirmed saving in agorot; missing or non-discounted prices yield zero. */
+export function savingOf(item) {
+  return Number.isInteger(item.originalPriceMinor) && Number.isInteger(item.priceMinor) &&
+    item.priceMinor > 0 && item.originalPriceMinor > item.priceMinor
+    ? item.originalPriceMinor - item.priceMinor : 0
+}
+
 function normPrefs(prefs = {}) {
   return {
     budgetMinor: prefs.budgetMinor,
     colors: [...new Set(prefs.colors || [])],
     colorMode: prefs.colorMode === 'prefer' ? 'prefer' : 'only',
     forbiddenColors: [...new Set(prefs.forbiddenColors || [])],
+    saleOnly: prefs.saleOnly === true,
     mode: prefs.mode === 'basic' ? 'basic' : 'full',
     occasion: prefs.occasion || null,
   }
@@ -148,15 +156,15 @@ function prepare({ catalog, profile, prefs, stockOverride, taste }, categories =
   for (const category of categories) {
     const size = sizeFor(category, profile)
     // A missing or invalid price is never treated as zero (spec §04 step 3).
-    const listed = catalog.items.filter(
+    const availableItems = catalog.items.filter(
       (i) => i.department === dept && i.category === category && Number.isInteger(i.priceMinor) && i.priceMinor > 0 && merchants[i.merchantId],
     )
+    if (!availableItems.length) return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
+    // Clearing avoided colors must still respect the sale-only filter.
+    const listed = prefs.saleOnly ? availableItems.filter((i) => savingOf(i) > 0) : availableItems
+    if (!listed.length) return { error: { code: ERRORS.NO_SALE_ITEMS, category } }
     const base = listed.filter((i) => !hasColor(i, prefs.forbiddenColors))
-    if (!base.length) {
-      // Say so when the avoided colors, not the catalog, are what empties the category.
-      if (listed.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
-      return { error: { code: ERRORS.EMPTY_CATEGORY, category } }
-    }
+    if (!base.length) return { error: { code: ERRORS.COLOR_AVOIDED, category, colors: prefs.forbiddenColors } }
     const only = prefs.colorMode === 'only' && prefs.colors.length > 0
     const matchesColor = (i) => !only || hasColor(i, prefs.colors)
     const colored = only ? base.filter(matchesColor) : base
@@ -326,7 +334,7 @@ function finish(items, slots, ctx, swaps = []) {
  * @param {object} input
  * @param {object} input.catalog   { merchants: [...], items: [...] }
  * @param {object} input.profile   { department, sizes: { top, bottom, shoes, outerwear, onepiece }, fit } – sizes may be missing
- * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, mode: 'full'|'basic', occasion }
+ * @param {object} input.prefs     { budgetMinor, colors, colorMode: 'only'|'prefer', forbiddenColors, saleOnly, mode: 'full'|'basic', occasion }
  * @param {object} [input.stockOverride] { itemId: { size: stock } }
  * @param {object} [input.taste]   { itemId: -8..8 } learned likes/dislikes
  * @returns {{ ok: true, outfit, ranked } | { ok: false, error }}
@@ -409,8 +417,9 @@ export function revalidateOutfit(input, outfit) {
   if (slots && !hasAvoidedColor && !changedDepartment) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
-    const reason = (i) => (i._removed ? SWAP_REASONS.ITEM_REMOVED : SWAP_REASONS.SIZE_OUT_OF_STOCK)
-    const broken = (item, slot) => item._removed || !madeInSize(item, slot.size) || stockOf(item, slot.size, ctx.stockOverride) <= 0
+    const saleEnded = (i) => prefs.saleOnly && savingOf(i) === 0
+    const reason = (i) => i._removed ? SWAP_REASONS.ITEM_REMOVED : saleEnded(i) ? SWAP_REASONS.SALE_ENDED : SWAP_REASONS.SIZE_OUT_OF_STOCK
+    const broken = (item, slot) => item._removed || saleEnded(item) || !madeInSize(item, slot.size) || stockOf(item, slot.size, ctx.stockOverride) <= 0
     let r = repair(items, slots, ctx, broken, reason)
     if (r.ok && costOf(r.items, ctx.merchants).totalMinor > prefs.budgetMinor) {
       // Prices rose past the budget: swap the items whose price went up (spec §08).

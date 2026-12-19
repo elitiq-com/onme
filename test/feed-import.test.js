@@ -229,3 +229,29 @@ describe('click-out links', () => {
     expect(clickId('k')).not.toBe(clickId('k'))
   })
 })
+
+describe('original prices', () => {
+  it('imports both Awin columns, including priority, and Impact original prices', () => {
+    const rows = awin('search_price,rrp_price,product_price_old,currency\n100,150,180,ILS\n100,,130,ILS\n100,,,ILS\n100,-150,,ILS')
+    expect(rows.map((r) => r.originalPriceMinor)).toEqual([15000, 13000, null, null])
+    const impactRows = impact(JSON.stringify([
+      { CurrentPrice: 100, OriginalPrice: 150, Currency: 'ILS' },
+      { OriginalPrice: 100, Currency: 'ILS' },
+      { CurrentPrice: 100, Currency: 'ILS' },
+    ]))
+    expect(impactRows.map((r) => [r.priceMinor, r.originalPriceMinor])).toEqual([
+      [10000, 15000], [10000, 10000], [10000, null],
+    ])
+  })
+
+  it('uses the lowest valid original price across all grouped variants', () => {
+    const base = { name: 'Tee', categoryText: 'Men > Tops', genderText: 'male', colorText: 'Black', currency: 'ILS', inStock: true, productUrl: 'https://example.com/a' }
+    const rows = [
+      { ...base, sizeText: 'M', priceMinor: 5000, originalPriceMinor: 9000 },
+      { ...base, sizeText: 'L', priceMinor: 6000, originalPriceMinor: 8000 },
+    ]
+    expect(buildItems(rows, awinSrc).items[0]).toMatchObject({ priceMinor: 6000, originalPriceMinor: 8000 })
+    rows[1].originalPriceMinor = null
+    expect(buildItems(rows, awinSrc).items[0].originalPriceMinor).toBeNull()
+  })
+})

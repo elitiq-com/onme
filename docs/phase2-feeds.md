@@ -28,7 +28,7 @@ vite build → GitHub Pages
 - **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning.
 - **Sizes are not converted.** "UK 9" stays "UK 9". The profile size list is built from the sizes in the catalog, so a user picks the label the store uses. This follows spec §03: no conversion without a size chart. Kids age labels are only rewritten to one spelling ("Age 3-4", "3-4 Years" → "3-4Y"), never converted to heights or another system.
 - **Click-outs** use the network's tracking link plus a random click id: `clickref` for Awin, `subId1` for Impact. The id holds nothing personal. "We may earn a commission when you buy through these links" is shown next to the links.
-- **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown.
+- **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown. The original price is the lowest across variants when all have a valid original price. Sale-only mode requires the original price to exceed the displayed current price.
 
 ### What gets dropped, and why
 
@@ -106,6 +106,7 @@ Checked against the networks' own pages on 2026-12-18. Each field is read from t
 | color | `colour` | British spelling |
 | size | `size` | Fashion column. Examples in Awin's docs: `ONE`, `11 (45)`, `O/S`, `8-10`. Kids age labels (`Age 3-4`, `3-4 Years`, `3-4 yrs`) become `3-4Y` |
 | price | `search_price` (fallback `store_price`) | |
+| original price | `rrp_price` (fallback `product_price_old`) | Optional |
 | currency | `currency` | Only `ILS` is used |
 | stock | `in_stock`, `stock_quantity`, `pre_order` | `in_stock`: 1/0, **blank = no stock**, other text = in stock. `pre_order` = not available now |
 | stock per size | `size_stock_amount` (`S:0\|M:4`), `size_stock_status` (`XS:available\|S:…`) | Optional. If present, one row is split into one row per size |
@@ -133,6 +134,7 @@ Sources: Awin "Feed Column Descriptions" (PDF linked from the publisher guide); 
 | color | `Colors` (array) | |
 | size | `Size` | |
 | price | `CurrentPrice` (fallback `OriginalPrice`) + `Currency` | |
+| original price | `OriginalPrice` | Optional |
 | stock | `StockAvailability` | `InStock` and `LimitedAvailability` = available. `OutOfStock`, `PreOrder` and `BackOrder` = not available |
 | link | `Url` | Already the tracking URL for your partner account. `subId1=<id>` is appended |
 | image | `ImageUrl` | |

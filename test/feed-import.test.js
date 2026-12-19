@@ -63,14 +63,33 @@ describe('building items', () => {
   })
   it('drops what it cannot use and says why', () => {
     expect(awinPart.report.dropped).toEqual({
-      [DROP.CATEGORY]: 3, // dress (2 sizes) + socks
+      [DROP.CATEGORY]: 3, // playsuit (2 sizes) + socks
       [DROP.DEPARTMENT]: 3, // kids tee (2 sizes) + maternity jeans
       [DROP.COLOR]: 1,
       [DROP.CURRENCY]: 1,
       [DROP.PRICE]: 1,
     })
-    expect(awinPart.items.some((i) => /dress|kids|socks|maternity/i.test(i.name))).toBe(false)
+    expect(awinPart.items.some((i) => /playsuit|kids|socks|maternity/i.test(i.name))).toBe(false)
     expect(impactPart.report.dropped[DROP.DEPARTMENT]).toBe(1) // AgeGroup Kids
+  })
+  it('keeps dresses and jumpsuits as one-piece items in the store\'s own size labels (decision D34)', () => {
+    const dress = awinPart.items.find((i) => i.name === 'Shirt dress')
+    expect(dress).toMatchObject({ category: 'onepiece', department: 'women', colors: ['blue'], priceMinor: 19990 })
+    expect(Object.keys(dress.sizes)).toEqual(['S', 'M'])
+    const jumpsuit = awinPart.items.find((i) => i.name === 'Wide-leg jumpsuit')
+    expect(jumpsuit).toMatchObject({ category: 'onepiece', department: 'women', colors: ['black'], priceMinor: 24990, sizes: { S: 4, M: 6, L: 0, XL: 2 } })
+    expect(jumpsuit.image).toBe('images/placeholders/onepiece.svg') // no feed image: the one-piece silhouette
+    expect(impactPart.items.find((i) => i.name === 'Wrap dress')).toMatchObject({ category: 'onepiece', department: 'women' })
+  })
+  it('a dress shirt is a shirt, not a dress', () => {
+    expect(awinPart.items.find((i) => i.name === 'Dress shirt, slim fit')).toMatchObject({ category: 'top', department: 'men' })
+  })
+  it('drops a dress whose size label is a bare number, since UK, US and EU cannot be told apart', () => {
+    const row = { name: 'Midi dress', categoryText: 'Women > Dresses', genderText: 'female', colorText: 'Black', priceMinor: 9000, currency: 'ILS', inStock: true, stockQty: 3, productUrl: 'https://example.com/d', groupId: 'd' }
+    const r = buildItems([{ ...row, sizeText: 'UK 10' }, { ...row, sizeText: '10' }], awinSrc)
+    expect(r.items).toHaveLength(1)
+    expect(r.items[0].sizes).toEqual({ 'UK 10': 3 })
+    expect(r.report.dropped[DROP.SIZE]).toBe(1)
   })
   it('puts unisex items in both departments with different ids', () => {
     const caps = impactPart.items.filter((i) => i.name === 'Baseball cap')
@@ -97,10 +116,9 @@ describe('building items', () => {
   })
 })
 
-describe('image rights (D34)', () => {
+describe('image rights (D39)', () => {
   const rows = awin(read('awin-sample.csv'))
   const withPhoto = rows.filter((r) => /^https:\/\//.test(r.imageUrl || ''))
-  const placeholder = /^images\/placeholders\/(top|bottom|shoes|outerwear|accessory)\.svg$/
   const withRights = (imageRights) => {
     const src = { ...awinSrc }
     delete src.imageRights
@@ -127,7 +145,10 @@ describe('image rights (D34)', () => {
   ])('%s: placeholders only, the import still succeeds and the catalog is valid', (rights, label) => {
     const { part, catalog: c } = build(withRights(rights))
     expect(part.items.length).toBeGreaterThan(0)
-    expect(part.items.every((i) => placeholder.test(i.image))).toBe(true)
+    expect(part.items.some((i) => i.category === 'onepiece')).toBe(true)
+    for (const item of part.items) {
+      expect(item.image).toBe(`images/placeholders/${item.category}.svg`)
+    }
     expect(part.report.images).toBe(`placeholders (rights ${label})`)
     expect(validateCatalog(c)).toEqual([])
   })
@@ -160,6 +181,26 @@ describe('feed catalog', () => {
     expect(thin.departments).toEqual([])
     expect(MIN_PER_CATEGORY).toBeGreaterThan(0)
   })
+  it('counts one-piece items but never needs them (decision D35)', () => {
+    const now = '2026-12-18T04:00:00.000Z'
+    expect(catalog.coverage.women.onepiece).toBe(3)
+    expect(catalog.coverage.men.onepiece).toBe(0)
+    expect(catalog.departments).toEqual(['men', 'women']) // men have no dress and are offered anyway
+    const noDresses = (p) => ({ ...p, items: p.items.filter((i) => i.category !== 'onepiece') })
+    expect(buildCatalog([noDresses(awinPart), noDresses(impactPart)], now).departments).toEqual(['men', 'women'])
+    // ...and dresses alone never make a department
+    expect(buildCatalog([{ ...awinPart, items: awinPart.items.filter((i) => i.category === 'onepiece') }], now).departments).toEqual([])
+  })
+  it('the engine builds a 4-piece look with a dress from feed data', () => {
+    const profile = { department: 'women', sizes: { top: 'M', bottom: '38', outerwear: 'M', shoes: 'UK 5', onepiece: 'M' } }
+    const r = buildOutfit({ catalog, profile, prefs: { budgetMinor: 120000, colors: [], mode: 'full' } })
+    expect(r.ok).toBe(true)
+    const look = r.ranked.find((o) => o.items[0].category === 'onepiece')
+    expect(look.items.map((x) => x.category)).toEqual(['onepiece', 'shoes', 'outerwear', 'accessory'])
+    expect(look.items[0]).toMatchObject({ size: 'M', sizeVerified: true })
+    expect(look.totalMinor).toBeLessThanOrEqual(120000)
+    expect(r.ranked.some((o) => o.items.length === 5)).toBe(true) // top + bottom looks are still there
+  })
   it('the engine builds a full look in budget from feed data, in UK shoe sizes', () => {
     const r = buildOutfit({
       catalog,
@@ -191,5 +232,31 @@ describe('click-out links', () => {
   })
   it('click ids carry no personal data and differ per click', () => {
     expect(clickId('k')).not.toBe(clickId('k'))
+  })
+})
+
+describe('original prices', () => {
+  it('imports both Awin columns, including priority, and Impact original prices', () => {
+    const rows = awin('search_price,rrp_price,product_price_old,currency\n100,150,180,ILS\n100,,130,ILS\n100,,,ILS\n100,-150,,ILS')
+    expect(rows.map((r) => r.originalPriceMinor)).toEqual([15000, 13000, null, null])
+    const impactRows = impact(JSON.stringify([
+      { CurrentPrice: 100, OriginalPrice: 150, Currency: 'ILS' },
+      { OriginalPrice: 100, Currency: 'ILS' },
+      { CurrentPrice: 100, Currency: 'ILS' },
+    ]))
+    expect(impactRows.map((r) => [r.priceMinor, r.originalPriceMinor])).toEqual([
+      [10000, 15000], [10000, 10000], [10000, null],
+    ])
+  })
+
+  it('uses the lowest valid original price across all grouped variants', () => {
+    const base = { name: 'Tee', categoryText: 'Men > Tops', genderText: 'male', colorText: 'Black', currency: 'ILS', inStock: true, productUrl: 'https://example.com/a' }
+    const rows = [
+      { ...base, sizeText: 'M', priceMinor: 5000, originalPriceMinor: 9000 },
+      { ...base, sizeText: 'L', priceMinor: 6000, originalPriceMinor: 8000 },
+    ]
+    expect(buildItems(rows, awinSrc).items[0]).toMatchObject({ priceMinor: 6000, originalPriceMinor: 8000 })
+    rows[1].originalPriceMinor = null
+    expect(buildItems(rows, awinSrc).items[0].originalPriceMinor).toBeNull()
   })
 })

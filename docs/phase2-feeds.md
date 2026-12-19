@@ -24,34 +24,34 @@ vite build → GitHub Pages
 
 - **Nothing is committed.** The feed URL lives only in a GitHub secret, and the built catalog exists only inside the CI run and the deployed site. The URL is never printed in logs.
 - **A failing feed stops the deploy.** The last good site stays live, with its "checked at" date. This avoids replacing real data with mock data overnight.
-- **Departments switch on separately.** A department (men / women) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). If neither qualifies, the site stays on mock data.
+- **Departments switch on separately.** A department (men / women) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). Dresses and jumpsuits (`onepiece`) are optional and not counted, so a department is never dropped for lacking them. If neither qualifies, the site stays on mock data.
 - **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning.
 - **Sizes are not converted.** "UK 9" stays "UK 9". The profile size list is built from the sizes in the catalog, so a user picks the label the store uses. This follows spec §03: no conversion without a size chart.
 - **Click-outs** use the network's tracking link plus a random click id: `clickref` for Awin, `subId1` for Impact. The id holds nothing personal. "We may earn a commission when you buy through these links" is shown next to the links.
-- **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown.
+- **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown. The original price is the lowest across variants when all have a valid original price. Sale-only mode requires the original price to exceed the displayed current price.
 
 ### What gets dropped, and why
 
 Every run prints a report like this (sample feeds shown):
 
 ```
-✓ sample-awin: 154 rows → 35 items
-    dropped 3: category not used (dress, swimwear, underwear…) or not recognised
+✓ sample-awin: 163 rows → 38 items
     dropped 3: not an adult men/women item (kids, baby, maternity)
     dropped 1: color not recognised
+    dropped 3: category not used (swimwear, underwear, socks, playsuits…) or not recognised
     dropped 1: currency is not ILS
     dropped 1: missing or invalid price
-✓ sample-impact: 29 rows → 11 items
+✓ sample-impact: 33 rows → 12 items
 ```
 
 | Reason | Rule |
 |---|---|
 | currency is not ILS | Only shekel prices are used. There is no FX guessing; a currency feed needs a separate decision. |
 | missing or invalid price | Never treated as 0. |
-| category not used | Dresses, jumpsuits, swimwear, underwear, socks, beauty (decision D5), or not recognised. |
+| category not used | Swimwear, underwear, socks, nightwear (also "night dress" and "sleep dress"), playsuits, bodysuits, gift cards, beauty, or not recognised. A dress word that contradicts the rest of the row's text (a "Tops" row named "Sweater dress") is dropped too (decision D37). "Dress" followed by another word ("Dress chinos") describes that word: the row is read as that garment or, when the word is unknown, dropped. |
 | not an adult men/women item | Kids, baby and maternity (D4). Unisex goes to both departments. |
 | color not recognised | Not in the 12-color list. Extend `COLOR_WORDS` in `normalize.js`. |
-| size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set. |
+| size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set, or a bare "10" for a dress (UK, US and EU cannot be told apart). |
 | stock status unknown | No `in_stock` and no `stock_quantity`. Spec §08: "unknown" is never shown as available. |
 | missing https product link | No link means nowhere to buy. |
 
@@ -68,7 +68,7 @@ I have **not** signed up for anything. Each step needs your details, a website r
    gh secret set FEED_URL_ASOS_IL -R elitiq-com/onme
    ```
    It prompts for the value. Paste the URL there. Use `FEED_URL_SHEIN_IL` for SHEIN.
-6. **Check the image and content rights** (issue #15). For each approved programme, read its image and content clauses (programme terms, the advertiser's page in the Awin dashboard, the publisher agreement). If hot-linking or showing product photos is allowed, set `imageRights` to `"allowed"` in that store's entry in `feeds/sources.json` and fill `imageRightsCheckedAt` and `imageRightsSource`. If not, set `"forbidden"`. Until then the store shows placeholders. See "Image and content rights" below.
+6. **Check the image and content rights** (issue #15). For each approved programme, read its image and content clauses (programme terms, the advertiser's page in the Awin dashboard, the publisher agreement). If hot-linking or showing product photos is allowed, set `imageRights` to `"allowed"` in that store's entry in `feeds/sources.json` or set `"forbidden"` if prohibited. Record `imageRightsCheckedAt` and `imageRightsSource` for either decision. Until then the store shows placeholders. See "Image and content rights" below.
 7. **Run it:** push the `sources.json` change, or run the workflow: `gh workflow run deploy.yml -R elitiq-com/onme`. The run log shows the import report and coverage table.
 8. **Impact** (optional, once you join Impact.com and a brand approves you): put the brand's catalog ID in the `impact-store` entry in `feeds/sources.json`, fill in its shipping and set `enabled: true`. Then add your API credentials, which are in Impact → Settings → API:
    ```bash
@@ -83,7 +83,7 @@ Adding another Awin store means a new entry in `sources.json`, a new secret and 
 
 ## Image and content rights
 
-Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D34, extends D18).
+Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D39, extends D18).
 
 | Field in `feeds/sources.json` | Meaning |
 |---|---|
@@ -125,6 +125,7 @@ Checked against the networks' own pages on 2026-12-18. Each field is read from t
 | color | `colour` | British spelling |
 | size | `size` | Fashion column. Examples in Awin's docs: `ONE`, `11 (45)`, `O/S`, `8-10` |
 | price | `search_price` (fallback `store_price`) | |
+| original price | `rrp_price` (fallback `product_price_old`) | Optional |
 | currency | `currency` | Only `ILS` is used |
 | stock | `in_stock`, `stock_quantity`, `pre_order` | `in_stock`: 1/0, **blank = no stock**, other text = in stock. `pre_order` = not available now |
 | stock per size | `size_stock_amount` (`S:0\|M:4`), `size_stock_status` (`XS:available\|S:…`) | Optional. If present, one row is split into one row per size |
@@ -152,6 +153,7 @@ Sources: Awin "Feed Column Descriptions" (PDF linked from the publisher guide); 
 | color | `Colors` (array) | |
 | size | `Size` | |
 | price | `CurrentPrice` (fallback `OriginalPrice`) + `Currency` | |
+| original price | `OriginalPrice` | Optional |
 | stock | `StockAvailability` | `InStock` and `LimitedAvailability` = available. `OutOfStock`, `PreOrder` and `BackOrder` = not available |
 | link | `Url` | Already the tracking URL for your partner account. `subId1=<id>` is appended |
 | image | `ImageUrl` | |

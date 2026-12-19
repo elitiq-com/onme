@@ -1,19 +1,19 @@
 // Turns adapter rows (one row per size variant) into ONME catalog items.
 // Pure: no network, no file system, no clock (the caller passes `now`).
-import { CATEGORIES, DEPARTMENTS } from '../outfit-engine/constants.js'
+import { CATEGORIES, DEPARTMENTS, ITEM_CATEGORIES } from '../outfit-engine/constants.js'
 import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
 
 /**
  * Adapter row shape (what every network adapter must return):
  * { variantId, groupId, name, brand, categoryText, genderText, colorText, sizeText,
- *   priceMinor, currency, inStock (true|false|null), stockQty (int|null),
+ *   priceMinor, originalPriceMinor, currency, inStock (true|false|null), stockQty (int|null),
  *   productUrl, deepLink, imageUrl, updatedAt (ISO|null) }
  */
 
 export const DROP = {
   CURRENCY: 'currency is not ILS',
   PRICE: 'missing or invalid price',
-  CATEGORY: 'category not used (dress, swimwear, underwear…) or not recognised',
+  CATEGORY: 'category not used (swimwear, underwear, socks, playsuits…) or not recognised',
   DEPARTMENT: 'not an adult men/women item (kids, baby, maternity)',
   COLOR: 'color not recognised',
   SIZE: 'size label not understood (no conversion without a size chart)',
@@ -23,7 +23,11 @@ export const DROP = {
 
 const IMAGE_RIGHTS_LABEL = { unreviewed: 'unreviewed', forbidden: 'forbidden' }
 
-/** Minimum items per category before a department is offered (otherwise the engine cannot build a look). */
+/**
+ * Minimum items per category before a department is offered (otherwise the engine cannot build a look).
+ * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D35),
+ * so a department is never dropped for lacking them.
+ */
 export const MIN_PER_CATEGORY = 3
 
 /**
@@ -33,7 +37,7 @@ export const MIN_PER_CATEGORY = 3
  * @returns {{ items, report }}
  */
 export function buildItems(rows, source) {
-  // D34: the store's photos are used only when a person recorded that its programme terms allow it.
+  // D39: the store's photos are used only when a person recorded that its programme terms allow it.
   // A missing or unknown value counts as not allowed.
   const photos = source.imageRights === 'allowed'
   const report = {
@@ -74,6 +78,7 @@ export function buildItems(rows, source) {
           department,
           merchantId: source.merchant.id,
           prices: [],
+          originalPrices: [],
           currency: 'ILS',
           colors,
           fit: null,
@@ -89,15 +94,19 @@ export function buildItems(rows, source) {
       }
       g.sizes[size] = (g.sizes[size] || 0) + stock
       g.prices.push(r.priceMinor)
+      g.originalPrices.push(r.originalPriceMinor)
       if (r.updatedAt && (!g.checkedAt || r.updatedAt > g.checkedAt)) g.checkedAt = r.updatedAt
     }
     report.kept++
   }
 
-  const items = [...groups.values()].map(({ prices, ...g }) => {
+  const items = [...groups.values()].map(({ prices, originalPrices, ...g }) => {
     // One price per item: the highest variant price, so a look never costs more than shown.
     const priceMinor = Math.max(...prices)
-    return { ...g, priceMinor, priceVaries: Math.min(...prices) !== priceMinor }
+    // Use the lowest original price only when all variants have a valid one.
+    const originalPriceMinor = originalPrices.every((p) => Number.isInteger(p) && p > 0)
+      ? Math.min(...originalPrices) : null
+    return { ...g, priceMinor, originalPriceMinor, priceVaries: Math.min(...prices) !== priceMinor }
   })
   report.items = items.length
   return { items, report }
@@ -113,7 +122,7 @@ export function buildCatalog(parts, now, { sample = false } = {}) {
   const items = parts.flatMap((p) => p.items)
   const coverage = {}
   for (const d of DEPARTMENTS) {
-    coverage[d] = Object.fromEntries(CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
+    coverage[d] = Object.fromEntries(ITEM_CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
   }
   const departments = DEPARTMENTS.filter((d) => CATEGORIES.every((c) => coverage[d][c] >= MIN_PER_CATEGORY))
   const checked = items.map((i) => i.checkedAt).filter(Boolean).sort()

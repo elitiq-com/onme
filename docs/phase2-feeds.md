@@ -24,7 +24,7 @@ vite build → GitHub Pages
 
 - **Nothing is committed.** The feed URL lives only in a GitHub secret, and the built catalog exists only inside the CI run and the deployed site. The URL is never printed in logs.
 - **A failing feed stops the deploy.** The last good site stays live, with its "checked at" date. This avoids replacing real data with mock data overnight.
-- **Departments switch on separately.** A department (men / women / kids) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). If none qualifies, the site stays on mock data.
+- **Departments switch on separately.** A department (men / women / kids) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). Dresses and jumpsuits (`onepiece`) are optional and not counted, so a department is never dropped for lacking them. If none qualifies, the site stays on mock data.
 - **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning.
 - **Sizes are not converted.** "UK 9" stays "UK 9". The profile size list is built from the sizes in the catalog, so a user picks the label the store uses. This follows spec §03: no conversion without a size chart. Kids age labels are only rewritten to one spelling ("Age 3-4", "3-4 Years" → "3-4Y"), never converted to heights or another system.
 - **Click-outs** use the network's tracking link plus a random click id: `clickref` for Awin, `subId1` for Impact. The id holds nothing personal. "We may earn a commission when you buy through these links" is shown next to the links.
@@ -35,13 +35,13 @@ vite build → GitHub Pages
 Every run prints a report like this (sample feeds shown):
 
 ```
-✓ sample-awin: 178 rows → 45 items
-    dropped 3: category not used (dress, swimwear, underwear…) or not recognised
+✓ sample-awin: 187 rows → 48 items
     dropped 1: color not recognised
+    dropped 3: category not used (swimwear, underwear, socks, playsuits…) or not recognised
     dropped 1: currency is not ILS
     dropped 1: missing or invalid price
     dropped 4: not a men, women or kids (2+) item (baby, maternity)
-✓ sample-impact: 41 rows → 17 items
+✓ sample-impact: 45 rows → 18 items
     dropped 3: not a men, women or kids (2+) item (baby, maternity)
 ```
 
@@ -49,10 +49,10 @@ Every run prints a report like this (sample feeds shown):
 |---|---|
 | currency is not ILS | Only shekel prices are used. There is no FX guessing; a currency feed needs a separate decision. |
 | missing or invalid price | Never treated as 0. |
-| category not used | Dresses, jumpsuits, swimwear, underwear, socks, beauty (decision D5), or not recognised. |
-| not a men, women or kids (2+) item | Baby (newborn, infant, sizes in months, EU shoes below 24), toddler rows whose size does not show 2Y or older, maternity, or no department found (D34). Unisex goes to both adult departments; kids is one department. |
+| category not used | Swimwear, underwear, socks, nightwear (also "night dress" and "sleep dress"), playsuits, bodysuits, gift cards, beauty, or not recognised. A dress word that contradicts the rest of the row's text (a "Tops" row named "Sweater dress") is dropped too (decision D37). "Dress" followed by another word ("Dress chinos") describes that word: the row is read as that garment or, when the word is unknown, dropped. |
+| not a men, women or kids (2+) item | Baby (newborn, infant, sizes in months, EU shoes below 24), toddler rows whose size does not show 2Y or older, maternity, or no department found (D38). Unisex goes to both adult departments; kids is one department. |
 | color not recognised | Not in the 12-color list. Extend `COLOR_WORDS` in `normalize.js`. |
-| size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set, or an adult item in an age label. |
+| size label not understood | E.g. a bare "9" for shoes when the store's `shoeSystem` is not set, or a bare "10" for a dress (UK, US and EU cannot be told apart). |
 | stock status unknown | No `in_stock` and no `stock_quantity`. Spec §08: "unknown" is never shown as available. |
 | missing https product link | No link means nowhere to buy. |
 
@@ -101,7 +101,7 @@ Checked against the networks' own pages on 2026-12-18. Each field is read from t
 |---|---|---|
 | name | `product_name` | |
 | category | `merchant_category`, then `merchant_product_category_path`, `category_name` | `category_name` is only filled in UK/US/CA/IE |
-| department | `suitable_for` | Male / Female / Unisex → men / women; Boys / Girls / Kids → kids (D34). Baby and Maternity are dropped |
+| department | `suitable_for` | Male / Female / Unisex → men / women; Boys / Girls / Kids → kids (D38). Baby and Maternity are dropped |
 | color | `colour` | British spelling |
 | size | `size` | Fashion column. Examples in Awin's docs: `ONE`, `11 (45)`, `O/S`, `8-10`. Kids age labels (`Age 3-4`, `3-4 Years`, `3-4 yrs`) become `3-4Y` |
 | price | `search_price` (fallback `store_price`) | |
@@ -128,7 +128,7 @@ Sources: Awin "Feed Column Descriptions" (PDF linked from the publisher guide); 
 | name | `Name` | |
 | group (sizes) | `ItemGroupId`, then `ParentSku` | |
 | category | `Category`, `SubCategory`, `OriginalFormatCategory` | |
-| department | `Gender` + `AgeGroup` | Male / Female / Unisex. AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn / Infant are dropped (D34) |
+| department | `Gender` + `AgeGroup` | Male / Female / Unisex. AgeGroup Kids → kids; Toddler → kids only in sizes from 2Y up; Newborn / Infant are dropped (D38) |
 | color | `Colors` (array) | |
 | size | `Size` | |
 | price | `CurrentPrice` (fallback `OriginalPrice`) + `Currency` | |

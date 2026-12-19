@@ -610,6 +610,90 @@
       "_DateLastUpdated": "2026-12-18T02:00:00Z"
     },
     {
+      "Id": "IS-11-0",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-11-XS",
+      "Name": "Wrap dress",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-11",
+      "ImageUrl": "https://example.com/img/sample-south/11.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "OutOfStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Dresses",
+      "Size": "XS",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IS-11",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-11-1",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-11-S",
+      "Name": "Wrap dress",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-11",
+      "ImageUrl": "https://example.com/img/sample-south/11.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Dresses",
+      "Size": "S",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IS-11",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-11-2",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-11-M",
+      "Name": "Wrap dress",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-11",
+      "ImageUrl": "https://example.com/img/sample-south/11.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Dresses",
+      "Size": "M",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IS-11",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
+      "Id": "IS-11-3",
+      "CatalogId": "0000",
+      "CatalogItemId": "IS-11-L",
+      "Name": "Wrap dress",
+      "Manufacturer": "Southpaw",
+      "Url": "https://example.com/c/1234567/654321/4321?prodsku=IS-11",
+      "ImageUrl": "https://example.com/img/sample-south/11.jpg",
+      "CurrentPrice": 189.9,
+      "Currency": "ILS",
+      "StockAvailability": "InStock",
+      "Gender": "Female",
+      "AgeGroup": "Adult",
+      "Category": "Dresses",
+      "Size": "L",
+      "Colors": [
+        "Green"
+      ],
+      "ItemGroupId": "IS-11",
+      "_DateLastUpdated": "2026-12-18T02:00:00Z"
+    },
+    {
       "Id": "IK-0-9-10Y",
       "CatalogId": "0000",
       "CatalogItemId": "IK-0-9-10Y",

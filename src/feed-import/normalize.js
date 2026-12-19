@@ -1,6 +1,7 @@
 // Maps free-text feed values onto ONME's fixed vocabularies.
 // Every function returns null when it is not sure: the importer then drops the
 // row and records why, instead of guessing (spec §03: no size conversion without a chart).
+import { ONE_PIECE } from '../outfit-engine/constants.js'
 
 // ───────────── colors ─────────────
 // Longest phrases first so "navy blue" wins over "blue", "off white" over "white".
@@ -41,7 +42,18 @@ export function normalizeColors(text) {
 
 // ───────────── categories ─────────────
 const W = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`, 'i')
-const EXCLUDE = W(['dress(es)?', 'jumpsuits?', 'playsuits?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+const EXCLUDE = W(['playsuits?', '(night|sleep)[ -]?dress(es)?', 'bikinis?', 'swim\\w*', 'underwear', 'bras?', 'briefs?', 'boxers?', 'socks?', 'pyjamas?', 'pajamas?', 'lingerie', 'nightwear', 'tights', 'bodysuits?', 'gift ?cards?', 'beauty', 'fragrance', 'perfume', 'makeup'])
+// A dress or jumpsuit is one item that replaces top + bottom (decision D37). The singular "dress"
+// in front of another word of the same phrase only describes that word (dress shirt, dress shoes,
+// dress chinos, dress-up): it is no dress. A dress ends its phrase, or is followed by punctuation, a
+// spaced dash, a number or a joining word ("dress in satin", "dress with belt"). "Dresses" and
+// "jumpsuit(s)" are always the garment. A path separator (">") counts as the same phrase, so the
+// men's "Dress > Shirts" stays a shirt.
+const JOINERS = 'with|in|for|and|by|from|to|of|on|at'
+const ONE_PIECE_WORDS = new RegExp(
+  `(^|[^a-z])(dresses|jumpsuits?|dress(?!(\\s*>\\s*|\\s+|-)(?!(${JOINERS})(?![a-z]))[a-z]))(?![a-z])`,
+  'i',
+)
 const RULES = [
   ['bottom', W(['jeans', 'trousers?', 'pants', 'chinos?', 'shorts', 'skirts?', 'leggings', 'joggers?', 'cargos?', 'culottes'])],
   ['outerwear', W(['jackets?', 'coats?', 'blazers?', 'parkas?', 'puffers?', 'trench', 'gilets?', 'overcoats?', 'bombers?', 'anoraks?', 'windbreakers?'])],
@@ -53,6 +65,8 @@ const RULES = [
 function classify(text) {
   if (!text) return null
   if (EXCLUDE.test(text)) return 'excluded'
+  // Before the other garment words: in "shirt dress" or "jumper dress" the dress is the garment.
+  if (ONE_PIECE_WORDS.test(text)) return ONE_PIECE
   for (const [cat, re] of RULES) if (re.test(text)) return cat
   return null
 }
@@ -63,6 +77,9 @@ export function normalizeCategory(categoryText, name) {
   if (fromCat === 'excluded') return null
   const fromName = classify(name)
   if (fromName === 'excluded') return null
+  // A dress word that the other text contradicts (a "Tops" row named "Sweater dress", a
+  // "Dresses & Skirts" path with a skirt in it) is unclear: drop the row, never guess (D37).
+  if (fromCat && fromName && fromCat !== fromName && (fromCat === ONE_PIECE || fromName === ONE_PIECE)) return null
   return fromCat || fromName
 }
 
@@ -74,7 +91,7 @@ const KIDS = WORDS(['kids?', 'kidswear', 'child', 'children', 'childrens', 'chil
 const TODDLER = WORDS(['toddlers?'])
 
 /**
- * Men, women, both for unisex, or kids (about ages 2–14, one department: decision D34).
+ * Men, women, both for unisex, or kids (about ages 2–14, one department: decision D38).
  * Baby (newborn, infant) and maternity → null: they stay excluded.
  */
 export function normalizeDepartments(genderText, ...context) {
@@ -91,7 +108,7 @@ export function normalizeDepartments(genderText, ...context) {
   return null
 }
 
-/** Toddler rows (e.g. Impact AgeGroup "Toddler") count as kids only in sizes from 2 years up (D34). */
+/** Toddler rows (e.g. Impact AgeGroup "Toddler") count as kids only in sizes from 2 years up (D38). */
 export function isToddler(genderText, ...context) {
   return TODDLER.test(` ${[genderText, ...context].join(' ').toLowerCase()} `)
 }
@@ -104,7 +121,7 @@ const LETTER = {
 }
 const ONE = new Set(['', 'one size', 'onesize', 'one-size', 'os', 'o/s', 'no size', 'n/a', 'one', 'osfa'])
 
-/** Kids shoes use EU 24–38 (D34); adult shoes EU 33–50. */
+/** Kids shoes use EU 24–38 (D38); adult shoes EU 33–50. */
 const EU_SHOES = { kids: [24, 38], adult: [33, 50] }
 
 /**
@@ -123,7 +140,7 @@ export function normalizeAge(text) {
 }
 
 /**
- * True when a kids row is really a baby item and must be dropped (D34): sizes in months,
+ * True when a kids row is really a baby item and must be dropped (D38): sizes in months,
  * newborn sizes, ages under 2 and EU shoes below 24. A toddler row is kept only when its size
  * shows 2 years or older (an age label from 2Y, or EU kids shoes 24–38).
  */
@@ -147,7 +164,7 @@ export function isBabySize(text, category, { toddler = false } = {}) {
  * Returns a canonical size label, or null when the label is not understood.
  * Sizes keep their own system (EU / UK / US / letters / age) – nothing is converted.
  * @param {object} [opts] { shoeSystem: 'EU'|'UK'|'US' } for bare shoe numbers below 16;
- *                        { kids: true } for kids rows: age labels, EU kids shoes 24–38 (D34)
+ *                        { kids: true } for kids rows: age labels, EU kids shoes 24–38 (D38)
  */
 export function normalizeSize(text, category, opts = {}) {
   const raw = String(text ?? '').trim()
@@ -158,7 +175,7 @@ export function normalizeSize(text, category, opts = {}) {
     const age = normalizeAge(s)
     if (age) return age
   }
-  if (category === 'top' || category === 'outerwear') {
+  if (category === 'top' || category === 'outerwear' || category === ONE_PIECE) {
     const l = LETTER[s.replace(/^(size|uk|eu|us) /, '')]
     if (l) return l
     return systemNumber(s, ['uk', 'us', 'eu']) // e.g. "UK 10", "EU 48"

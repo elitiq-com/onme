@@ -3,7 +3,18 @@
 /** Spec §04: basic = top, bottom, shoes. Full adds an outer layer and an accessory. */
 export const CATEGORIES = ['top', 'bottom', 'shoes', 'outerwear', 'accessory']
 export const MODES = { full: CATEGORIES, basic: CATEGORIES.slice(0, 3) }
-/** Kids is one department for about ages 2–14, not split by gender. Baby and maternity are excluded (D34). */
+
+/**
+ * A dress or jumpsuit is one item that replaces top + bottom, so the look has one piece fewer
+ * (spec §04, decision D34). It is an optional alternative to those two slots, not a sixth
+ * required slot: a department is never dropped, and no look is refused, for lacking one.
+ */
+export const ONE_PIECE = 'onepiece'
+/** Every category an item can have. */
+export const ITEM_CATEGORIES = [...CATEGORIES, ONE_PIECE]
+/** Categories whose size the profile stores (accessories are one size). */
+export const SIZED_CATEGORIES = ['top', 'bottom', 'outerwear', 'shoes', ONE_PIECE]
+/** Kids is one department for about ages 2–14, not split by gender. Baby and maternity are excluded (D38). */
 export const DEPARTMENTS = ['men', 'women', 'kids']
 export const FITS = ['slim', 'regular', 'relaxed']
 export const STYLES = ['casual', 'business', 'sport', 'evening', 'minimal']

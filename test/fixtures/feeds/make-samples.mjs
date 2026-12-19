@@ -43,8 +43,9 @@ const awinProducts = [
   ['female', 'Women > Accessories > Bags', 'Leather shoulder bag', 'Black', 229.9, ['One Size']],
   ['female', 'Women > Accessories', 'Silk-feel scarf', 'Pink', 89.9, ['One Size']],
   ['female', 'Women > Accessories', 'Thin leather belt', 'Tan', 79.9, ['One Size']],
+  // a dress is kept, as a one-piece item (decision D34). Its position matters: it fixes the PRNG sequence below.
+  ['female', 'Women > Dresses', 'Shirt dress', 'Blue', 199.9, ['S', 'M']],
   // rows the importer must drop
-  ['female', 'Women > Dresses', 'Shirt dress', 'Blue', 199.9, ['S', 'M']], // category not used
   ['kids', 'Kids > Tops', 'Kids tee', 'Red', 39.9, ['7Y', '8Y']], // not adult
   ['male', 'Men > Tops', 'Graphic tee', 'Aurora Borealis', 69.9, ['M']], // unknown colour
   ['male', 'Men > Socks', 'Sport socks 3 pack', 'White', 29.9, ['One Size']], // category not used
@@ -99,11 +100,15 @@ for (const [size, q] of [['8 (42)', 3], ['9 (43)', 5], ['10 (44)', 0]])
 lines.push(row({ ...common, aw_deep_link: awLink(3, 'https://example.com/north/p/po'), product_name: 'Puffer jacket', aw_product_id: 3, merchant_category: 'Men > Coats & Jackets', search_price: '399.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/po', colour: 'Black', suitable_for: 'Male', size: 'L', stock_quantity: 10, in_stock: 1, pre_order: 1 }))
 // Blank in_stock means no stock (Awin).
 lines.push(row({ ...common, aw_deep_link: awLink(4, 'https://example.com/north/p/bl'), product_name: 'Linen shirt', aw_product_id: 4, merchant_category: 'Men > Tops > Shirts', search_price: '119.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/bl', colour: 'Sky Blue', suitable_for: 'Male', size: 'M', in_stock: '' }))
+// A jumpsuit is kept as a one-piece item; "dress shirt" is a shirt, not a dress (decision D37).
+lines.push(row({ ...common, aw_deep_link: awLink(8, 'https://example.com/north/p/js'), product_name: 'Wide-leg jumpsuit', aw_product_id: 8, merchant_category: 'Women > Jumpsuits', search_price: '249.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/js', colour: 'Black', suitable_for: 'Female', in_stock: 1, size_stock_amount: 'S:4|M:6|L:0|XL:2' }))
+lines.push(row({ ...common, aw_deep_link: awLink(9, 'https://example.com/north/p/ds'), product_name: 'Dress shirt, slim fit', aw_product_id: 9, merchant_category: 'Men > Tops > Shirts', search_price: '139.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/ds', colour: 'Light Blue', suitable_for: 'Male', in_stock: 1, size_stock_amount: 'M:3|L:5|XL:2' }))
 // more rows the importer must drop
+lines.push(row({ ...common, aw_deep_link: awLink(10, 'https://example.com/north/p/ps'), product_name: 'Floral playsuit', aw_product_id: 10, merchant_category: 'Women > Playsuits', search_price: '129.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/ps', colour: 'Pink', suitable_for: 'Female', in_stock: 1, size_stock_amount: 'S:2|M:3' })) // playsuits stay out (a short jumpsuit; not asked for)
 lines.push(row({ ...common, aw_deep_link: awLink(5, 'https://example.com/north/p/x1'), product_name: 'Basic tee', aw_product_id: 5, merchant_category: 'Men > Tops', search_price: '19.99', currency: 'USD', merchant_deep_link: 'https://example.com/north/p/x1', colour: 'Grey', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // USD
 lines.push(row({ ...common, aw_deep_link: awLink(6, 'https://example.com/north/p/x2'), product_name: 'Polo shirt', aw_product_id: 6, merchant_category: 'Men > Tops', search_price: '', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x2', colour: 'Navy', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // no price
 lines.push(row({ ...common, aw_deep_link: awLink(7, 'https://example.com/north/p/x3'), product_name: 'Maternity jeans', aw_product_id: 7, merchant_category: 'Women > Jeans', search_price: '159.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x3', colour: 'Blue', suitable_for: 'Maternity', size: '38', stock_quantity: 5, in_stock: 1 })) // not offered
-// Kids (decision D34), appended after the generated rows so the rows above stay as they were.
+// Kids (decision D38), appended after the generated rows so the rows above stay as they were.
 // Feed age labels in several spellings; shoes as UK labels and bare EU kids sizes. Stock is explicit.
 // [suitable_for, category path, name, colour, price ₪, [[size, stock], …]]
 const awinKids = [
@@ -140,6 +145,7 @@ const impactProducts = [
   ['Unisex', 'Accessories', 'Baseball cap', ['Navy'], 59.9, ['One Size']],
   ['Male', 'Outerwear', 'Zip hoodie jacket', ['Grey'], 189.9, ['M', 'L', 'XL']],
   ['Unisex', 'Kids > Tops', 'Kids rain jacket', ['Red'], 99.9, ['M'], 'Kids'], // dropped: AgeGroup Kids
+  ['Female', 'Dresses', 'Wrap dress', ['Green'], 189.9, ['XS', 'S', 'M', 'L']], // kept: a one-piece item, appended last so earlier rows keep their random stock
 ]
 const items = []
 impactProducts.forEach(([gender, cat, name, colors, price, sizes, ageGroup = 'Adult'], p) => {
@@ -168,7 +174,7 @@ impactProducts.forEach(([gender, cat, name, colors, price, sizes, ageGroup = 'Ad
 })
 // Make sure every documented StockAvailability value appears at least once.
 ;['OutOfStock', 'PreOrder', 'BackOrder', 'LimitedAvailability'].forEach((v, k) => (items[3 + k * 5].StockAvailability = v))
-// Kids (D34), appended after the generated items. AgeGroup Kids → kids; Toddler only from 2Y up;
+// Kids (D38), appended after the generated items. AgeGroup Kids → kids; Toddler only from 2Y up;
 // Infant stays excluded. Stock is explicit.
 // [Gender, AgeGroup, Category, name, Colors, price ₪, [[size, StockAvailability], …]]
 const impactKids = [

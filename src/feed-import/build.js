@@ -1,6 +1,6 @@
 // Turns adapter rows (one row per size variant) into ONME catalog items.
 // Pure: no network, no file system, no clock (the caller passes `now`).
-import { CATEGORIES, DEPARTMENTS } from '../outfit-engine/constants.js'
+import { CATEGORIES, DEPARTMENTS, ITEM_CATEGORIES } from '../outfit-engine/constants.js'
 import { isBabySize, isToddler, normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
 
 /**
@@ -13,7 +13,7 @@ import { isBabySize, isToddler, normalizeCategory, normalizeColors, normalizeDep
 export const DROP = {
   CURRENCY: 'currency is not ILS',
   PRICE: 'missing or invalid price',
-  CATEGORY: 'category not used (dress, swimwear, underwear…) or not recognised',
+  CATEGORY: 'category not used (swimwear, underwear, socks, playsuits…) or not recognised',
   DEPARTMENT: 'not a men, women or kids (2+) item (baby, maternity)',
   COLOR: 'color not recognised',
   SIZE: 'size label not understood (no conversion without a size chart)',
@@ -21,7 +21,11 @@ export const DROP = {
   LINK: 'missing https product link',
 }
 
-/** Minimum items per category before a department is offered (otherwise the engine cannot build a look). */
+/**
+ * Minimum items per category before a department is offered (otherwise the engine cannot build a look).
+ * Applies to the five standard categories only: dresses and jumpsuits are optional (decision D35),
+ * so a department is never dropped for lacking them.
+ */
 export const MIN_PER_CATEGORY = 3
 
 /**
@@ -44,7 +48,7 @@ export function buildItems(rows, source) {
     const colors = normalizeColors(r.colorText) || normalizeColors(r.name)
     if (!colors) { drop(DROP.COLOR); continue }
     const kids = depts.includes('kids')
-    // Kids means about 2–14 (D34): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
+    // Kids means about 2–14 (D38): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
     if (kids && isBabySize(r.sizeText, category, { toddler: isToddler(r.genderText, r.categoryText, r.name) })) { drop(DROP.DEPARTMENT); continue }
     const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem, kids })
     if (!size) { drop(DROP.SIZE); continue }
@@ -104,7 +108,7 @@ export function buildCatalog(parts, now, { sample = false } = {}) {
   const items = parts.flatMap((p) => p.items)
   const coverage = {}
   for (const d of DEPARTMENTS) {
-    coverage[d] = Object.fromEntries(CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
+    coverage[d] = Object.fromEntries(ITEM_CATEGORIES.map((c) => [c, items.filter((i) => i.department === d && i.category === c).length]))
   }
   const departments = DEPARTMENTS.filter((d) => CATEGORIES.every((c) => coverage[d][c] >= MIN_PER_CATEGORY))
   const checked = items.map((i) => i.checkedAt).filter(Boolean).sort()

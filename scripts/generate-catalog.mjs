@@ -26,8 +26,9 @@ const SIZES = {
     bottom: ['34', '36', '38', '40', '42', '44', '46'],
     shoes: ['36', '37', '38', '39', '40', '41', '42'],
     accessory: ['ONE'],
+    onepiece: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
   },
-  // Kids, about ages 2–14 (D34): age labels, EU kids shoes 24–38. Exact labels, never converted.
+  // Kids, about ages 2–14 (D38): age labels, EU kids shoes 24–38. Exact labels, never converted.
   kids: {
     top: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
     outerwear: ['2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'],
@@ -153,6 +154,16 @@ const items = {
       T('08', 'Canvas tote', 'תיק טוט קנבס', 69, ['white'], null, ['casual', 'minimal'], 'basso'),
       T('09', 'Wool scarf', 'צעיף צמר', 119, ['navy'], null, ['casual', 'business'], 'urbano'),
     ],
+    // Dresses and jumpsuits replace top + bottom (decision D34). Only the women's department has them,
+    // which also shows that a department without any still works.
+    onepiece: [
+      T('01', 'Satin slip dress', 'שמלת סאטן', 219, ['burgundy'], 'regular', ['evening'], 'urbano'),
+      T('02', 'Linen shirt dress', 'שמלת חולצה מפשתן', 189, ['beige'], 'relaxed', ['casual', 'business'], 'linea'),
+      T('03', 'Knit midi dress', 'שמלת סריג מידי', 169, ['grey'], 'slim', ['casual', 'minimal'], 'basso'),
+      T('04', 'Floral wrap dress', 'שמלת מעטפת פרחונית', 199, ['green', 'white'], 'regular', ['casual', 'evening'], 'linea'),
+      T('05', 'Tailored jumpsuit', 'אוברול מחויט', 289, ['black'], 'regular', ['business', 'evening'], 'urbano'),
+      T('06', 'Denim jumpsuit', 'אוברול ג׳ינס', 229, ['blue'], 'relaxed', ['casual'], 'basso'),
+    ],
   },
   kids: {
     top: [
@@ -210,7 +221,7 @@ const pinned = {
   'm-shoes-01': { 44: 0 }, // black derby: best black shoe, but not in 44
   'm-shoes-02': { 44: 0 }, // white sneakers: not in 44 either
   'w-shoes-04': { 38: 0 },
-  // Kids (D34). The seed above overflows for ids longer than ~10 characters, so every kids bottom
+  // Kids (D38). The seed above overflows for ids longer than ~10 characters, so every kids bottom
   // and outer layer gets the same stock (sold out in 4-5Y/5-6Y and in 3-4Y/7-8Y). These pins give
   // each age a real choice and keep a few sold-out sizes for the swap demo. The PRNG is left as it
   // is, because changing it would change the stock of every existing item.
@@ -230,12 +241,17 @@ const pinned = {
   'k-outerwear-04': { '3-4Y': 18, '7-8Y': 6 },
   'k-outerwear-05': { '3-4Y': 4, '7-8Y': 11 },
   'k-outerwear-06': { '3-4Y': 9, '7-8Y': 3 },
+  // Dresses: ids this long overflow the seed above, so all six would share one stock pattern.
+  // Pin a few sold-out sizes so a dress swap shows up (and can be tested) on this catalog.
+  'w-onepiece-01': { XL: 0 },
+  'w-onepiece-02': { M: 0 },
+  'w-onepiece-04': { S: 0, L: 0 },
 }
 
 const out = []
 for (const dept of ['men', 'women', 'kids']) {
-  for (const category of ['top', 'bottom', 'outerwear', 'shoes', 'accessory']) {
-    for (const t of items[dept][category]) {
+  for (const category of ['top', 'bottom', 'outerwear', 'shoes', 'accessory', 'onepiece']) {
+    for (const t of items[dept][category] || []) {
       const id = `${dept[0]}-${category}-${t.code}`
       const r = rng([...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7))
       const sizes = {}

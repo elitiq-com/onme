@@ -32,7 +32,7 @@ vite build → GitHub Pages
 
 ### Alerts
 
-Nobody watches the Actions tab, so the nightly run tells you (decision D42):
+Nobody watches the Actions tab, so the nightly run tells you (decision D43):
 
 - **A failed scheduled run** (build or deploy failed; a cancelled run does not count) opens a GitHub issue titled "Feed import alert", labelled `feeds`, with the run link, date and job results. While that issue is open, later failures are added to it as comments. **Close it yourself** once the feed works again; it is never closed automatically.
 - **Store warnings** go into the same issue even when the run succeeded. A store warns when its newest item data is more than 48 hours old (exactly 48 does not warn), when no item has a timestamp, or when its item count is more than 30% below the previous successful import (exactly 30% does not warn). The previous counts are kept in the Actions cache (`.feed-state/counts.json`); the first run, or a run after the cache was evicted, has nothing to compare with. Warnings never fail the import. They also show as annotations and in the job summary.

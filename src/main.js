@@ -32,8 +32,9 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const money = (minor) => new Intl.NumberFormat(LANGS[state.lang].locale, { style: 'currency', currency: 'ILS', minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100)
 // Catalog items carry only `name` (English) and `nameHe`; Arabic shows the English name (D42).
 const itemName = (i) => (state.lang === 'he' ? i.nameHe || i.name : i.name)
-// For HTML text: the English name inside RTL Arabic text is isolated so it keeps its own direction.
-const itemHtml = (i) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(itemName(i))}</bdi>` : esc(itemName(i)))
+// Keep English names and catalog sizes in reading order within Arabic text.
+const catalogHtml = (value) => (state.lang === 'ar' ? `<bdi dir="ltr">${esc(value)}</bdi>` : esc(value))
+const itemHtml = (i) => catalogHtml(itemName(i))
 const colorList = (cs) => cs.map((c) => t(`colorNames.${c}`)).join(state.lang === 'ar' ? '، ' : ', ')
 const catName = (c) => t(`categories.${c}`)
 
@@ -272,7 +273,7 @@ function renderProfileChip() {
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
   const sizes = SIZED_CATEGORIES.map((c) => p.sizes?.[c]).filter(Boolean)
-  el.textContent = t('profileSummary', { dept: t(p.department), sizes: sizes.length ? sizes.join(' · ') : t('guest') })
+  el.innerHTML = t('profileSummary', { dept: esc(t(p.department)), sizes: sizes.length ? sizes.map(catalogHtml).join(' · ') : esc(t('guest')) })
 }
 
 // ───────────────────────── result ─────────────────────────
@@ -372,7 +373,7 @@ function drawResult(el, sticky) {
   }
   const renderItem = ({ item, size, sizeVerified, category }, href) => {
     const saving = savingOf(item)
-    const sz = size === 'ONE' ? t('oneSize') : `${t('size')} ${size}`
+    const sz = size === 'ONE' ? esc(t('oneSize')) : `${esc(t('size'))} ${catalogHtml(size)}`
     return `<article class="item ${swappedIds.has(item.id) ? 'swapped' : ''}">
             <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
             <div class="body">
@@ -380,7 +381,7 @@ function drawResult(el, sticky) {
               <div class="name" id="item-${category}">${itemHtml(item)}</div>
               <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
               <div class="row">
-                ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
+                ${sizeVerified ? `<span class="badge">${sz}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
                 <b>${money(item.priceMinor)}</b>
               </div>
               ${saving > 0 ? `<small><span class="visually-hidden">${esc(t('originalPrice'))} </span><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}

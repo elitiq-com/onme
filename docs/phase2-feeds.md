@@ -25,10 +25,21 @@ vite build → GitHub Pages
 - **Nothing is committed.** The feed URL lives only in a GitHub secret, and the built catalog exists only inside the CI run and the deployed site. The URL is never printed in logs.
 - **A failing feed stops the deploy.** The last good site stays live, with its "checked at" date. This avoids replacing real data with mock data overnight.
 - **Departments switch on separately.** A department (men / women / kids) is offered only when every one of the 5 categories has at least 3 items (`MIN_PER_CATEGORY` in `build.js`). Dresses and jumpsuits (`onepiece`) are optional and not counted, so a department is never dropped for lacking them. If none qualifies, the site stays on mock data.
-- **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning.
+- **Stock is per size, as of the feed's last update.** It is not live: the page says when it was checked and asks the user to check in the store before paying. Data older than 48 hours gets a warning (see "Alerts" below).
 - **Sizes are not converted.** "UK 9" stays "UK 9". The profile size list is built from the sizes in the catalog, so a user picks the label the store uses. This follows spec §03: no conversion without a size chart. Kids age labels are only rewritten to one spelling ("Age 3-4", "3-4 Years" → "3-4Y"), never converted to heights or another system.
 - **Click-outs** use the network's tracking link plus a random click id: `clickref` for Awin, `subId1` for Impact. The id holds nothing personal. "We may earn a commission when you buy through these links" is shown next to the links.
 - **Price:** when sizes differ in price, the highest is used, so a look never costs more than shown. The original price is the lowest across variants when all have a valid original price. Sale-only mode requires the original price to exceed the displayed current price.
+
+### Alerts
+
+Nobody watches the Actions tab, so the nightly run tells you (decision D43):
+
+- **A failed scheduled run** (build or deploy failed; a cancelled run does not count) opens a GitHub issue titled "Feed import alert", labelled `feeds`, with the run link, date and job results. While that issue is open, later failures are added to it as comments. **Close it yourself** once the feed works again; it is never closed automatically.
+- **Store warnings** go into the same issue even when the run succeeded. A store warns when its newest item data is more than 48 hours old (exactly 48 does not warn), when no item has a timestamp, or when its item count is more than 30% below the previous successful import (exactly 30% does not warn). The previous counts are kept in the Actions cache (`.feed-state/counts.json`); the first run, or a run after the cache was evicted, has nothing to compare with. Warnings never fail the import. They also show as annotations and in the job summary.
+- The repository is public, so the issue contains only the run link, date, job results, store ids, counts and ages. Never logs or feed URLs.
+- **To test it:** Actions → Deploy to GitHub Pages → Run workflow → tick `test_alert`. The build job fails on purpose and the alert issue appears (or gets a comment). Close it afterwards.
+
+The alert job uses the built-in `GITHUB_TOKEN` with `issues: write` on that job only. No new secret is needed. Check Settings → Actions → General → Workflow permissions does not block it: job-level permissions apply even when the default is read-only.
 
 ### What gets dropped, and why
 

@@ -123,6 +123,46 @@ const he = {
   zara: 'זארה ישראל ↗',
   demoNote: 'גרסת MVP עם נתוני דמו בלבד. חנויות, מוצרים, מחירים ומלאי מומצאים ואינם הצעה לרכישה.',
   disclosure: 'בעתיד: ייתכן שנקבל עמלה על רכישה דרך קישור.',
+  legal: {
+    back: '← חזרה לאפליקציה',
+    nav: 'מידע משפטי',
+    terms: 'תנאי שימוש',
+    privacy: 'הודעת פרטיות',
+    commission: 'גילוי נאות: עמלות',
+    pages: {
+      terms: {
+        title: 'תנאי שימוש',
+        sections: [
+          { h: 'מה זה ONME', p: ['ONME מרכיבה לוק שלם ממוצרי חנויות, לפי המידות, התקציב והצבעים שבחרתם. ONME אינה חנות ואינה מוכרת דבר.'] },
+          { h: 'הרכישה נעשית בחנות', p: ['הרכישה, התשלום, המשלוח, ההחזרות והאחריות על המוצר הם בינכם לבין החנות שמוכרת אותו, ובהתאם לתנאים של אותה חנות. כל חנות בלוק היא הזמנה נפרדת, עם משלוח משלה.'] },
+          { h: 'מחירים ומלאי', p: ['המחירים, המבצעים והמלאי הם נכון לזמן שבו התקבל פיד המוצרים מהחנות, והזמן הזה מוצג באפליקציה. הם עשויים להשתנות אחרי כן. המחיר והמידה בדף החנות הם הקובעים: בדקו אותם לפני התשלום.', 'כשמחיר משתנה לפי מידה, מוצג המחיר הגבוה. סך הכול בלוק כולל משלוח לפי הנתונים שיש לנו על כל חנות, וייתכן שהחנות תחייב אחרת.'] },
+          { h: 'נתוני דמו', p: ['כשהאפליקציה מציגה נתוני דמו, החנויות, המוצרים, המחירים והמלאי מומצאים ואינם הצעה לרכישה.'] },
+          { h: 'ללא התחייבות', p: ['הלוקים הם הצעות. אין התחייבות שמוצר יהיה במלאי, שמידה תתאים לגוף שלכם או שהצבע יראה בדיוק כמו בתמונה. תיאורי המוצרים, התמונות והמידות הם של החנויות.'] },
+          { h: 'שימוש בשירות', p: ['השימוש חינם ואינו דורש חשבון. אין להשתמש בשירות באופן שפוגע בו או בחנויות, ואין לאסוף ממנו נתונים באופן אוטומטי.'] },
+          { h: 'שינויים', p: ['ייתכן שנעדכן את התנאים. הנוסח שמופיע בדף הזה הוא התקף.'] },
+        ],
+      },
+      privacy: {
+        title: 'הודעת פרטיות',
+        sections: [
+          { h: 'אין חשבון', p: ['ONME אינה דורשת הרשמה, שם, כתובת דוא״ל או סיסמה, ואין לה שרת שמקבל את הפרטים שלכם.'] },
+          { h: 'מה נשמר ואיפה', p: ['המידות, מידות הגוף שהזנתם (אם הזנתם), העדפות התקציב והצבעים, ולוקים שמורים נשמרים רק בדפדפן שלכם (localStorage). הם לא נשלחים אלינו ולא לאף גורם אחר.', 'אפשר למחוק את הפרופיל בכל עת בחלון "המידות שלי" ← "מחיקת הפרופיל", או על ידי ניקוי נתוני האתר בדפדפן. פרופיל ילדים שומר רק את תווית המידה, בלי שם, גיל, תאריך לידה, תמונה או מידות גוף.'] },
+          { h: 'אין מעקב באפליקציה', p: ['האפליקציה אינה משתמשת בכלי ניתוח, בפרסום או בעוגיות מעקב.', 'הדפדפן שלכם עשוי לטעון תמונות מוצרים ישירות מהחנות או מרשת השותפים שלה, גם בלי ללחוץ על קישור לחנות. השרת שמספק את התמונות מקבל את כתובת ה-IP שלכם ופרטים על הדפדפן שלכם.'] },
+          { h: 'כשעוברים לחנות', p: ['לחיצה על קישור לחנות פותחת את אתר החנות או רשת השותפים שלה. אנחנו מוסיפים לקישור מזהה לחיצה אקראי, כדי שהרשת תוכל לשייך רכישה לקישור. המזהה אינו כולל מידות, מידות גוף או פרטים אישיים. מרגע שהגעתם לאתר החנות, חלה מדיניות הפרטיות של החנות ושל הרשת, והן עשויות להשתמש בעוגיות.'] },
+          { h: 'אחסון האתר', p: ['האתר מוגש כקבצים סטטיים. שירות האחסון עשוי לתעד כתובת IP ופרטי בקשה בלוגים שלו, לפי מדיניות שלו.'] },
+        ],
+      },
+      commission: {
+        title: 'גילוי נאות: עמלות שותפים',
+        sections: [
+          { h: 'איך ONME מרוויחה', p: ['הקישורים לחנויות הם קישורי שותפים. כשאתם קונים בחנות אחרי שלחצתם על קישור כזה, החנות או רשת השותפים שלה עשויות לשלם לנו עמלה.'] },
+          { h: 'על המחיר שלכם', p: ['העמלה משולמת על ידי החנות. המחיר שאתם משלמים אינו גבוה יותר בגלל הקישור.'] },
+          { h: 'על בחירת הלוקים', p: ['גובה העמלה אינו נתון שהאפליקציה מכירה, ולכן אינו משפיע על בחירת הפריטים או על הדירוג שלהם. הלוקים נבחרים לפי המידות, התקציב, הצבעים והמבצעים שבחרתם.'] },
+          { h: 'איפה זה מופיע', p: ['הערה על כך מופיעה בתחתית האפליקציה ומתחת לקישורים. בנתוני דמו אין קישורים ואין עמלות.'] },
+        ],
+      },
+    },
+  },
   categories: { top: 'חלק עליון', bottom: 'חלק תחתון', shoes: 'נעליים', outerwear: 'שכבה עליונה', accessory: 'אביזר', onepiece: 'שמלה / אוברול' },
   categoriesOf: { top: 'חלק עליון', bottom: 'חלק תחתון', shoes: 'נעליים', outerwear: 'שכבה עליונה', accessory: 'אביזר', onepiece: 'שמלה או אוברול' },
   colorNames: {
@@ -268,6 +308,46 @@ const en = {
   zara: 'Zara Israel ↗',
   demoNote: 'MVP with mock data only. Stores, products, prices and stock are invented and are not offers.',
   disclosure: 'Later: we may earn a commission on purchases through links.',
+  legal: {
+    back: '← Back to the app',
+    nav: 'Legal information',
+    terms: 'Terms of use',
+    privacy: 'Privacy notice',
+    commission: 'Commission disclosure',
+    pages: {
+      terms: {
+        title: 'Terms of use',
+        sections: [
+          { h: 'What ONME is', p: ['ONME puts together a complete look from store products, using the sizes, budget and colors you choose. ONME is not a store and does not sell anything.'] },
+          { h: 'You buy at the store', p: ['The purchase, payment, delivery, returns and the warranty on a product are between you and the store that sells it, under that store’s own terms. Each store in a look is a separate order with its own shipping.'] },
+          { h: 'Prices and stock', p: ['Prices, sales and stock are as of the time the store’s product feed was received. That time is shown in the app. They may change afterwards. The price and size on the store’s page are what counts: check them before you pay.', 'When a price varies by size, the highest is shown. A look’s total includes shipping based on what we know about each store; the store may charge differently.'] },
+          { h: 'Demo data', p: ['When the app shows demo data, the stores, products, prices and stock are invented and are not an offer to sell.'] },
+          { h: 'No guarantee', p: ['Looks are suggestions. We do not guarantee that a product will be in stock, that a size will fit your body, or that a color will look exactly as pictured. Product descriptions, images and sizes come from the stores.'] },
+          { h: 'Using the service', p: ['It is free and needs no account. Do not use the service in a way that harms it or the stores, and do not collect data from it automatically.'] },
+          { h: 'Changes', p: ['We may update these terms. The text on this page is the current one.'] },
+        ],
+      },
+      privacy: {
+        title: 'Privacy notice',
+        sections: [
+          { h: 'No account', p: ['ONME asks for no sign-up, name, email address or password, and has no server that receives your details.'] },
+          { h: 'What is stored, and where', p: ['Your sizes, any body measurements you enter, your budget and color preferences, and saved looks are stored only in your browser (localStorage). They are not sent to us or to anyone else.', 'You can delete the profile at any time under “My sizes” → “Delete profile”, or by clearing this site’s data in your browser. A child’s profile keeps only the size labels: no name, age, date of birth, photo or body measurements.'] },
+          { h: 'No tracking in the app', p: ['The app uses no analytics, advertising or tracking cookies.', 'Your browser may load product photos directly from a store or its affiliate network, even if you never click a store link. The server providing the photos receives your IP address and browser details.'] },
+          { h: 'When you go to a store', p: ['A store link opens the store’s website or its affiliate network. We add a random click ID to the link so the network can match a purchase to the link. The ID contains no sizes, body measurements or personal details. Once you are on the store’s site, the privacy policy of that store and of the network applies, and they may use cookies.'] },
+          { h: 'Site hosting', p: ['The site is served as static files. The hosting service may record IP addresses and request details in its own logs, under its own policy.'] },
+        ],
+      },
+      commission: {
+        title: 'Commission disclosure',
+        sections: [
+          { h: 'How ONME earns money', p: ['The links to stores are affiliate links. When you buy at a store after clicking one, the store or its affiliate network may pay us a commission.'] },
+          { h: 'Your price', p: ['The store pays the commission. The price you pay is not higher because of the link.'] },
+          { h: 'How looks are chosen', p: ['The size of a commission is not data the app has, so it plays no part in which items are chosen or how they are ranked. Looks are chosen by the sizes, budget, colors and sales you set.'] },
+          { h: 'Where you will see this', p: ['A note appears at the bottom of the app and beside the links. With demo data there are no links and no commission.'] },
+        ],
+      },
+    },
+  },
   categories: { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', outerwear: 'Outer layer', accessory: 'Accessory', onepiece: 'Dress / jumpsuit' },
   categoriesOf: { top: 'top', bottom: 'bottom', shoes: 'shoes', outerwear: 'outer layer', accessory: 'accessory', onepiece: 'dress or jumpsuit' },
   colorNames: {
@@ -414,6 +494,46 @@ const ar = {
   zara: 'زارا إسرائيل ↗',
   demoNote: 'نسخة MVP ببيانات تجريبية فقط. المتاجر والمنتجات والأسعار والمخزون مُختلقة وليست عروضًا للشراء.',
   disclosure: 'مستقبلًا: قد نحصل على عمولة عند الشراء عبر الروابط.',
+  legal: {
+    back: '→ العودة إلى التطبيق',
+    nav: 'معلومات قانونية',
+    terms: 'شروط الاستخدام',
+    privacy: 'إشعار الخصوصية',
+    commission: 'الإفصاح عن العمولات',
+    pages: {
+      terms: {
+        title: 'شروط الاستخدام',
+        sections: [
+          { h: 'ما هو ONME؟', p: ['ينسّق ONME إطلالة كاملة من منتجات المتاجر وفق المقاسات والميزانية والألوان التي تختارها. ONME ليس متجرًا ولا يبيع أي منتج.'] },
+          { h: 'تشتري من المتجر', p: ['الشراء والدفع والتوصيل والإرجاع وضمان المنتج أمور تتم بينك وبين المتجر الذي يبيع المنتج وفق شروطه. لكل متجر في الإطلالة طلب منفصل وشحن خاص به.'] },
+          { h: 'الأسعار والمخزون', p: ['تعكس الأسعار والتخفيضات والمخزون الوضع وقت استلام بيانات المنتجات من المتجر. يظهر هذا الوقت في التطبيق، وقد تتغير البيانات بعده. اعتمد على السعر والمقاس في صفحة المتجر وتحقق منهما قبل الدفع.', 'عندما يختلف السعر حسب المقاس، نعرض أعلى سعر. يشمل مجموع الإطلالة تكلفة الشحن وفق المعلومات المتاحة عن كل متجر، وقد يفرض المتجر تكلفة مختلفة.'] },
+          { h: 'البيانات التجريبية', p: ['عندما يعرض التطبيق بيانات تجريبية، تكون المتاجر والمنتجات والأسعار والمخزون افتراضية ولا تشكّل عرضًا للبيع.'] },
+          { h: 'حدود الضمان', p: ['الإطلالات مجرد اقتراحات. لا نضمن توفر المنتج أو ملاءمة المقاس لك أو تطابق اللون تمامًا مع الصورة. مصدر أوصاف المنتجات وصورها ومقاساتها هو المتاجر.'] },
+          { h: 'استخدام الخدمة', p: ['الخدمة مجانية ولا تتطلب حسابًا. لا تستخدمها بطريقة تضر بها أو بالمتاجر، ولا تجمع البيانات منها آليًا.'] },
+          { h: 'التغييرات', p: ['قد نحدّث هذه الشروط. النص المعروض في هذه الصفحة هو النسخة الحالية.'] },
+        ],
+      },
+      privacy: {
+        title: 'إشعار الخصوصية',
+        sections: [
+          { h: 'لا حاجة إلى حساب', p: ['لا يتطلب استخدام ONME التسجيل أو إدخال اسم أو بريد إلكتروني أو كلمة مرور، ولا يوجد لدينا خادم يستقبل بياناتك.'] },
+          { h: 'ما الذي نحفظه وأين؟', p: ['تُحفظ مقاساتك وأي قياسات للجسم تدخلها وميزانيتك وتفضيلات الألوان والإطلالات المحفوظة في متصفحك فقط (localStorage). لا تُرسل إلينا أو إلى أي جهة أخرى.', 'يمكنك حذف الملف الشخصي في أي وقت باختيار «مقاساتي» ثم «حذف الملف الشخصي»، أو بمسح بيانات الموقع في متصفحك. يقتصر ملف الطفل على تسميات المقاسات، ولا يشمل الاسم أو العمر أو تاريخ الميلاد أو الصورة أو قياسات الجسم.'] },
+          { h: 'لا تتبّع في التطبيق', p: ['لا يستخدم التطبيق أدوات تحليل أو ملفات تعريف ارتباط للإعلانات أو التتبّع.', 'قد يحمّل متصفحك صور المنتجات مباشرة من المتجر أو شبكة التسويق بالعمولة التابعة له، حتى لو لم تنقر على رابط المتجر. يتلقى الخادم الذي يوفّر الصور عنوان IP الخاص بك وتفاصيل عن متصفحك.'] },
+          { h: 'عند الانتقال إلى متجر', p: ['يفتح الرابط موقع المتجر أو شبكة التسويق بالعمولة التابعة له. نضيف إلى الرابط معرّفًا عشوائيًا للنقرة حتى تتمكن الشبكة من ربط الشراء بالرابط. لا يتضمن المعرّف مقاسات أو قياسات للجسم أو بيانات شخصية. عند وصولك إلى موقع المتجر، تسري سياسات الخصوصية الخاصة بالمتجر والشبكة، وقد يستخدمان ملفات تعريف الارتباط.'] },
+          { h: 'استضافة الموقع', p: ['يُقدّم الموقع على شكل ملفات ثابتة. قد تسجّل خدمة الاستضافة عناوين IP وتفاصيل الطلبات في سجلاتها وفق سياستها الخاصة.'] },
+        ],
+      },
+      commission: {
+        title: 'الإفصاح عن العمولات',
+        sections: [
+          { h: 'كيف يحقق ONME إيرادات؟', p: ['روابط المتاجر هي روابط تسويق بالعمولة. عند الشراء من متجر بعد النقر على أحدها، قد يدفع لنا المتجر أو شبكة التسويق التابعة له عمولة.'] },
+          { h: 'السعر الذي تدفعه', p: ['يدفع المتجر العمولة. لا يزيد السعر الذي تدفعه بسبب استخدام الرابط.'] },
+          { h: 'كيف نختار الإطلالات؟', p: ['لا يملك التطبيق بيانات عن قيمة العمولة، لذا لا تؤثر في اختيار القطع أو ترتيبها. نختار الإطلالات وفق المقاسات والميزانية والألوان وتفضيلات التخفيضات التي تحددها.'] },
+          { h: 'أين يظهر الإفصاح؟', p: ['تظهر ملاحظة أسفل التطبيق وبجانب الروابط. لا توجد روابط شراء أو عمولات عند عرض البيانات التجريبية.'] },
+        ],
+      },
+    },
+  },
   categories: { top: 'قطعة علوية', bottom: 'قطعة سفلية', shoes: 'أحذية', outerwear: 'طبقة خارجية', accessory: 'إكسسوار', onepiece: 'فستان أو جمبسوت' },
   categoriesOf: { top: 'قطعة علوية', bottom: 'قطعة سفلية', shoes: 'أحذية', outerwear: 'طبقة خارجية', accessory: 'إكسسوار', onepiece: 'فستان أو جمبسوت' },
   colorNames: {

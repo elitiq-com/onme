@@ -6,6 +6,8 @@ Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts togethe
 
 **Colors to avoid:** the ⊘ button next to a color in the picker keeps that color out of every look. The avoided color is shown struck through (and announced as "avoided" to screen readers). Avoided colors are saved with your preferences. A color cannot be both liked and avoided: marking one clears the other. If the avoided colors rule out every item in a category or every in-stock match for your colors and size, the app says so and offers to clear them (D33).
 
+**Legal pages:** terms of use, privacy notice and commission disclosure (Hebrew, English and Arabic), linked from the footer and at `#terms`, `#privacy`, `#commission`. The copy is a draft pending legal review (D45); counsel must approve it before real affiliate links go live.
+
 ## Run it locally
 
 Needs Node 20 or newer.

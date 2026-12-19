@@ -7,6 +7,7 @@ import { LANGS, makeT } from './ui/i18n.js'
 import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
 import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
 import { compareSizes } from './ui/sizes.js'
+import { legalPageFromHash, legalPageHtml, legalLinksHtml } from './ui/legal.js'
 import { savedLabels, sizeSystem } from './outfit-engine/sizes.js'
 
 const HEX = {
@@ -90,6 +91,24 @@ function recomputeSoon() {
 
 // ───────────────────────── shell ─────────────────────────
 
+function languageButtons() {
+  return `<span class="langs" role="group" aria-label="Language / שפה / اللغة">
+    ${Object.entries(LANGS).map(([code, l]) => `<button type="button" class="lang-btn" data-lang="${code}" lang="${code}" aria-pressed="${code === state.lang}">${esc(l.name)}</button>`).join('')}
+  </span>`
+}
+
+function wireLanguages() {
+  for (const b of document.querySelectorAll('[data-lang]'))
+    b.onclick = () => {
+      if (b.dataset.lang === state.lang) return
+      state.lang = b.dataset.lang
+      t = makeT(state.lang)
+      save(state)
+      renderCurrent()
+      $(`[data-lang="${state.lang}"]`).focus()
+    }
+}
+
 function renderShell() {
   const L = LANGS[state.lang]
   document.documentElement.lang = state.lang
@@ -105,9 +124,7 @@ function renderShell() {
       <nav aria-label="ONME">
         <button type="button" id="btnSizes">${esc(t('mySizes'))}</button>
         <button type="button" id="btnSaved">♡ ${esc(t('saved'))} <span id="savedCount"></span></button>
-        <span class="langs" role="group" aria-label="Language / שפה / اللغة">
-          ${Object.entries(LANGS).map(([code, l]) => `<button type="button" class="lang-btn" data-lang="${code}" lang="${code}" aria-pressed="${code === state.lang}">${esc(l.name)}</button>`).join('')}
-        </span>
+        ${languageButtons()}
       </nav>
     </header>
     <main>
@@ -175,7 +192,7 @@ function renderShell() {
         <a class="ext" href="https://www.zara.com/il/he/" target="_blank" rel="noopener noreferrer">${esc(t('zara'))}</a>
       </section>
     </main>
-    <footer><p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p lang="en" dir="ltr">Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
+    <footer>${legalLinksHtml(t, esc)}<p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p lang="en" dir="ltr">Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
     <div id="status" role="status" class="visually-hidden"></div>
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
@@ -200,15 +217,7 @@ function renderPwaStatus() {
 function wireShell() {
   $('#btnSizes').onclick = openProfile
   $('#btnSaved').onclick = openSaved
-  for (const b of document.querySelectorAll('[data-lang]'))
-    b.onclick = () => {
-      if (b.dataset.lang === state.lang) return
-      state.lang = b.dataset.lang
-      t = makeT(state.lang)
-      save(state)
-      renderShell()
-      $(`[data-lang="${state.lang}"]`).focus()
-    }
+  wireLanguages()
   const budget = $('#budget')
   budget.oninput = () => {
     state.prefs.budget = budget.value === '' ? '' : Number(budget.value)
@@ -598,7 +607,7 @@ dlg.onkeydown = (e) => {
 }
 dlg.onclose = () => {
   // The initial profile dialog has no opener for the browser to restore.
-  if (!dlg.open && (dlg.contains(document.activeElement) || document.activeElement === document.body)) $('#btnSizes').focus()
+  if (!dlg.open && (dlg.contains(document.activeElement) || document.activeElement === document.body)) $('#btnSizes')?.focus()
 }
 
 function openDialog(html, onReady) {
@@ -749,12 +758,54 @@ function openSaved() {
 
 // ───────────────────────── start ─────────────────────────
 
-renderShell()
+/** A legal page (#terms, #privacy, #commission) replaces the app view; any other hash shows the app. */
+function renderLegal(page) {
+  const L = LANGS[state.lang]
+  document.documentElement.lang = state.lang
+  document.documentElement.dir = L.dir
+  document.title = `ONME · ${t(`legal.${page}`)}`
+  $('#app').innerHTML = `
+    <header class="top">
+      <div><div class="logo">ONME<span aria-hidden="true">.</span></div></div>
+      <nav aria-label="ONME">
+        <a class="navlink" href="#" id="legalBack">${esc(t('legal.back'))}</a>
+        ${languageButtons()}
+      </nav>
+    </header>
+    <main class="legal">${legalPageHtml(t, page, esc)}</main>
+    <footer>${legalLinksHtml(t, esc)}</footer>`
+  wireLanguages()
+}
+
+let legalPage = null
+function renderCurrent() {
+  if (legalPage) renderLegal(legalPage)
+  else renderShell()
+}
+
+function route() {
+  const next = legalPageFromHash(location.hash)
+  const from = legalPage
+  legalPage = next
+  if (next) {
+    if (dlg.open) dlg.close()
+    renderLegal(next)
+    $('#legalTitle').focus()
+    window.scrollTo(0, 0)
+  } else {
+    renderShell()
+    if (!state.profile || !deptOk(state.profile.department)) openProfile()
+    else if (from) $(`[data-legal=${from}]`)?.focus()
+  }
+}
+window.addEventListener('hashchange', route)
+
 window.addEventListener('offline', () => ((offline = true), renderPwaStatus()))
 window.addEventListener('online', () => ((offline = false), renderPwaStatus()))
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   registerWorker({ onUpdate: (apply) => ((applyUpdate = apply), renderPwaStatus()) })?.catch(() => {})
 }
+
 // Broken real image → tinted placeholder silhouette.
 document.addEventListener(
   'error',
@@ -769,4 +820,4 @@ document.addEventListener(
   true,
 )
 
-if (!state.profile || !deptOk(state.profile.department)) openProfile()
+route()

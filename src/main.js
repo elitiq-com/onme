@@ -5,8 +5,10 @@ import { clickId, trackedLink } from './ui/links.js'
 import { groupByStore } from './ui/store-groups.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, isSuggestedSize, suggestionsFor, COLORS, STYLES, FITS, DEPARTMENTS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
+import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
 import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
 import { compareSizes } from './ui/sizes.js'
+import { savedLabels, sizeSystem } from './outfit-engine/sizes.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
@@ -27,6 +29,8 @@ let error = null
 let notice = null // { type: 'rebuilt', category, size }
 let stockOverride = {} // simulated stock changes, this tab only
 let started = false
+let offline = typeof navigator !== 'undefined' && navigator.onLine === false
+let applyUpdate = null // set when a new deploy is waiting
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -93,6 +97,7 @@ function renderShell() {
   document.documentElement.dir = L.dir
   document.title = `ONME · ${t('heroTitle')}`
   $('#app').innerHTML = `
+    <div id="pwaStatus"></div>
     <header class="top">
       <div>
         <div class="logo">ONME<span aria-hidden="true">.</span></div>
@@ -176,9 +181,21 @@ function renderShell() {
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
   wireShell()
+  renderPwaStatus()
   syncPrefs()
   renderProfileChip()
   renderResult()
+}
+
+function renderPwaStatus() {
+  const el = $('#pwaStatus')
+  if (!el) return
+  const asOf = formatAsOf(pricesAsOf(catalog), LANGS[state.lang].locale)
+  el.innerHTML =
+    (offline ? `<div class="banner" role="status">${esc(t('offlineBanner', { time: asOf }))}</div>` : '') +
+    (applyUpdate ? `<div class="banner update" role="status"><span>${esc(t('updateReady'))}</span> <button type="button" id="btnUpdate">${esc(t('updateReload'))}</button></div>` : '')
+  const b = $('#btnUpdate')
+  if (b) b.onclick = () => applyUpdate()
 }
 
 function wireShell() {
@@ -273,7 +290,7 @@ function renderProfileChip() {
   const p = state.profile
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
-  const sizes = SIZED_CATEGORIES.map((c) => p.sizes?.[c]).filter(Boolean)
+  const sizes = SIZED_CATEGORIES.flatMap((c) => savedLabels(p.sizes?.[c]))
   el.innerHTML = t('profileSummary', { dept: esc(t(p.department)), sizes: sizes.length ? sizes.map(catalogHtml).join(' · ') : esc(t('guest')) })
 }
 
@@ -498,6 +515,7 @@ function renderError(el) {
 }
 
 function act(a) {
+  $('.toast')?.remove() // Keep the previous save confirmation clear of the next focused action.
   if (!current) return
   const ids = current.items.map((x) => x.item.id)
   if (a === 'another') {
@@ -600,11 +618,15 @@ function sizesFor(dept, category) {
 
 function openProfile() {
   const p = state.profile || { department: catalog.departments[0], sizes: {}, fit: '', body: {} }
-  const sizeSelect = (dept, c, val) =>
-    `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
-      .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
-      .join('')}</select></label>`
-  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.filter((c) => sizesFor(dept, c).length).map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.flatMap((c) => {
+    const selected = savedLabels(sizes?.[c])
+    const labels = [...new Set([...sizesFor(dept, c), ...selected])]
+    const systems = [...new Set(labels.map(sizeSystem))]
+    return systems.map((system) =>
+      `<label>${esc(catName(c))} · ${esc(t(`sizeSystems.${system}`))}<select name="size_${c}" data-system="${system}"><option value="">${esc(t('notSet'))}</option>${labels.filter((s) => sizeSystem(s) === system)
+        .map((s) => `<option value="${esc(s)}" ${selected.includes(s) ? 'selected' : ''}>${esc(s)}</option>`)
+        .join('')}</select></label>`)
+  }).join('')
   openDialog(
     `<form class="dlg" id="profileForm" method="dialog">
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
@@ -642,6 +664,7 @@ function openProfile() {
       // Sizes the user accepted from a suggestion: category → label. Kept only while the select still shows it.
       let fromBody = { ...(p.sizeFrom || {}) }
       const bodyNow = () => Object.fromEntries(BODY_FIELDS.map((f) => [f, form.elements[`body_${f}`].value]))
+      const sizeSelect = (category, label) => form.querySelector(`select[name="size_${category}"][data-system="${sizeSystem(label)}"]`)
       const renderSuggestions = () => {
         const dept = form.department.value || catalog.departments[0]
         if (dept === 'kids') {
@@ -651,7 +674,7 @@ function openProfile() {
         const found = suggestionsFor(sizeCharts, catalog.merchants.map((m) => m.id), dept, bodyNow())
         const lines = ['top', 'bottom', 'outerwear', 'shoes'].flatMap((c) =>
           (found[c] || []).map(({ label, merchantIds }) => {
-            const chosen = form.elements[`size_${c}`].value
+            const chosen = sizeSelect(c, label)?.value
             const stores = merchantIds.map((id) => catalogHtml(merchantsById[id].name)).join(state.lang === 'ar' ? '، ' : ', ')
             const canFill = !chosen && sizesFor(dept, c).includes(label)
             const action = canFill
@@ -670,7 +693,7 @@ function openProfile() {
       }
       $('#sizeSuggest').onclick = (e) => {
         const b = e.target.closest('[data-suggest]')
-        const sel = b && form.elements[`size_${b.dataset.suggest}`]
+        const sel = b && sizeSelect(b.dataset.suggest, b.dataset.label)
         if (!sel || sel.value) return // never overwrite a size the user has chosen
         sel.value = b.dataset.label
         fromBody[b.dataset.suggest] = b.dataset.label
@@ -686,7 +709,7 @@ function openProfile() {
           fromBody = {}
         }
         const m = /^size_(\w+)$/.exec(e.target.name || '')
-        if (m && fromBody[m[1]] !== e.target.value) delete fromBody[m[1]]
+        if (m && fromBody[m[1]] && sizeSelect(m[1], fromBody[m[1]]) === e.target) delete fromBody[m[1]]
         renderSuggestions()
       }
       renderSuggestions()
@@ -703,9 +726,11 @@ function openProfile() {
         const d = new FormData(form)
         state.profile = minimiseProfile({
           department: d.get('department') || catalog.departments[0],
-          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, d.get(`size_${c}`) || ''])),
+          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, Object.fromEntries(
+            d.getAll(`size_${c}`).filter(Boolean).map((label) => [sizeSystem(label), label]),
+          )])),
           fit: d.get('fit') || '',
-          sizeFrom: Object.fromEntries(Object.entries(fromBody).filter(([c, label]) => d.get(`size_${c}`) === label)),
+          sizeFrom: Object.fromEntries(Object.entries(fromBody).filter(([c, label]) => d.getAll(`size_${c}`).includes(label))),
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),
         })
@@ -778,6 +803,11 @@ function openSaved() {
 // ───────────────────────── start ─────────────────────────
 
 renderShell()
+window.addEventListener('offline', () => ((offline = true), renderPwaStatus()))
+window.addEventListener('online', () => ((offline = false), renderPwaStatus()))
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  registerWorker({ onUpdate: (apply) => ((applyUpdate = apply), renderPwaStatus()) })?.catch(() => {})
+}
 // Broken real image → tinted placeholder silhouette.
 document.addEventListener(
   'error',

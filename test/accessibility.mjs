@@ -213,7 +213,7 @@ test('Adult size suggestions clear when switching to a kids profile', async (ctx
   const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('onme.v1')).profile)
   assert.deepEqual(Object.keys(profile).sort(), ['department', 'sizes'])
   assert.equal(profile.department, 'kids')
-  assert.equal(profile.sizes.top, '5-6Y')
+  assert.deepEqual(profile.sizes.top, { age: '5-6Y' })
 })
 
 test('Arabic suggestions keep the exact size label in left-to-right order', async (ctx) => {
@@ -232,4 +232,28 @@ test('Arabic suggestions keep the exact size label in left-to-right order', asyn
   assert.equal(await suggestion.locator('bdi[dir=ltr]').textContent(), label)
   await suggestion.click()
   assert.equal(await page.inputValue('[name=size_top]'), label)
+})
+
+test('A suggested size and a manual size in another system save independently', async (ctx) => {
+  const page = await browser.newPage()
+  ctx.after(() => page.close())
+  page.setDefaultTimeout(5000)
+  await page.addInitScript(() => {
+    const profile = { department: 'men', sizes: { top: { UK: 'UK 10' } } }
+    localStorage.setItem('onme.v1', JSON.stringify({ profile }))
+  })
+  await page.goto(server.resolvedUrls.local[0])
+  await page.click('#btnSizes')
+  await page.fill('[name=body_chest]', '100')
+  const suggestion = page.locator('[data-suggest=top]').first()
+  const label = await suggestion.getAttribute('data-label')
+  await suggestion.click()
+  const uk = page.locator('[name=size_top][data-system=UK]')
+  assert.equal(await uk.inputValue(), 'UK 10')
+  await uk.selectOption('')
+  await uk.selectOption('UK 10')
+  await page.click('#profileForm [type=submit]')
+  const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('onme.v1')).profile)
+  assert.deepEqual(profile.sizes.top, { letters: label, UK: 'UK 10' })
+  assert.equal(profile.sizeFrom.top, label)
 })

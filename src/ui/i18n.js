@@ -91,6 +91,7 @@ const he = {
   kids: 'ילדים',
   kidsNote: 'פרופיל ילדים (בערך גילאי {min}–{max}): הפרופיל שומר רק מידות לבוש, בדפדפן הזה בלבד. בלי שם, גיל, תאריך לידה, תמונה או מידות גוף. אפשר למחוק אותו בכל עת.',
   sizesTitle: 'מידות לבוש',
+  sizeSystems: { EU: 'EU', UK: 'UK', US: 'US', 'W/L': 'מותן / אורך', letters: 'אותיות', age: 'טווח גילאים' },
   notSet: 'לא הוזן',
   fit: 'גזרה מועדפת',
   fitAny: 'ללא העדפה',
@@ -151,6 +152,9 @@ const he = {
   simDemo: '(הדגמה)',
   deptUnavailable: 'אין עדיין מספיק פריטים במחלקה זו',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'אין חיבור. מחירים נכון ל-{time}',
+  updateReady: 'קטלוג חדש זמין',
+  updateReload: 'טעינה מחדש',
 }
 
 const en = {
@@ -238,6 +242,7 @@ const en = {
   kids: 'Kids',
   kidsNote: 'Kids profile (about ages {min}–{max}): the profile keeps only clothing sizes, in this browser only. No name, age, birth date, photo or body measurements. You can delete it at any time.',
   sizesTitle: 'Clothing sizes',
+  sizeSystems: { EU: 'EU', UK: 'UK', US: 'US', 'W/L': 'Waist / length', letters: 'Letters', age: 'Age range' },
   notSet: 'Not set',
   fit: 'Preferred fit',
   fitAny: 'No preference',
@@ -298,6 +303,9 @@ const en = {
   simDemo: '(demo)',
   deptUnavailable: 'Not enough items in this department yet',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'Offline, prices as of {time}',
+  updateReady: 'New catalog available',
+  updateReload: 'Reload',
 }
 
 // DRAFT Arabic copy (D42): machine-written, pending native-speaker review. Do not present it as reviewed.
@@ -386,6 +394,7 @@ const ar = {
   kids: 'أطفال',
   kidsNote: 'ملف الأطفال (من سن {min} إلى {max} سنة تقريبًا) يحفظ مقاسات الملابس فقط في هذا المتصفح. لا يحفظ الاسم أو العمر أو تاريخ الميلاد أو الصورة أو قياسات الجسم. يمكنك حذف الملف في أي وقت.',
   sizesTitle: 'مقاسات الملابس',
+  sizeSystems: { EU: 'EU', UK: 'UK', US: 'US', 'W/L': 'الخصر / الطول', letters: 'حروف', age: 'الفئة العمرية' },
   notSet: 'غير مدخل',
   fit: 'القَصّة المفضلة',
   fitAny: 'بدون تفضيل',
@@ -446,6 +455,9 @@ const ar = {
   simDemo: '(تجريبي)',
   deptUnavailable: 'لا توجد بعد قطع كافية في هذا القسم',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'لا يوجد اتصال بالإنترنت. آخر تحديث للأسعار في {time}',
+  updateReady: 'يتوفر كتالوج جديد',
+  updateReload: 'إعادة التحميل',
 }
 
 const dict = { he, en, ar }

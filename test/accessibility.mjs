@@ -136,6 +136,7 @@ for (const lang of ['he', 'en']) {
     await focused('#resultTitle')
     for (const action of ['like', 'another', 'dislike', 'simulate']) await tab(`#result [data-act=${action}]`)
     await tab('a.ext')
+    for (const id of ['terms', 'privacy', 'commission']) await tab(`footer a[data-legal=${id}]`)
     await tab('#sticky [data-act=like]')
     await press('Enter')
     await tab('#sticky [data-act=another]')
@@ -156,6 +157,36 @@ for (const lang of ['he', 'en']) {
     await tab('[data-close]')
     await press('Escape')
     await focused('#btnSaved')
+  })
+}
+
+for (const lang of ['he', 'en']) {
+  test(`Legal pages are reachable from the footer, pass the checks and lead back (${lang})`, { timeout: 60000 }, async (ctx) => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' })
+    ctx.after(() => page.close())
+    page.setDefaultTimeout(5000)
+    const t = makeT(lang)
+    await page.addInitScript({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') })
+    await page.addInitScript((l) => localStorage.setItem('onme.v1', JSON.stringify({ lang: l, profile: { department: 'men', sizes: {} } })), lang)
+    await page.goto(server.resolvedUrls.local[0])
+    await page.locator('#btnSizes').waitFor()
+    for (const id of ['terms', 'privacy', 'commission']) {
+      await page.locator(`footer a[data-legal=${id}]`).click()
+      await page.waitForSelector('#legalTitle:focus')
+      assert.equal(await page.locator('#legalTitle').innerText(), t.d.legal.pages[id].title)
+      assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      await audit(page)
+      await page.locator('#legalBack').click()
+      await page.waitForSelector(`[data-legal=${id}]:focus`)
+      assert.equal(await page.locator('#btnSizes').count(), 1)
+    }
+    // A direct link opens the page without the profile dialog, and the language switch keeps the page.
+    await page.goto(`${server.resolvedUrls.local[0]}#privacy`)
+    await page.waitForSelector('#legalTitle')
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    await page.locator('#btnLang').click()
+    const other = lang === 'he' ? 'en' : 'he'
+    assert.equal(await page.locator('#legalTitle').innerText(), makeT(other).d.legal.pages.privacy.title)
   })
 }
 

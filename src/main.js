@@ -6,6 +6,7 @@ import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYL
 import { LANGS, makeT } from './ui/i18n.js'
 import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
 import { compareSizes } from './ui/sizes.js'
+import { legalPageFromHash, legalPageHtml, legalLinksHtml } from './ui/legal.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
@@ -163,7 +164,7 @@ function renderShell() {
         <a class="ext" href="https://www.zara.com/il/he/" target="_blank" rel="noopener noreferrer">${esc(t('zara'))}</a>
       </section>
     </main>
-    <footer><p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p lang="en" dir="ltr">Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
+    <footer>${legalLinksHtml(t, esc)}<p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p lang="en" dir="ltr">Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
     <div id="status" role="status" class="visually-hidden"></div>
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
@@ -180,7 +181,7 @@ function wireShell() {
     state.lang = state.lang === 'he' ? 'en' : 'he'
     t = makeT(state.lang)
     save(state)
-    renderShell()
+    renderCurrent()
     $('#btnLang').focus()
   }
   const budget = $('#budget')
@@ -571,7 +572,7 @@ dlg.onkeydown = (e) => {
 }
 dlg.onclose = () => {
   // The initial profile dialog has no opener for the browser to restore.
-  if (!dlg.open && (dlg.contains(document.activeElement) || document.activeElement === document.body)) $('#btnSizes').focus()
+  if (!dlg.open && (dlg.contains(document.activeElement) || document.activeElement === document.body)) $('#btnSizes')?.focus()
 }
 
 function openDialog(html, onReady) {
@@ -716,7 +717,54 @@ function openSaved() {
 
 // ───────────────────────── start ─────────────────────────
 
-renderShell()
+/** A legal page (#terms, #privacy, #commission) replaces the app view; any other hash shows the app. */
+function renderLegal(page) {
+  const L = LANGS[state.lang]
+  document.documentElement.lang = state.lang
+  document.documentElement.dir = L.dir
+  document.title = `ONME · ${t(`legal.${page}`)}`
+  $('#app').innerHTML = `
+    <header class="top">
+      <div><div class="logo">ONME<span aria-hidden="true">.</span></div></div>
+      <nav aria-label="ONME">
+        <a class="navlink" href="#" id="legalBack">${esc(t('legal.back'))}</a>
+        <button type="button" id="btnLang" lang="${state.lang === 'he' ? 'en' : 'he'}">${esc(t('langSwitch'))}</button>
+      </nav>
+    </header>
+    <main class="legal">${legalPageHtml(t, page, esc)}</main>
+    <footer>${legalLinksHtml(t, esc)}</footer>`
+  $('#btnLang').onclick = () => {
+    state.lang = state.lang === 'he' ? 'en' : 'he'
+    t = makeT(state.lang)
+    save(state)
+    renderLegal(page)
+    $('#btnLang').focus()
+  }
+}
+
+let legalPage = null
+function renderCurrent() {
+  if (legalPage) renderLegal(legalPage)
+  else renderShell()
+}
+
+function route() {
+  const next = legalPageFromHash(location.hash)
+  const from = legalPage
+  legalPage = next
+  if (next) {
+    if (dlg.open) dlg.close()
+    renderLegal(next)
+    $('#legalTitle').focus()
+    window.scrollTo(0, 0)
+  } else {
+    renderShell()
+    if (!state.profile || !deptOk(state.profile.department)) openProfile()
+    else if (from) $(`[data-legal=${from}]`)?.focus()
+  }
+}
+window.addEventListener('hashchange', route)
+
 // Broken real image → tinted placeholder silhouette.
 document.addEventListener(
   'error',
@@ -731,4 +779,4 @@ document.addEventListener(
   true,
 )
 
-if (!state.profile || !deptOk(state.profile.department)) openProfile()
+route()

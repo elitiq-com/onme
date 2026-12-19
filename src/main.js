@@ -53,7 +53,8 @@ function engineInput() {
   }
 }
 
-function compute({ scroll = false } = {}) {
+function compute({ focusResult = false } = {}) {
+  clearTimeout(debounce)
   started = true
   notice = null
   const r = buildOutfit(engineInput())
@@ -67,8 +68,7 @@ function compute({ scroll = false } = {}) {
     ranked = []
     error = r.error
   }
-  renderResult()
-  if (scroll && innerWidth < 861) $('#result').scrollIntoView({ block: 'start' })
+  renderResult(focusResult)
 }
 
 let debounce
@@ -88,7 +88,7 @@ function renderShell() {
   $('#app').innerHTML = `
     <header class="top">
       <div>
-        <div class="logo" aria-label="ONME">ONME<span>.</span></div>
+        <div class="logo">ONME<span aria-hidden="true">.</span></div>
         <div class="profile-chip" id="profileChip"></div>
       </div>
       <nav aria-label="ONME">
@@ -122,7 +122,7 @@ function renderShell() {
             <span class="label" id="lblColors">${esc(t('colors'))} <small>· ${esc(t('colorsHint'))}</small></span>
             <div class="chips" role="group" aria-labelledby="lblColors">
               ${COLORS.map(
-                (c) => `<span class="chip-pair"><button type="button" class="chip" data-color="${c}"><i style="background:${HEX[c]}"></i><span class="cname">${esc(t(`colorNames.${c}`))}</span><span class="visually-hidden" data-avoided-state></span></button><button type="button" class="avoid" data-avoid="${c}" title="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}" aria-label="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}">⊘</button></span>`,
+                (c) => `<span class="chip-pair"><button type="button" class="chip" data-color="${c}"><i aria-hidden="true" style="background:${HEX[c]}"></i><span class="cname">${esc(t(`colorNames.${c}`))}</span><span class="visually-hidden" data-avoided-state></span></button><button type="button" class="avoid" data-avoid="${c}" title="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}" aria-label="${esc(t('avoidColor', { color: t(`colorNames.${c}`) }))}">⊘</button></span>`,
               ).join('')}
             </div>
             <p class="hint" id="avoidHint"><small>${esc(t('avoidHint'))}</small></p>
@@ -151,7 +151,7 @@ function renderShell() {
           <button type="button" class="lime cta" id="btnGo">${esc(t('dressMe'))}</button>
         </section>
 
-        <section class="card result" id="result" aria-live="polite" aria-labelledby="resultTitle"></section>
+        <section class="card result" id="result" aria-labelledby="resultTitle"></section>
       </div>
 
       <section class="card manual" aria-labelledby="manualTitle">
@@ -162,7 +162,8 @@ function renderShell() {
         <a class="ext" href="https://www.zara.com/il/he/" target="_blank" rel="noopener noreferrer">${esc(t('zara'))}</a>
       </section>
     </main>
-    <footer><p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p>Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
+    <footer><p>${esc(dataLine())}${isFeed ? ' ' + esc(t('commission')) : ' ' + esc(t('disclosure'))}</p><p lang="en" dir="ltr">Catalog ${esc(catalog.version)} · ${catalog.items.length} items · ${catalog.merchants.length} ${isFeed ? 'stores' : 'mock stores'}</p></footer>
+    <div id="status" role="status" class="visually-hidden"></div>
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
   wireShell()
@@ -179,6 +180,7 @@ function wireShell() {
     t = makeT(state.lang)
     save(state)
     renderShell()
+    $('#btnLang').focus()
   }
   const budget = $('#budget')
   budget.oninput = () => {
@@ -238,7 +240,7 @@ function wireShell() {
     save(state)
     recomputeSoon()
   }
-  $('#btnGo').onclick = () => compute({ scroll: true })
+  $('#btnGo').onclick = () => compute({ focusResult: true })
 }
 
 /** Update toggle states in place so focus is never lost. */
@@ -279,14 +281,49 @@ function pic(item) {
     return `<img class="photo" loading="lazy" referrerpolicy="no-referrer" src="${esc(item.image)}" alt="${esc(itemName(item))}"
       data-ph="images/placeholders/${esc(item.category)}.svg" data-ink="${HEX[item.colors[0]]}">`
   const src = esc(item.image)
-  return `<span class="ph-wrap"><span class="ph" role="img" aria-label="${esc(itemName(item))}, ${esc(colorList(item.colors))}"
+  return `<span class="ph-wrap"><span class="ph" aria-hidden="true"
     style="background:${HEX[item.colors[0]]};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></span></span>`
 }
 
-function renderResult() {
+function renderResult(focusResult = false) {
   const el = $('#result')
   const sticky = $('#sticky')
+  const active = document.activeElement
+  const container = active.closest('#result, #sticky')
+  const action = active.dataset.act
+  drawResult(el, sticky)
+  const budget = $('#budget')
+  if (started && error?.code === 'INVALID_BUDGET') {
+    budget.setAttribute('aria-invalid', 'true')
+    budget.setAttribute('aria-describedby', 'errorReason')
+  } else {
+    budget.removeAttribute('aria-invalid')
+    budget.removeAttribute('aria-describedby')
+  }
+  if (!started) return
+
+  // Keep the keyboard in the same action row across replacements. When the
+  // action disappears (e.g. an error was fixed), start at the new heading.
+  const title = $('#resultTitle')
+  const replacement = action && container?.querySelector(`[data-act="${action}"]:enabled`)
+  if (focusResult || (container && !replacement)) {
+    title.focus({ preventScroll: true })
+    el.scrollIntoView({ block: 'start' })
+  } else {
+    replacement?.focus()
+  }
+
+  // Announce a short update instead of reading every card on each input.
+  const message = error ? $('#errorReason').textContent : [
+    $('.price', el).textContent,
+    ...Array.from(el.querySelectorAll('.notice'), (n) => n.textContent),
+  ].join(' · ')
+  $('#status').textContent = document.activeElement === title ? message : `${title.textContent}. ${message}`
+}
+
+function drawResult(el, sticky) {
   sticky.classList.remove('on')
+  sticky.replaceChildren()
   if (!started) {
     el.innerHTML = `<h2 id="resultTitle" class="visually-hidden">${esc(t('resultTitle'))}</h2><div class="placeholder-msg"><div><div style="font-size:40px">✧</div>${esc(t('heroSub'))}</div></div>`
     return
@@ -310,16 +347,16 @@ function renderResult() {
 
   el.innerHTML = `
     <div class="result-head">
-      <h2 id="resultTitle">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('pieces'))}</h2>
+      <h2 id="resultTitle" tabindex="-1">${esc(t('resultTitle'))} · ${o.items.length} ${esc(t('pieces'))}</h2>
       <span class="price">${money(o.totalMinor)}</span>
     </div>
     <small>${esc(t('left'))}: <b>${money(o.remainingMinor)}</b></small>
     ${o.items.some((x) => x.category === ONE_PIECE) ? `<p class="datanote">${esc(t('onePieceNote', { n: o.items.length, m: o.items.length + 1 }))}</p>` : ''}
     ${isFeed ? `<p class="datanote">${esc(dataLine())}${isStale() ? ' ' + esc(t('dataStale')) : ''}</p>` : ''}
-    ${notice?.type === 'rebuilt' ? `<div class="notice" role="status">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
+    ${notice?.type === 'rebuilt' ? `<div class="notice">${esc(t('rebuilt', { category: t(`categoriesOf.${notice.category}`), size: notice.size ?? '' }))}</div>` : ''}
     ${
       o.swaps.length
-        ? `<div class="notice" role="status"><b>⇄ ${esc(t('swapTitle'))}</b><ul>${o.swaps
+        ? `<div class="notice"><b>⇄ ${esc(t('swapTitle'))}</b><ul>${o.swaps
             .map(
               (s) =>
                 `<li>${esc(catName(s.category))}: ${esc(
@@ -338,7 +375,7 @@ function renderResult() {
             <div class="pic">${pic(item)}<span class="tag">${esc(isFeed ? merchantsById[item.merchantId].name : t('mockStore'))}</span></div>
             <div class="body">
               <div class="cat">${esc(catName(category))}</div>
-              <div class="name">${esc(itemName(item))}</div>
+              <div class="name" id="item-${category}">${esc(itemName(item))}</div>
               <div class="meta">${esc(colorList(item.colors))} · ${esc(merchantsById[item.merchantId].name)}</div>
               <div class="row">
                 ${sizeVerified ? `<span class="badge">${esc(sz)}</span>` : `<span class="badge warn">${esc(t('sizeUnverified'))}</span>`}
@@ -346,13 +383,13 @@ function renderResult() {
               </div>
               ${saving > 0 ? `<small><s>${money(item.originalPriceMinor)}</s> · ${esc(t('saving', { amount: money(saving) }))}</small>` : ''}
               ${item.priceVaries ? `<small>${esc(t('priceVaries'))}</small>` : ''}
-              ${isFeed && trackedLink(item, '') ? `<a class="out" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
+              ${isFeed && trackedLink(item, '') ? `<a class="out" aria-describedby="item-${category}" data-out="${esc(item.id)}" href="${esc(trackedLink(item, ref))}" target="_blank" rel="noopener noreferrer sponsored">${esc(t('viewAt', { store: merchantsById[item.merchantId].name }))}</a>` : ''}
             </div>
           </article>`
         })
         .join('')}
     </div>
-    <div class="summary" aria-label="${esc(t('total'))}">
+    <div class="summary" role="group" aria-label="${esc(t('total'))}">
       <span>${esc(t('itemsTotal'))}</span><span>${money(o.itemsMinor)}</span>
       ${storeLines}
       <span class="tot">${esc(t('total'))}</span><span class="tot">${money(o.totalMinor)}</span>
@@ -406,9 +443,9 @@ function renderError(el) {
     else basicNote = `<p style="margin:8px 0 0">${esc(t('fixBasicNo', { price: money(e.basicCheapestMinor) }))}</p>`
   }
   el.innerHTML = `
-    <h2 id="resultTitle">${esc(t('noOutfit'))}</h2>
-    <div class="error-box" role="alert">
-      <b>${esc(t(`err.${e.code}`, vars))}</b>
+    <h2 id="resultTitle" tabindex="-1">${esc(t('noOutfit'))}</h2>
+    <div class="error-box">
+      <b id="errorReason">${esc(t(`err.${e.code}`, vars))}</b>
       ${basicNote}
       <p style="margin:8px 0 0"><small>${esc(t('noAutoChange'))} · ${esc(e.code)}</small></p>
       ${fixes.length ? `<div class="actions">${fixes.join('')}</div>` : ''}
@@ -488,7 +525,8 @@ function act(a) {
 function toast(msg) {
   const el = document.createElement('div')
   el.className = 'toast'
-  el.setAttribute('role', 'status')
+  $('#status').textContent = msg
+  el.setAttribute('aria-hidden', 'true')
   el.textContent = msg
   document.body.append(el)
   setTimeout(() => el.remove(), 1800)
@@ -497,6 +535,24 @@ function toast(msg) {
 // ───────────────────────── dialogs ─────────────────────────
 
 const dlg = $('#dlg')
+// showModal makes the background inert. Cycle at the boundaries too, so
+// Tab cannot leave for browser chrome, even with only the close button.
+dlg.onkeydown = (e) => {
+  if (e.key !== 'Tab') return
+  const controls = dlg.querySelectorAll('button:enabled, input:enabled, select:enabled, a[href]')
+  const first = controls[0]
+  const last = controls[controls.length - 1]
+  if (e.target === (e.shiftKey ? first : last)) {
+    e.preventDefault()
+    const target = e.shiftKey ? last : first
+    target.focus()
+  }
+}
+dlg.onclose = () => {
+  // The initial profile dialog has no opener for the browser to restore.
+  if (!dlg.open && (dlg.contains(document.activeElement) || document.activeElement === document.body)) $('#btnSizes').focus()
+}
+
 function openDialog(html, onReady) {
   $('#dlg-body').innerHTML = html
   if (!dlg.open) dlg.showModal()
@@ -530,7 +586,7 @@ function openProfile() {
           (f) => `<option value="${f}" ${p.fit === f ? 'selected' : ''}>${esc(t(`fits.${f}`))}</option>`,
         ).join('')}</select></label></div>
         <button type="button" class="ghost" id="btnExample" style="margin-top:10px">${esc(t('example'))}</button>
-        <small id="exampleNote" hidden> ${esc(t('exampleNote'))}</small>
+        <small id="exampleNote" role="status"></small>
       </fieldset>
       <fieldset><legend>${esc(t('bodyTitle'))}</legend><div class="grid2">
         ${BODY_FIELDS.map((f) => `<label>${esc(t(`body.${f}`))}<input type="number" inputmode="decimal" name="body_${f}" min="1" max="400" step="0.1" value="${esc(p.body?.[f] ?? '')}"></label>`).join('')}
@@ -548,7 +604,7 @@ function openProfile() {
       $('#btnExample').onclick = () => {
         form.department.value = 'men'
         $('#sizeGrid').innerHTML = sizesBlock('men', { top: 'XL', bottom: '46', outerwear: 'XXL', shoes: '44' })
-        $('#exampleNote').hidden = false
+        $('#exampleNote').textContent = t('exampleNote')
       }
       form.onsubmit = (e) => {
         e.preventDefault()
@@ -575,6 +631,8 @@ function openProfile() {
           dlg.close()
           renderProfileChip()
           started = false
+          clearTimeout(debounce)
+          $('#status').textContent = ''
           renderResult()
           openProfile()
         }
@@ -601,7 +659,7 @@ function openSaved() {
           <small>${esc(new Date(s.savedAt).toLocaleDateString(LANGS[state.lang].locale))}</small>
         </div>
         <div class="mini">${items.map((i, k) => `<span>${esc(itemName(i))}${s.sizes[k] && s.sizes[k] !== 'ONE' ? ` · ${esc(s.sizes[k])}` : ''}</span>`).join('')}</div>
-        <button type="button" data-remove="${idx}">${esc(t('remove'))}</button>
+        <button type="button" data-remove="${idx}" aria-label="${esc(t('removeLook', { n: idx + 1 }))}">${esc(t('remove'))}</button>
       </div>`
     })
     .join('')
@@ -611,10 +669,14 @@ function openSaved() {
     () => {
       for (const b of dlg.querySelectorAll('[data-remove]'))
         b.onclick = () => {
-          state.saved.splice(Number(b.dataset.remove), 1)
+          const index = Number(b.dataset.remove)
+          state.saved.splice(index, 1)
           save(state)
           syncPrefs()
           openSaved()
+          const remaining = dlg.querySelectorAll('[data-remove]')
+          const target = remaining[index] || remaining[remaining.length - 1] || $('[data-close]', dlg)
+          target.focus()
         }
     },
   )
@@ -631,7 +693,7 @@ document.addEventListener(
     if (img.tagName !== 'IMG' || !img.dataset.ph) return
     const span = document.createElement('span')
     span.className = 'ph-wrap'
-    span.innerHTML = `<span class="ph" role="img" aria-label="${esc(img.alt)}" style="background:${img.dataset.ink};-webkit-mask-image:url('${img.dataset.ph}');mask-image:url('${img.dataset.ph}')"></span>`
+    span.innerHTML = `<span class="ph" aria-hidden="true" style="background:${img.dataset.ink};-webkit-mask-image:url('${img.dataset.ph}');mask-image:url('${img.dataset.ph}')"></span>`
     img.replaceWith(span)
   },
   true,

@@ -116,7 +116,7 @@ describe('building items', () => {
   })
 })
 
-describe('image rights (D42)', () => {
+describe('image rights (D45)', () => {
   const rows = awin(read('awin-sample.csv'))
   const withPhoto = rows.filter((r) => /^https:\/\//.test(r.imageUrl || ''))
   const withRights = (imageRights) => {

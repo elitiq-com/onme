@@ -134,9 +134,9 @@ describe('feed catalog', () => {
     const now = '2026-12-18T04:00:00.000Z'
     expect(catalog.coverage.women.onepiece).toBe(3)
     expect(catalog.coverage.men.onepiece).toBe(0)
-    expect(catalog.departments).toEqual(['men', 'women']) // men have no dress and are offered anyway
+    expect(catalog.departments).toEqual(['men', 'women', 'kids']) // men have no dress and are offered anyway
     const noDresses = (p) => ({ ...p, items: p.items.filter((i) => i.category !== 'onepiece') })
-    expect(buildCatalog([noDresses(awinPart), noDresses(impactPart)], now).departments).toEqual(['men', 'women'])
+    expect(buildCatalog([noDresses(awinPart), noDresses(impactPart)], now).departments).toEqual(['men', 'women', 'kids'])
     // ...and dresses alone never make a department
     expect(buildCatalog([{ ...awinPart, items: awinPart.items.filter((i) => i.category === 'onepiece') }], now).departments).toEqual([])
   })
@@ -186,7 +186,10 @@ describe('kids department (D38)', () => {
       expect(kidsItem(name), name).toBeUndefined()
   })
   it('kids is offered only with at least 3 items in every category, like the other departments (D31)', () => {
-    expect(catalog.coverage.kids).toEqual({ top: 4, bottom: 3, shoes: 3, outerwear: 3, accessory: 3 })
+    expect(catalog.coverage.kids).toEqual({ top: 3, bottom: 3, shoes: 3, outerwear: 3, accessory: 3, onepiece: 0 })
+    expect(kidsItem('Kids rain jacket')).toBeUndefined() // M cannot qualify a kids department
+    const withoutToddler = { ...impactPart, items: impactPart.items.filter((i) => i.name !== 'Toddler tee') }
+    expect(buildCatalog([awinPart, withoutToddler], catalog.importedAt).departments).toEqual(['men', 'women'])
     const lessAccessories = [awinPart, { ...impactPart, items: impactPart.items.filter((i) => i.name !== 'Kids cap') }]
     const thin = buildCatalog(lessAccessories, '2026-12-18T04:00:00.000Z', { sample: true })
     expect(thin.departments).toEqual(['men', 'women'])

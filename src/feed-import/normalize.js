@@ -135,7 +135,7 @@ export function normalizeAge(text) {
   if (!m || (!m[1] && !m[4])) return null
   const from = Number(m[2])
   const to = m[3] == null ? null : Number(m[3])
-  if (from > 16 || (to != null && (to <= from || to > 16))) return null
+  if (from > 14 || (to != null && (to <= from || to > 14))) return null
   return to == null ? `${from}Y` : `${from}-${to}Y`
 }
 
@@ -173,7 +173,7 @@ export function normalizeSize(text, category, opts = {}) {
   if (ONE.has(s)) return null // a one-size top or shoe cannot be matched to a profile
   if (opts.kids && category !== 'shoes') {
     const age = normalizeAge(s)
-    if (age) return age
+    return age && Number.parseInt(age, 10) >= 2 ? age : null
   }
   if (category === 'top' || category === 'outerwear' || category === ONE_PIECE) {
     const l = LETTER[s.replace(/^(size|uk|eu|us) /, '')]

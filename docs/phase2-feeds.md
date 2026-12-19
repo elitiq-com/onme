@@ -41,7 +41,8 @@ Every run prints a report like this (sample feeds shown):
     dropped 1: currency is not ILS
     dropped 1: missing or invalid price
     dropped 4: not a men, women or kids (2+) item (baby, maternity)
-✓ sample-impact: 45 rows → 18 items
+✓ sample-impact: 45 rows → 17 items
+    dropped 1: size label not understood (no conversion without a size chart)
     dropped 3: not a men, women or kids (2+) item (baby, maternity)
 ```
 

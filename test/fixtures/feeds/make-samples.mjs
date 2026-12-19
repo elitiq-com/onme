@@ -144,7 +144,7 @@ const impactProducts = [
   ['Male', 'Shoes', 'Running sneakers', ['Grey'], 279.9, ['42', '43', '44', '45']],
   ['Unisex', 'Accessories', 'Baseball cap', ['Navy'], 59.9, ['One Size']],
   ['Male', 'Outerwear', 'Zip hoodie jacket', ['Grey'], 189.9, ['M', 'L', 'XL']],
-  ['Unisex', 'Kids > Tops', 'Kids rain jacket', ['Red'], 99.9, ['M'], 'Kids'], // dropped: AgeGroup Kids
+  ['Unisex', 'Kids > Tops', 'Kids rain jacket', ['Red'], 99.9, ['M'], 'Kids'], // dropped: M is not an age label
   ['Female', 'Dresses', 'Wrap dress', ['Green'], 189.9, ['XS', 'S', 'M', 'L']], // kept: a one-piece item, appended last so earlier rows keep their random stock
 ]
 const items = []

@@ -191,7 +191,7 @@ describe('kids sizes (D38: age labels, EU kids shoes, never converted)', () => {
     ['Ages 9 to 10 years', 'bottom', kids, '9-10Y'],
     ['7Y', 'top', kids, '7Y'],
     ['Age 7', 'top', kids, '7Y'],
-    ['M', 'top', kids, 'M'], // the store's own letter label is kept as it is
+    ['M', 'top', kids, null],
     ['28', 'shoes', kids, '28'],
     ['EU 24', 'shoes', kids, '24'],
     ['38', 'shoes', kids, '38'],
@@ -206,6 +206,9 @@ describe('kids sizes (D38: age labels, EU kids shoes, never converted)', () => {
     expect(normalizeSize('8-10', 'top', kids)).toBeNull() // no age word or year unit: not an age
     expect(normalizeSize('22', 'shoes', kids)).toBeNull() // below EU kids 24
     expect(normalizeSize('EU 40', 'shoes', kids)).toBeNull() // above EU kids 38
+    for (const label of ['1-2Y', '15-16Y', '16Y', 'UK 12', 'W32 L32', 'M'])
+      for (const category of ['top', 'bottom', 'outerwear', 'onepiece'])
+        expect(normalizeSize(label, category, kids), label).toBeNull()
     expect(normalizeAge('16-18Y')).toBeNull()
     expect(normalizeAge('4-3Y')).toBeNull()
     expect(normalizeAge('46')).toBeNull()

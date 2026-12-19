@@ -532,7 +532,9 @@ function openProfile() {
       const showDept = (dept) => {
         $('#kidsNote').hidden = dept !== 'kids'
         for (const el of form.querySelectorAll('[data-adult]')) el.hidden = dept === 'kids'
+        for (const control of form.querySelectorAll('[data-adult] input, [data-adult] select')) control.disabled = dept === 'kids'
       }
+      showDept(p.department)
       form.onchange = (e) => {
         if (e.target.name !== 'department') return
         $('#sizeGrid').innerHTML = sizesBlock(e.target.value, {})

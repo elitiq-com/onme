@@ -41,6 +41,8 @@ Run `npm run test:kids` with Chromium at `/usr/bin/chromium` or set `CHROME_PATH
 
 `test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
 
+`test/feed-health.test.js` covers the store warnings (48 hours, 30%, exact boundaries) and `test/feed-alert.test.js` the alert issue (create or comment, only safe text).
+
 `test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
 
 ### Accessibility checks
@@ -62,6 +64,8 @@ npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose
 npm run feeds:clear    # remove the feed catalog, back to mock data
 npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
+
+The nightly run opens a GitHub issue (label `feeds`) when it fails or a store's data is over 48 hours old or its item count drops by more than 30%; see "Alerts" in `docs/phase2-feeds.md`.
 
 Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
@@ -132,7 +136,7 @@ The build is plain static files with relative paths, so any static host works.
 - Images are tinted category silhouettes, not product photos.
 - Hebrew, English and Arabic (RTL) are offered. The Arabic copy is a draft written without a native speaker and still needs a native-speaker review (D42). Items have only English and Hebrew names, so Arabic shows the English item name.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
-- Offline support (D43): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
+- Offline support (D44): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
 
 ## Docs
 

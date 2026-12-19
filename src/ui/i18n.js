@@ -145,6 +145,9 @@ const he = {
   simDemo: '(הדגמה)',
   deptUnavailable: 'אין עדיין מספיק פריטים במחלקה זו',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'אין חיבור. מחירים נכון ל-{time}',
+  updateReady: 'קטלוג חדש זמין',
+  updateReload: 'טעינה מחדש',
 }
 
 const en = {
@@ -286,6 +289,9 @@ const en = {
   simDemo: '(demo)',
   deptUnavailable: 'Not enough items in this department yet',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'Offline, prices as of {time}',
+  updateReady: 'New catalog available',
+  updateReload: 'Reload',
 }
 
 // DRAFT Arabic copy (D42): machine-written, pending native-speaker review. Do not present it as reviewed.
@@ -428,6 +434,9 @@ const ar = {
   simDemo: '(تجريبي)',
   deptUnavailable: 'لا توجد بعد قطع كافية في هذا القسم',
   profileSummary: '{dept} · {sizes}',
+  offlineBanner: 'لا يوجد اتصال بالإنترنت. آخر تحديث للأسعار في {time}',
+  updateReady: 'يتوفر كتالوج جديد',
+  updateReload: 'إعادة التحميل',
 }
 
 const dict = { he, en, ar }

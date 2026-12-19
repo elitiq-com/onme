@@ -6,7 +6,7 @@ const KEY = 'onme.v1'
 
 const blank = () => ({
   lang: 'he',
-  profile: null, // { department, sizes: {top,bottom,shoes,outerwear}, fit, body: {...}, savedAt }; kids: see minimiseProfile
+  profile: null, // { department, sizes: { category: { system: label } }, fit, body: {...}, savedAt }; kids: see minimiseProfile
   prefs: { budget: 1000, colors: [], avoidColors: [], colorMode: 'only', saleOnly: false, mode: 'full', occasion: '' },
   taste: {}, // itemId → -8..8
   saved: [], // [{ savedAt, totalMinor, itemIds, sizes, mode }]
@@ -42,7 +42,22 @@ export function load() {
  */
 export function minimiseProfile(profile) {
   if (!profile || profile.department !== 'kids') return profile
-  const sizes = Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, profile.sizes?.[c]]).filter(([, v]) => typeof v === 'string'))
+  const sizes = {}
+  for (const category of SIZED_CATEGORIES) {
+    const value = profile.sizes?.[category]
+    if (typeof value === 'string') {
+      sizes[category] = value // legacy profile
+      continue
+    }
+    // Only keep the size systems and label formats used by the kids catalog.
+    const labels = Object.entries(value || {}).filter(([system, label]) => {
+      if (typeof label !== 'string') return false
+      if (category !== 'shoes') return system === 'age' && /^\d{1,2}(-\d{1,2})?Y$/.test(label)
+      if (system === 'EU') return /^\d{2}(\.5)?$/.test(label)
+      return (system === 'UK' || system === 'US') && label.startsWith(system + ' ') && /^(UK|US) \d{1,2}(\.5)?$/.test(label)
+    })
+    if (labels.length) sizes[category] = Object.fromEntries(labels)
+  }
   return { department: 'kids', sizes }
 }
 

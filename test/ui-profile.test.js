@@ -1,3 +1,4 @@
+import { sizeSystem } from '../src/outfit-engine/sizes.js'
 import { describe, expect, it } from 'vitest'
 import { minimiseProfile, save, load, clearProfile } from '../src/ui/storage.js'
 import { compareSizes } from '../src/ui/sizes.js'
@@ -20,6 +21,12 @@ describe('kids profile data minimisation (D40)', () => {
       sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '7-8Y', shoes: '30' },
     })
     expect(minimiseProfile({ department: 'kids', sizes: {}, fit: '', body: {}, skipped: true })).toEqual({ department: 'kids', sizes: {} })
+  })
+
+  it('round-trips grouped size labels without extra fields', () => {
+    const sizes = { top: { age: '5-6Y', name: 'discard' }, shoes: { EU: '32', UK: 'UK 13', US: { height: '115' } } }
+    save({ profile: { ...filled, sizes }, prefs: {}, taste: {}, saved: [] })
+    expect(load().profile).toEqual({ department: 'kids', sizes: { top: { age: '5-6Y' }, shoes: { EU: '32', UK: 'UK 13' } } })
   })
 
   it('leaves adult profiles as they are', () => {
@@ -48,6 +55,9 @@ describe('kids profile data minimisation (D40)', () => {
 })
 
 describe('size order in the profile form', () => {
+  it('separates age and letter labels starting with digits from EU numbers', () => {
+    expect(['7Y', '5-6Y', '3XL', '4XL', '44.5', 'UK 9'].map(sizeSystem)).toEqual(['age', 'age', 'letters', 'letters', 'EU', 'UK'])
+  })
   it('orders age labels by age, not as text', () => {
     expect(['13-14Y', '2-3Y', '9-10Y', '4-5Y', '11-12Y', '7Y'].sort(compareSizes)).toEqual(['2-3Y', '4-5Y', '7Y', '9-10Y', '11-12Y', '13-14Y'])
   })

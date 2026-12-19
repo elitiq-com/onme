@@ -7,6 +7,7 @@ import { LANGS, makeT } from './ui/i18n.js'
 import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
 import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
 import { compareSizes } from './ui/sizes.js'
+import { savedLabels, sizeSystem } from './outfit-engine/sizes.js'
 
 const HEX = {
   black: '#202125', white: '#fdfdfa', grey: '#8a8b90', beige: '#dcc39e', navy: '#233451', blue: '#4f79b8',
@@ -288,7 +289,7 @@ function renderProfileChip() {
   const p = state.profile
   const el = $('#profileChip')
   if (!p) return (el.textContent = '')
-  const sizes = SIZED_CATEGORIES.map((c) => p.sizes?.[c]).filter(Boolean)
+  const sizes = SIZED_CATEGORIES.flatMap((c) => savedLabels(p.sizes?.[c]))
   el.innerHTML = t('profileSummary', { dept: esc(t(p.department)), sizes: sizes.length ? sizes.map(catalogHtml).join(' · ') : esc(t('guest')) })
 }
 
@@ -512,6 +513,7 @@ function renderError(el) {
 }
 
 function act(a) {
+  $('.toast')?.remove() // Keep the previous save confirmation clear of the next focused action.
   if (!current) return
   const ids = current.items.map((x) => x.item.id)
   if (a === 'another') {
@@ -614,11 +616,15 @@ function sizesFor(dept, category) {
 
 function openProfile() {
   const p = state.profile || { department: catalog.departments[0], sizes: {}, fit: '', body: {} }
-  const sizeSelect = (dept, c, val) =>
-    `<label>${esc(catName(c))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${sizesFor(dept, c)
-      .map((s) => `<option ${s === val ? 'selected' : ''}>${esc(s)}</option>`)
-      .join('')}</select></label>`
-  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.filter((c) => sizesFor(dept, c).length).map((c) => sizeSelect(dept, c, sizes?.[c])).join('')
+  const sizesBlock = (dept, sizes) => SIZED_CATEGORIES.flatMap((c) => {
+    const selected = savedLabels(sizes?.[c])
+    const labels = [...new Set([...sizesFor(dept, c), ...selected])]
+    const systems = [...new Set(labels.map(sizeSystem))]
+    return systems.map((system) =>
+      `<label>${esc(catName(c))} · ${esc(t(`sizeSystems.${system}`))}<select name="size_${c}"><option value="">${esc(t('notSet'))}</option>${labels.filter((s) => sizeSystem(s) === system)
+        .map((s) => `<option value="${esc(s)}" ${selected.includes(s) ? 'selected' : ''}>${esc(s)}</option>`)
+        .join('')}</select></label>`)
+  }).join('')
   openDialog(
     `<form class="dlg" id="profileForm" method="dialog">
       <div class="dlg-head"><h2 id="dlg-title">${esc(t('profileTitle'))}</h2><button type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
@@ -668,7 +674,9 @@ function openProfile() {
         const d = new FormData(form)
         state.profile = minimiseProfile({
           department: d.get('department') || catalog.departments[0],
-          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, d.get(`size_${c}`) || ''])),
+          sizes: Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, Object.fromEntries(
+            d.getAll(`size_${c}`).filter(Boolean).map((label) => [sizeSystem(label), label]),
+          )])),
           fit: d.get('fit') || '',
           body: Object.fromEntries(BODY_FIELDS.map((f) => [f, d.get(`body_${f}`) || ''])),
           savedAt: new Date().toISOString(),

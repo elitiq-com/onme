@@ -74,7 +74,7 @@ export function buildItems(rows, source) {
           fit: null,
           styles: [],
           sizes: {},
-          image: /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
+          image: !kids && /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
           sourceUrl: url,
           deepLink: /^https:\/\//.test(r.deepLink || '') ? r.deepLink : null,
           network: source.network,

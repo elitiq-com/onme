@@ -1,4 +1,4 @@
-// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D40, draft copy).
+// UI strings. Hebrew is the default (RTL); English is LTR; Arabic is RTL (D41, draft copy).
 // `name` is each language's own name, shown on its toggle button.
 export const LANGS = {
   he: { dir: 'rtl', locale: 'he-IL', name: 'עברית' },
@@ -88,6 +88,8 @@ const he = {
   dept: 'מחלקה',
   men: 'גברים',
   women: 'נשים',
+  kids: 'ילדים',
+  kidsNote: 'פרופיל ילדים (בערך גילאי {min}–{max}): הפרופיל שומר רק מידות לבוש, בדפדפן הזה בלבד. בלי שם, גיל, תאריך לידה, תמונה או מידות גוף. אפשר למחוק אותו בכל עת.',
   sizesTitle: 'מידות לבוש',
   notSet: 'לא הוזן',
   fit: 'גזרה מועדפת',
@@ -227,6 +229,8 @@ const en = {
   dept: 'Department',
   men: 'Men',
   women: 'Women',
+  kids: 'Kids',
+  kidsNote: 'Kids profile (about ages {min}–{max}): the profile keeps only clothing sizes, in this browser only. No name, age, birth date, photo or body measurements. You can delete it at any time.',
   sizesTitle: 'Clothing sizes',
   notSet: 'Not set',
   fit: 'Preferred fit',
@@ -284,7 +288,7 @@ const en = {
   profileSummary: '{dept} · {sizes}',
 }
 
-// DRAFT Arabic copy (D40): machine-written, pending native-speaker review. Do not present it as reviewed.
+// DRAFT Arabic copy (D41): machine-written, pending native-speaker review. Do not present it as reviewed.
 const ar = {
   appTag: 'إطلالتك ضمن ميزانيتك',
   mySizes: 'مقاساتي',
@@ -367,6 +371,8 @@ const ar = {
   dept: 'القسم',
   men: 'رجال',
   women: 'نساء',
+  kids: 'أطفال',
+  kidsNote: 'ملف الأطفال (من سن {min} إلى {max} سنة تقريبًا) يحفظ مقاسات الملابس فقط في هذا المتصفح. لا يحفظ الاسم أو العمر أو تاريخ الميلاد أو الصورة أو قياسات الجسم. يمكنك حذف الملف في أي وقت.',
   sizesTitle: 'مقاسات الملابس',
   notSet: 'غير مدخل',
   fit: 'القَصّة المفضلة',

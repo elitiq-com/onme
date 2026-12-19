@@ -83,7 +83,7 @@ Adding another Awin store means a new entry in `sources.json`, a new secret and 
 
 ## Image and content rights
 
-Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D39, extends D18).
+Feed images are hot-linked from the network or the store, and each programme's terms decide whether that is allowed. Nobody has read them yet, so **no store's photos are shown**: the importer uses `images/placeholders/<category>.svg` unless the store's entry in `feeds/sources.json` says otherwise (decision D40, extends D18).
 
 | Field in `feeds/sources.json` | Meaning |
 |---|---|

@@ -30,6 +30,10 @@ npm test           # Vitest, engine unit tests
 
 `test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows, image rights and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
 
+`test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
+
+`test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
+
 ### Accessibility checks
 
 Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
@@ -47,9 +51,10 @@ Also check speech manually with VoiceOver in Safari, once per language. Enable k
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
 ## Update the mock catalog
 
@@ -115,7 +120,7 @@ The build is plain static files with relative paths, so any static host works.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it.
-- Mock images are tinted category silhouettes. Feed imports use category placeholders until a person reviews the store’s programme terms and sets `imageRights: "allowed"` in `feeds/sources.json` (D39, `docs/phase2-feeds.md`).
+- Mock images are tinted category silhouettes. Feed imports use category placeholders until a person reviews the store’s programme terms and sets `imageRights: "allowed"` in `feeds/sources.json` (D40, `docs/phase2-feeds.md`).
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).
@@ -128,3 +133,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md` covers the manual gate check, result tables and sign-off

@@ -84,12 +84,21 @@ export function normalizeCategory(categoryText, name) {
 }
 
 // ───────────── departments ─────────────
-/** Adults only (decision D4). Unisex → both departments. Kids/baby → null. */
+const WORDS = (list) => new RegExp(`(^|[^a-z])(${list.join('|')})([^a-z]|$)`)
+// Whole words only, so "Boyfriend jeans" or "Girlfriend tee" stay adult items.
+const BABY = WORDS(['baby', 'babies', 'babys', 'infants?', 'newborns?', 'maternity', '(baby|infant|newborn|maternity)(wear|clothes|clothing)'])
+const KIDS = WORDS(['kids?', 'kidswear', 'child', 'children', 'childrens', 'childrenswear', 'boys?', 'girls?', 'juniors?', 'teens?', 'teenagers?', 'toddlers?'])
+const TODDLER = WORDS(['toddlers?'])
+
+/**
+ * Men, women, both for unisex, or kids (about ages 2–14, one department: decision D40).
+ * Baby (newborn, infant) and maternity → null: they stay excluded.
+ */
 export function normalizeDepartments(genderText, ...context) {
   const g = ` ${String(genderText || '').toLowerCase()} `
   const ctx = ` ${context.join(' ').toLowerCase()} `
-  const kids = /(kid|child|boy|girl|baby|infant|toddler|newborn|junior|teen|maternity)/
-  if (kids.test(g) || kids.test(ctx)) return null
+  if (BABY.test(g) || BABY.test(ctx)) return null
+  if (KIDS.test(g) || KIDS.test(ctx)) return ['kids']
   if (/unisex/.test(g)) return ['men', 'women']
   if (/(^|[^a-z])(female|women|womens|woman|ladies|f)([^a-z]|$)/.test(g)) return ['women']
   if (/(^|[^a-z])(male|men|mens|man|m)([^a-z]|$)/.test(g)) return ['men']
@@ -97,6 +106,11 @@ export function normalizeDepartments(genderText, ...context) {
   if (/(^|[^a-z])(men|mens|man)([^a-z]|$)/.test(ctx)) return ['men']
   if (/unisex/.test(ctx)) return ['men', 'women']
   return null
+}
+
+/** Toddler rows (e.g. Impact AgeGroup "Toddler") count as kids only in sizes from 2 years up (D40). */
+export function isToddler(genderText, ...context) {
+  return TODDLER.test(` ${[genderText, ...context].join(' ').toLowerCase()} `)
 }
 
 // ───────────── sizes ─────────────
@@ -107,16 +121,60 @@ const LETTER = {
 }
 const ONE = new Set(['', 'one size', 'onesize', 'one-size', 'os', 'o/s', 'no size', 'n/a', 'one', 'osfa'])
 
+/** Kids shoes use EU 24–38 (D40); adult shoes EU 33–50. */
+const EU_SHOES = { kids: [24, 38], adult: [33, 50] }
+
+/**
+ * Age label → canonical "3-4Y" / "7Y", or null. Needs an age word ("Age 3-4") or a year unit
+ * ("3-4 Years", "3-4 yrs", "3-4Y"), so adult labels such as "8-10" are never read as ages.
+ * The label is only rewritten, never converted to another system (D28).
+ */
+export function normalizeAge(text) {
+  const s = String(text ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+  const m = s.match(/^(ages? |aged )?(\d{1,2})(?: ?(?:-|–|\/|to) ?(\d{1,2}))? ?(y|yr|yrs|year|years)?\.?$/)
+  if (!m || (!m[1] && !m[4])) return null
+  const from = Number(m[2])
+  const to = m[3] == null ? null : Number(m[3])
+  if (from > 14 || (to != null && (to <= from || to > 14))) return null
+  return to == null ? `${from}Y` : `${from}-${to}Y`
+}
+
+/**
+ * True when a kids row is really a baby item and must be dropped (D40): sizes in months,
+ * newborn sizes, ages under 2 and EU shoes below 24. A toddler row is kept only when its size
+ * shows 2 years or older (an age label from 2Y, or EU kids shoes 24–38).
+ */
+export function isBabySize(text, category, { toddler = false } = {}) {
+  const s = String(text ?? '').trim().toLowerCase()
+  if (/\d ?(m|mths?|months?)$/.test(s) || /(^|[^a-z])(newborn|tiny ?baby|nb|prem(ature)?)([^a-z]|$)/.test(s)) return true
+  // Shoes are not read as ages: US youth shoe sizes are written "1Y"–"7Y".
+  const age = category === 'shoes' ? null : normalizeAge(s)
+  if (age) return Number.parseInt(age, 10) < 2
+  if (category === 'shoes') {
+    // "22", "EU 22" or the EU part of "6 (22)". Bare 10–15 are UK/US labels, not judged here.
+    const eu = s.match(/^(?:eu ?)?(\d{2})(?:[.,]5)?$/) || s.match(/\((?:eu ?)?(\d{2})(?:[.,]5)?\)$/)
+    const v = eu ? Number(eu[1]) : NaN
+    if (v >= 16 && v < EU_SHOES.kids[0]) return true
+    if (v >= EU_SHOES.kids[0] && v <= EU_SHOES.kids[1]) return false
+  }
+  return toddler // a toddler row whose size does not show its age (letters, UK/US, one size)
+}
+
 /**
  * Returns a canonical size label, or null when the label is not understood.
- * Sizes keep their own system (EU / UK / US / letters) – nothing is converted.
- * @param {object} [opts] { shoeSystem: 'EU'|'UK'|'US' } for bare shoe numbers below 30
+ * Sizes keep their own system (EU / UK / US / letters / age) – nothing is converted.
+ * @param {object} [opts] { shoeSystem: 'EU'|'UK'|'US' } for bare shoe numbers below 16;
+ *                        { kids: true } for kids rows: age labels, EU kids shoes 24–38 (D40)
  */
 export function normalizeSize(text, category, opts = {}) {
   const raw = String(text ?? '').trim()
   const s = raw.toLowerCase().replace(/\s+/g, ' ')
   if (category === 'accessory') return ONE.has(s) ? 'ONE' : null
   if (ONE.has(s)) return null // a one-size top or shoe cannot be matched to a profile
+  if (opts.kids && category !== 'shoes') {
+    const age = normalizeAge(s)
+    return age && Number.parseInt(age, 10) >= 2 ? age : null
+  }
   if (category === 'top' || category === 'outerwear' || category === ONE_PIECE) {
     const l = LETTER[s.replace(/^(size|uk|eu|us) /, '')]
     if (l) return l
@@ -136,15 +194,17 @@ export function normalizeSize(text, category, opts = {}) {
     return null
   }
   if (category === 'shoes') {
+    const [lo, hi] = opts.kids ? EU_SHOES.kids : EU_SHOES.adult
     const t = s.replace(/½/g, '.5').replace(/ 1\/2/g, '.5').replace(',', '.')
     const both = t.match(/^(?:uk |us )?\d{1,2}(?:\.5)? ?\((?:eu )?(\d{2}(?:\.5)?)\)$/) // Awin: "11 (45)" – the store's own EU label
-    if (both && +both[1] >= 33 && +both[1] <= 50) return both[1]
+    if (both && +both[1] >= lo && +both[1] <= hi) return both[1]
     const sys = t.match(/^(uk|us|eu) ?(\d{1,2}(\.5)?)$/)
+    if (sys && sys[1] === 'eu' && opts.kids && (+sys[2] < lo || +sys[2] > hi)) return null
     if (sys) return sys[1] === 'eu' ? sys[2] : `${sys[1].toUpperCase()} ${sys[2]}`
     const n = t.match(/^(\d{1,2}(\.5)?)$/)
     if (!n) return null
     const v = Number(n[1])
-    if (v >= 33 && v <= 50) return n[1] // EU
+    if (v >= lo && v <= hi) return n[1] // EU
     if (v < 16 && (opts.shoeSystem === 'UK' || opts.shoeSystem === 'US')) return `${opts.shoeSystem} ${n[1]}`
     return null
   }

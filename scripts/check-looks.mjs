@@ -10,7 +10,7 @@
 // Pure Node, no network. Catalog choice mirrors src/data/index.js.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { COLORS, MODES, buildOutfit, costOf, sizeFor, stockOf } from '../src/outfit-engine/index.js'
+import { COLORS, SIZED_CATEGORIES, buildOutfit, costOf, sizeFor, stockOf } from '../src/outfit-engine/index.js'
 
 export const DEFAULT_SEED = 14
 export const DEFAULT_N = 1000
@@ -49,8 +49,7 @@ export function randomRequest(catalog, rng) {
   const guest = rng() < 0.1
   const profile = { department, sizes: {}, fit: null }
   if (!guest) {
-    for (const category of MODES.full) {
-      if (category === 'accessory') continue
+    for (const category of SIZED_CATEGORIES) {
       const sizes = [...new Set(items.filter((i) => i.category === category).flatMap((i) => Object.keys(i.sizes)))]
       // Occasionally leave one size out: that exercises the "size unknown" path.
       if (sizes.length && rng() > 0.05) profile.sizes[category] = pick(rng, sizes)

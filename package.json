@@ -15,9 +15,12 @@
     "looks:check": "node scripts/check-looks.mjs",
     "feeds:import": "node scripts/import-feeds.mjs",
     "feeds:sample": "node scripts/import-feeds.mjs --sample",
-    "feeds:clear": "node -e \"require('fs').rmSync('src/data/catalog.feed.json',{force:true})\""
+    "feeds:clear": "node -e \"require('fs').rmSync('src/data/catalog.feed.json',{force:true})\"",
+    "test:a11y": "node --test test/accessibility.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
     "vite": "^7.0.0",
     "vitest": "^3.2.0"
   }

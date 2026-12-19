@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildOutfit, costOf } from '../src/outfit-engine/index.js'
 import { checkLook, loadCatalog, makeRng, randomRequest, runChecks } from '../scripts/check-looks.mjs'
-import { merchants, profile, smallCatalog } from './fixtures.js'
+import { item, merchants, profile, smallCatalog } from './fixtures.js'
 
 describe('looks:check release gate', () => {
   it('passes on the catalog the app ships (200 requests)', () => {
@@ -22,6 +22,14 @@ describe('looks:check release gate', () => {
     const reqs = Array.from({ length: 300 }, () => randomRequest(catalog, rng))
     expect(reqs.some((r) => r.guest)).toBe(true)
     expect(new Set(reqs.map((r) => r.input.profile.department))).toEqual(new Set(catalog.departments))
+  })
+
+  it('draws a separate size for dresses and jumpsuits when available', () => {
+    const catalog = { ...smallCatalog(), departments: ['men'] }
+    catalog.items.push(item('onepiece', 12000, ['black'], { 'UK 12': 2 }))
+    const rng = makeRng(14)
+    const requests = Array.from({ length: 20 }, () => randomRequest(catalog, rng))
+    expect(requests.some(({ input }) => input.profile.sizes.onepiece === 'UK 12')).toBe(true)
   })
 
   describe('detects violations on a hand-made look', () => {

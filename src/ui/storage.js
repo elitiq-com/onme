@@ -6,7 +6,7 @@ const KEY = 'onme.v1'
 
 const blank = () => ({
   lang: 'he',
-  profile: null, // { department, sizes: {top,bottom,shoes,outerwear}, sizeFrom: {category: label accepted from a size-chart suggestion}, fit, body: {...}, savedAt }
+  profile: null, // { department, sizes: {top,bottom,shoes,outerwear,onepiece}, sizeFrom: {category: label accepted from a size-chart suggestion}, fit, body: {...}, savedAt }
   prefs: { budget: 1000, colors: [], avoidColors: [], colorMode: 'only', mode: 'full', occasion: '' },
   taste: {}, // itemId → -8..8
   saved: [], // [{ savedAt, totalMinor, itemIds, sizes, mode }]

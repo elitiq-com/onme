@@ -189,6 +189,12 @@ legend { font-weight: 700; padding: 0 6px; }
 .datanote { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .radio-row label:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
 
+.suggest:empty { display: none; }
+.suggest { margin-top: 10px; padding: 10px; border-radius: 10px; background: #eef4dd; }
+.suggest h3 { margin: 0 0 6px; font-size: 14px; }
+.suggest ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.suggest li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
 /* colors to avoid: a ⊘ toggle next to each color chip; an avoided chip is struck through (not color alone) */
 .chip-pair { display: inline-flex; align-items: stretch; }
 .chip-pair .chip { border-start-end-radius: 0; border-end-end-radius: 0; }

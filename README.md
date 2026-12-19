@@ -100,12 +100,42 @@ Item shape:
 
 Stores (`merchants`) have `shippingMinor` and `freeShippingOverMinor`; shipping is added per store to the outfit total.
 
+## Size charts
+
+Size charts turn body measurements into a store's own size label. They live in `src/data/size-charts.json`, apart from `catalog.json` because `catalog:generate` overwrites that file. Run `npm run catalog:validate` after editing; it checks both files.
+
+Keyed by `merchantId`, then department, then category (`top`, `bottom`, `outerwear`, `shoes`):
+
+```json
+{
+  "linea": {
+    "mock": true,                  // invented chart. A real chart has "source" (https URL) and "checkedAt" (YYYY-MM-DD) instead
+    "men": {
+      "top": [                     // rows ordered smallest size first
+        { "label": "S", "chest": [88, 96] },
+        { "label": "M", "chest": [96, 104] }
+      ],
+      "bottom": [{ "label": "46", "waist": [75, 80], "hips": [93, 98] }],
+      "shoes":  [{ "label": "42", "foot": [26, 26.7] }]
+    }
+  }
+}
+```
+
+- `label` is the exact size label in the catalog (never converted, D7 and D28).
+- Ranges are `[min, max]` in cm, min inclusive and max exclusive, so `[88, 96]` then `[96, 104]` do not overlap. Ranges of one measurement must not overlap.
+- Measurement per category: `chest` for `top` and `outerwear`, `waist` and/or `hips` for `bottom`, `foot` for `shoes`. If any row of a category gives a measurement, every row does.
+- A store with no chart (or no chart for a department or category) is valid and gets no suggestion.
+- The three charts shipped are marked `mock` and are invented, like the mock stores. They are not any real brand's chart. Real charts wait until a store is approved; each needs its `source` and `checkedAt`.
+
+How it is used (`src/outfit-engine/size-charts.js`): `suggestSize(chart, department, category, body)` returns a label or `null`. It returns `null` with no chart, no measurement for that category, or a measurement outside every range; it never guesses or clamps. If waist and hips point to different rows it returns the larger size. In the profile form, each store with a chart shows its suggestion per category. A suggestion is applied only when the user presses its button, and only if that size select is empty. It is stored only when the profile is saved. The result card says "Size suggested from your measurements" only if the item’s store recommends the accepted size for the current saved measurements.
+
 ## Project layout
 
 ```
 src/outfit-engine/   pure selection logic (no DOM): buildOutfit, revalidateOutfit, nextLook
 src/feed-import/     pure feed importer: adapters (Awin, Impact), normalizers, item builder
-src/data/            catalog.json (mock), catalog.feed.json (built from feeds, not committed)
+src/data/            catalog.json (mock), size-charts.json (brand size charts), catalog.feed.json (built from feeds, not committed)
 feeds/sources.json   which store feeds to import, and each store's shipping rules
 src/ui/              strings (he/en) and localStorage
 src/main.js          the page
@@ -128,7 +158,7 @@ The build is plain static files with relative paths, so any static host works.
 ## Known limitations
 
 - Until a network account and feed secret exist, the site runs on the mock catalog (126 items: 96 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
-- Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
+- Sizes are matched by label only (exact size, never a neighbouring one). Adult body measurements only suggest sizes where a store has a size chart (see Size charts); today those charts are invented mock ones. Height, weight and inseam are stored but not used.
 - Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D40). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.

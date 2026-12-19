@@ -30,6 +30,17 @@ npm test           # Vitest, engine unit tests
 
 `test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
 
+### Accessibility checks
+
+Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
+
+Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English, dismiss the initial dialog, switch languages and reopen My sizes.
+
+1. Check that VoiceOver reads the profile title, field groups and labels in the selected language. Tab and Shift+Tab should wrap inside the dialog. Escape should return to My sizes.
+2. Fill the example and save. Check the budget and color buttons. Each color should have a visible name, a spoken pressed state and a check mark when selected. Each ⊘ button should be read as "Avoid" plus the color with its pressed state, and an avoided color as "avoided".
+3. Choose red only and build a look. Listen for the error, allow other colors and review the total and items. Try another look, simulate sold out and reset. Listen for the swap explanation and check that focus stays visible.
+4. Save a look and open Saved. Remove it, check focus on Close and dismiss the dialog. Focus should return to Saved.
+
 ## Affiliate feeds (phase 2)
 
 ```bash
@@ -106,7 +117,7 @@ The build is plain static files with relative paths, so any static host works.
 - Images are tinted category silhouettes, not product photos.
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
-- Offline support (D38): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
+- Offline support (D39): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
 
 ## Docs
 

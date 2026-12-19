@@ -1,7 +1,7 @@
 // Turns adapter rows (one row per size variant) into ONME catalog items.
 // Pure: no network, no file system, no clock (the caller passes `now`).
 import { CATEGORIES, DEPARTMENTS, ITEM_CATEGORIES } from '../outfit-engine/constants.js'
-import { normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
+import { isBabySize, isToddler, normalizeCategory, normalizeColors, normalizeDepartments, normalizeSize, stableId } from './normalize.js'
 
 /**
  * Adapter row shape (what every network adapter must return):
@@ -14,7 +14,7 @@ export const DROP = {
   CURRENCY: 'currency is not ILS',
   PRICE: 'missing or invalid price',
   CATEGORY: 'category not used (swimwear, underwear, socks, playsuits…) or not recognised',
-  DEPARTMENT: 'not an adult men/women item (kids, baby, maternity)',
+  DEPARTMENT: 'not a men, women or kids (2+) item (baby, maternity)',
   COLOR: 'color not recognised',
   SIZE: 'size label not understood (no conversion without a size chart)',
   STOCK: 'stock status unknown',
@@ -37,7 +37,7 @@ export const MIN_PER_CATEGORY = 3
  * @returns {{ items, report }}
  */
 export function buildItems(rows, source) {
-  // D40: the store's photos are used only when a person recorded that its programme terms allow it.
+  // D41: the store's photos are used only when a person recorded that its programme terms allow it.
   // A missing or unknown value counts as not allowed.
   const photos = source.imageRights === 'allowed'
   const report = {
@@ -59,7 +59,10 @@ export function buildItems(rows, source) {
     if (!depts) { drop(DROP.DEPARTMENT); continue }
     const colors = normalizeColors(r.colorText) || normalizeColors(r.name)
     if (!colors) { drop(DROP.COLOR); continue }
-    const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem })
+    const kids = depts.includes('kids')
+    // Kids means about 2–14 (D40): baby sizes, and toddler rows not shown to be 2Y+, are dropped.
+    if (kids && isBabySize(r.sizeText, category, { toddler: isToddler(r.genderText, r.categoryText, r.name) })) { drop(DROP.DEPARTMENT); continue }
+    const size = normalizeSize(r.sizeText, category, { shoeSystem: source.shoeSystem, kids })
     if (!size) { drop(DROP.SIZE); continue }
     if (r.inStock == null && r.stockQty == null) { drop(DROP.STOCK); continue }
     const url = /^https:\/\//.test(r.productUrl || '') ? r.productUrl : /^https:\/\//.test(r.deepLink || '') ? r.deepLink : null
@@ -84,7 +87,7 @@ export function buildItems(rows, source) {
           fit: null,
           styles: [],
           sizes: {},
-          image: photos && /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
+          image: photos && !kids && /^https:\/\//.test(r.imageUrl || '') ? r.imageUrl : `images/placeholders/${category}.svg`,
           sourceUrl: url,
           deepLink: /^https:\/\//.test(r.deepLink || '') ? r.deepLink : null,
           network: source.network,

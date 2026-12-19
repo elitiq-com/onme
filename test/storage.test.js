@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { load, save, normalizePrefs } from '../src/ui/storage.js'
+import { load, save, clearProfile, normalizePrefs } from '../src/ui/storage.js'
 
 // Minimal localStorage stand-in (the tests run in Node).
 const store = new Map()
@@ -43,4 +43,22 @@ describe('avoided colors in the saved profile', () => {
   it('survives a non-array value from a damaged profile', () => {
     expect(normalizePrefs({ colors: 'black', avoidColors: null })).toMatchObject({ colors: [], avoidColors: [] })
   })
+})
+
+it('clears sizes from older liked kids outfits on disk and after reload, preserving adult looks', () => {
+  const state = load()
+  state.profile = { department: 'kids', sizes: { top: '5-6Y', shoes: '30' } }
+  const adult = { itemIds: ['shirt', 'boots'], sizes: ['M', '38'] }
+  state.saved = [
+    { itemIds: ['expired-top', 'expired-shoes'], sizes: ['5-6Y', '30'] },
+    { itemIds: ['kids-tee', 'trainers'], sizes: [null, '30'] },
+    adult,
+  ]
+  save(state)
+  clearProfile(load(), [{ id: 'kids-tee', department: 'kids' }])
+  expect(store.get('onme.v1')).not.toMatch(/5-6Y|"30"/)
+  const restored = load()
+  expect(restored.profile).toBeNull()
+  expect(restored.saved.map((look) => look.sizes)).toEqual([[], [], ['M', '38']])
+  expect(restored.saved[2]).toEqual(adult)
 })

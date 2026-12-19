@@ -14,7 +14,8 @@ export const ONE_PIECE = 'onepiece'
 export const ITEM_CATEGORIES = [...CATEGORIES, ONE_PIECE]
 /** Categories whose size the profile stores (accessories are one size). */
 export const SIZED_CATEGORIES = ['top', 'bottom', 'outerwear', 'shoes', ONE_PIECE]
-export const DEPARTMENTS = ['men', 'women']
+/** Kids is one department for about ages 2–14, not split by gender. Baby and maternity are excluded (D40). */
+export const DEPARTMENTS = ['men', 'women', 'kids']
 export const FITS = ['slim', 'regular', 'relaxed']
 export const STYLES = ['casual', 'business', 'sport', 'evening', 'minimal']
 

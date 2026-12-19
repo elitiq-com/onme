@@ -2,7 +2,7 @@
 
 Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts together a complete outfit in your saved sizes, within budget (shipping included): 5 pieces, or 4 when a dress or jumpsuit replaces top and bottom. Select "Sale items only" to require a confirmed discount on every piece. Discounted cards show the original price and saving. If an item is sold out in your exact size it is swapped automatically for the next-best item and the swap is explained.
 
-**Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no network calls of its own and has no account or backend. Everything you enter stays in your browser's `localStorage`.
+**Data:** mock data by default (stores, products, prices and stock are invented). Phase 2 adds an importer for affiliate product feeds (Awin, Impact). It switches on once you join a network and add the feed URL as a GitHub secret; see `docs/phase2-feeds.md`. The app makes no external requests except to load permitted adult feed photos and has no account or backend. Everything you enter stays in your browser's `localStorage`.
 
 **Colors to avoid:** the ⊘ button next to a color in the picker keeps that color out of every look. The avoided color is shown struck through (and announced as "avoided" to screen readers). Avoided colors are saved with your preferences. A color cannot be both liked and avoided: marking one clears the other. If the avoided colors rule out every item in a category or every in-stock match for your colors and size, the app says so and offers to clear them (D33).
 
@@ -28,7 +28,9 @@ npm run preview    # serves dist/ locally
 npm test           # Vitest, engine unit tests
 ```
 
-`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows, image rights and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English.
+`test/feed-normalize.test.js` and `test/feed-import.test.js` cover the feed importer: CSV parsing, color, category (including dresses and jumpsuits, and "dress shirt" staying a shirt), department and size mapping, grouping, dropped rows, image rights and click-out links. `test/storage.test.js` covers saving and loading avoided colors (round-trip, older profiles without the field, no color both liked and avoided). `test/outfit-engine.test.js` covers exact budget, tight budget (including 150 random requests that must never exceed the budget), missing size and automatic swap, the spec's XL / 46 / XXL / 44 acceptance case, re-validation after a stock or price change, no valid combination (budget, size, color), color filtering (including avoided colors, re-validation and explanations for exclusions), basic mode and "another look". The same file covers looks with a dress or jumpsuit: budget to the agora with shipping, swaps and re-validation, falling back to top + bottom, and "another look" between the two kinds. `test/i18n.test.js` checks that every category and the piece-count strings exist in Hebrew and English. `test/ui-profile.test.js` covers what a kids profile may store and the size order in the profile form. Kids tests cover age labels, shoes, excluded baby and maternity rows, swaps and random budgets.
+
+Run `npm run test:kids` with Chromium at `/usr/bin/chromium` or set `CHROME_PATH`. It renders a synthetic feed outfit, checks for third-party requests, then likes the look, deletes the profile and checks storage after reload. Kids feed images use bundled placeholders and saved kids looks omit sizes.
 
 `test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
 
@@ -71,7 +73,7 @@ Item shape:
   "name": "Leather derby shoes",
   "nameHe": "נעלי דרבי מעור",
   "category": "shoes",            // top | bottom | shoes | outerwear | accessory | onepiece (dress or jumpsuit)
-  "department": "men",            // men | women
+  "department": "men",            // men | women | kids
   "merchantId": "urbano",         // must exist in "merchants"
   "originalPriceMinor": 49990,    // optional original price in agorot
   "priceMinor": 39890,            // agorot (₪398.90), integer > 0
@@ -79,7 +81,7 @@ Item shape:
   "colors": ["black"],            // first = main color; see COLORS in src/outfit-engine/constants.js
   "fit": null,                    // slim | regular | relaxed | null
   "styles": ["business", "evening"],
-  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }
+  "sizes": { "43": 6, "44": 0 },  // size → stock; accessories use { "ONE": n }; kids: { "5-6Y": 4 }, shoes EU 24–38
   "image": "images/placeholders/shoes.svg",
   "sourceUrl": "https://example.com/urbano/p/m-shoes-01"
 }
@@ -114,13 +116,13 @@ The build is plain static files with relative paths, so any static host works.
 
 ## Known limitations
 
-- Until a network account and feed secret exist, the site runs on the mock catalog (96 items, 2 departments, 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
+- Until a network account and feed secret exist, the site runs on the mock catalog (126 items: 96 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
-- Adults only (men / women). Kids and baby profiles from the prototype are deferred.
+- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D40). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
-- One profile per browser; no sync between devices. Clearing browser data deletes it.
-- Mock images are tinted category silhouettes. Feed imports use category placeholders until a person reviews the store’s programme terms and sets `imageRights: "allowed"` in `feeds/sources.json` (D40, `docs/phase2-feeds.md`).
+- One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.
+- Mock and kids items always use tinted category silhouettes. Adult feed items use placeholders unless a person records `imageRights: "allowed"` for the store in `feeds/sources.json` and the feed provides an HTTPS photo (D41, `docs/phase2-feeds.md`).
 - Hebrew and English only; Arabic is planned.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
 - No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).

@@ -10,7 +10,7 @@
 // Pure Node, no network. Catalog choice mirrors src/data/index.js.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { COLORS, SIZED_CATEGORIES, buildOutfit, costOf, sizeFor, stockOf } from '../src/outfit-engine/index.js'
+import { COLORS, DEPARTMENTS, SIZED_CATEGORIES, buildOutfit, costOf, sizeFor, stockOf } from '../src/outfit-engine/index.js'
 
 export const DEFAULT_SEED = 14
 export const DEFAULT_N = 1000
@@ -25,7 +25,7 @@ export function loadCatalog() {
     if (Array.isArray(feed.departments) && feed.departments.length) return feed
   }
   const mock = JSON.parse(readFileSync(dataFile('catalog.json'), 'utf8'))
-  return { ...mock, source: 'mock', departments: ['men', 'women'] }
+  return { ...mock, source: 'mock', departments: DEPARTMENTS.filter((d) => mock.items.some((i) => i.department === d)) }
 }
 
 /** mulberry32: small seeded PRNG. */

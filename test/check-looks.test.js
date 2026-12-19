@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { catalog as appCatalog } from '../src/data/index.js'
 import { buildOutfit, costOf } from '../src/outfit-engine/index.js'
 import { checkLook, loadCatalog, makeRng, randomRequest, runChecks } from '../scripts/check-looks.mjs'
 import { item, merchants, profile, smallCatalog } from './fixtures.js'
 
 describe('looks:check release gate', () => {
+  it('checks the same departments the app offers', () => {
+    expect(loadCatalog().departments).toEqual(appCatalog.departments)
+  })
+
   it('passes on the catalog the app ships (200 requests)', () => {
     const s = runChecks(loadCatalog(), { n: 200 })
     expect(s.failing).toEqual([])

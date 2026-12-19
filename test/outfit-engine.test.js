@@ -288,6 +288,14 @@ describe('kids department (D38)', () => {
     expect(o.totalMinor).toBeLessThanOrEqual(80000)
   })
 
+  it('rebuilds every slot when the department changes, including shared shoe sizes and accessories', () => {
+    const input = { catalog: realCatalog, prefs: { budgetMinor: 200000, colors: [], mode: 'full' } }
+    const adult = ok(buildOutfit({ ...input, profile: { department: 'women', sizes: { shoes: '38' } } }))
+    const result = revalidateOutfit({ ...input, profile: { department: 'kids', sizes: { shoes: '38' } } }, adult)
+    expect(result.rebuilt).toBe(true)
+    for (const { item } of ok(result).items) expect(item.department).toBe('kids')
+  })
+
   it('never offers an adult item to a kids profile, or a kids item to an adult one', () => {
     const kids = buildOutfit({ catalog: realCatalog, profile: { department: 'kids' }, prefs: { budgetMinor: 200000, colors: [], mode: 'full' } })
     for (const o of ok(kids) && kids.ranked) for (const x of o.items) expect(x.item.department).toBe('kids')

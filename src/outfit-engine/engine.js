@@ -404,7 +404,9 @@ export function revalidateOutfit(input, outfit) {
 
   // Rebuild for a changed color constraint so it isn't reported as a stock swap.
   const hasAvoidedColor = outfit.items.some(({ item }) => hasColor(byId.get(item.id) ?? item, prefs.forbiddenColors))
-  if (slots && !hasAvoidedColor) {
+  const department = input.profile?.department || 'men'
+  const changedDepartment = outfit.items.some(({ item }) => (byId.get(item.id) ?? item).department !== department)
+  if (slots && !hasAvoidedColor && !changedDepartment) {
     // Refresh items from the catalog. Removed items become placeholders that must be swapped.
     let items = outfit.items.map((x) => byId.get(x.item.id) || { ...x.item, _removed: true })
     const reason = (i) => (i._removed ? SWAP_REASONS.ITEM_REMOVED : SWAP_REASONS.SIZE_OUT_OF_STOCK)

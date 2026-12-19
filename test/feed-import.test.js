@@ -163,7 +163,7 @@ describe('feed catalog', () => {
   })
 })
 
-describe('kids department (D39)', () => {
+describe('kids department (D40)', () => {
   const kidsItem = (name) => [...awinPart.items, ...impactPart.items].find((i) => i.name === name)
   it('kids, boys, girls and Impact AgeGroup Kids go to one kids department, sizes as canonical age labels', () => {
     for (const name of ['Kids tee', 'Girls rib top', 'Boys slim jeans', 'Kids joggers', 'Kids puffer jacket', 'Kids cargo shorts', 'Kids cap'])

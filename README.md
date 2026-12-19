@@ -32,6 +32,10 @@ npm test           # Vitest, engine unit tests
 
 Run `npm run test:kids` with Chromium at `/usr/bin/chromium` or set `CHROME_PATH`. It renders a synthetic feed outfit, checks for third-party requests, then likes the look, deletes the profile and checks storage after reload. Kids feed images use bundled placeholders and saved kids looks omit sizes.
 
+`test/store-groups.test.js` covers the per-store grouping of a look: one store, several stores, free shipping over the threshold, store totals equal to the look total, a distinct click id per link, and no links for mock stores.
+
+`test/gate-sample.test.js` checks that the same seed reproduces the draw and that each store contributes at most 30 distinct in-stock item and size pairs.
+
 ### Accessibility checks
 
 Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
@@ -49,9 +53,10 @@ Also check speech manually with VoiceOver in Safari, once per language. Enable k
 npm run feeds:sample   # build the catalog from synthetic sample feeds (no account needed)
 npm run feeds:import   # real feeds: enabled sources in feeds/sources.json whose FEED_URL_* env var is set
 npm run feeds:clear    # remove the feed catalog, back to mock data
+npm run gate:sample -- --seed 42   # draw up to 30 in-stock item + size pairs per store offline
 ```
 
-Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`.
+Full setup, including the steps that need your accounts, is in `docs/phase2-feeds.md`. See `docs/phase2-checks.md` for the manual store comparison and sign-off after running `gate:sample`.
 
 ## Update the mock catalog
 
@@ -113,7 +118,7 @@ The build is plain static files with relative paths, so any static host works.
 
 - Until a network account and feed secret exist, the site runs on the mock catalog (126 items: 96 for men and women, 30 for kids; 3 invented stores). Stock does not change by itself; use "simulate sold out" to see a swap.
 - Sizes are matched by label only (exact size, never a neighbouring one). There are no brand size charts yet, so body measurements are stored but not used for size choice.
-- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D39). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
+- Departments: men, women and kids (about ages 2–14, one department, age-label sizes such as `5-6Y`, EU kids shoes 24–38; D40). A kids profile stores only size labels, in this browser. Baby (0–24 months) and maternity are not offered. The privacy review for minors' data (#17) has not been done yet.
 - A dress or jumpsuit replaces top + bottom (a look of 4 pieces, or 2 in basic mode), and the real piece count is shown (decisions D34–D37). Only the women's mock department has any. Playsuits and rompers are not imported, and a feed path that mixes them with jumpsuits ("Jumpsuits & Playsuits") is skipped whole, and a name such as "Sundress" counts as a dress only when the category path says dresses. A dress or jumpsuit has its own size in the profile; without one it shows as "size not verified".
 - Occasion is a soft ranking signal (10 of 100 points, spec §04), so a casual item can still appear in a business look when it wins on color and price.
 - One profile per browser; no sync between devices. Clearing browser data deletes it. Switching the profile to kids replaces the adult sizes in it.
@@ -130,3 +135,4 @@ The build is plain static files with relative paths, so any static host works.
 - `docs/3d-tryon-estimate.md`: 3D and virtual try-on options, timeline and costs (not part of the MVP)
 - `docs/roadmap-and-costs.md`: timeline and expected costs per phase
 - `docs/phase2-feeds.md`: how the feed import works and the sign-up steps
+- `docs/phase2-checks.md` covers the manual gate check, result tables and sign-off

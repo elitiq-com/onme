@@ -54,6 +54,7 @@ try {
   await page.click('#btnGo')
   await page.waitForSelector('.pic .ph')
   assert.equal(await page.locator('.pic .ph').count(), 5)
+  assert.equal(await page.locator('.store-group .item').count(), 5)
   await page.click('[data-act=like]')
   await page.click('#btnSizes')
   assert.ok(await height.isDisabled())

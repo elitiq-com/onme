@@ -272,7 +272,7 @@ describe('color filtering', () => {
   })
 })
 
-describe('kids department (D39)', () => {
+describe('kids department (D40)', () => {
   const kidsProfile = { department: 'kids', sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '5-6Y', shoes: '30' } }
 
   it('builds a full kids look in the exact age sizes and swaps the white sneakers sold out in 30', () => {
@@ -672,13 +672,13 @@ describe('catalog', () => {
 
   it('the mock catalog is valid; the adult departments keep 60–100 items across all five categories', () => {
     expect(validateCatalog(realCatalog)).toEqual([])
-    const adult = realCatalog.items.filter((i) => i.department !== 'kids') // the brief's MVP catalog (kids came later, D39)
+    const adult = realCatalog.items.filter((i) => i.department !== 'kids') // the brief's MVP catalog (kids came later, D40)
     expect(adult.length).toBeGreaterThanOrEqual(60)
     expect(adult.length).toBeLessThanOrEqual(100)
     for (const cat of MODES.full) expect(adult.some((i) => i.category === cat)).toBe(true)
   })
 
-  it('every department, kids included, has at least 3 items in each category (D31, D39)', () => {
+  it('every department, kids included, has at least 3 items in each category (D31, D40)', () => {
     expect(DEPARTMENTS).toEqual(['men', 'women', 'kids'])
     for (const d of DEPARTMENTS)
       for (const c of CATEGORIES) expect(realCatalog.items.filter((i) => i.department === d && i.category === c).length, `${d}/${c}`).toBeGreaterThanOrEqual(3)

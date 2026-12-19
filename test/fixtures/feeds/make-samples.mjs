@@ -108,7 +108,7 @@ lines.push(row({ ...common, aw_deep_link: awLink(10, 'https://example.com/north/
 lines.push(row({ ...common, aw_deep_link: awLink(5, 'https://example.com/north/p/x1'), product_name: 'Basic tee', aw_product_id: 5, merchant_category: 'Men > Tops', search_price: '19.99', currency: 'USD', merchant_deep_link: 'https://example.com/north/p/x1', colour: 'Grey', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // USD
 lines.push(row({ ...common, aw_deep_link: awLink(6, 'https://example.com/north/p/x2'), product_name: 'Polo shirt', aw_product_id: 6, merchant_category: 'Men > Tops', search_price: '', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x2', colour: 'Navy', suitable_for: 'Male', size: 'M', stock_quantity: 5, in_stock: 1 })) // no price
 lines.push(row({ ...common, aw_deep_link: awLink(7, 'https://example.com/north/p/x3'), product_name: 'Maternity jeans', aw_product_id: 7, merchant_category: 'Women > Jeans', search_price: '159.90', currency: 'ILS', merchant_deep_link: 'https://example.com/north/p/x3', colour: 'Blue', suitable_for: 'Maternity', size: '38', stock_quantity: 5, in_stock: 1 })) // not offered
-// Kids (decision D39), appended after the generated rows so the rows above stay as they were.
+// Kids (decision D40), appended after the generated rows so the rows above stay as they were.
 // Feed age labels in several spellings; shoes as UK labels and bare EU kids sizes. Stock is explicit.
 // [suitable_for, category path, name, colour, price ₪, [[size, stock], …]]
 const awinKids = [
@@ -174,7 +174,7 @@ impactProducts.forEach(([gender, cat, name, colors, price, sizes, ageGroup = 'Ad
 })
 // Make sure every documented StockAvailability value appears at least once.
 ;['OutOfStock', 'PreOrder', 'BackOrder', 'LimitedAvailability'].forEach((v, k) => (items[3 + k * 5].StockAvailability = v))
-// Kids (D39), appended after the generated items. AgeGroup Kids → kids; Toddler only from 2Y up;
+// Kids (D40), appended after the generated items. AgeGroup Kids → kids; Toddler only from 2Y up;
 // Infant stays excluded. Stock is explicit.
 // [Gender, AgeGroup, Category, name, Colors, price ₪, [[size, StockAvailability], …]]
 const impactKids = [

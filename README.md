@@ -32,6 +32,17 @@ npm test           # Vitest, engine unit tests
 
 `test/feed-health.test.js` covers the store warnings (48 hours, 30%, exact boundaries) and `test/feed-alert.test.js` the alert issue (create or comment, only safe text).
 
+### Accessibility checks
+
+Run the browser tests with the mock catalog and a local Chromium executable. Set `CHROME_PATH` to its path, for example `CHROME_PATH=/usr/bin/chromium npm run test:a11y`. The tests use Playwright for keyboard navigation and axe-core for automated WCAG 2.1 A/AA checks. They cover Hebrew and English at 320 CSS pixels and budget correction as a desktop guest.
+
+Also check speech manually with VoiceOver in Safari, once per language. Enable keyboard navigation and use a fresh browser profile. For English, dismiss the initial dialog, switch languages and reopen My sizes.
+
+1. Check that VoiceOver reads the profile title, field groups and labels in the selected language. Tab and Shift+Tab should wrap inside the dialog. Escape should return to My sizes.
+2. Fill the example and save. Check the budget and color buttons. Each color should have a visible name, a spoken pressed state and a check mark when selected. Each ⊘ button should be read as "Avoid" plus the color with its pressed state, and an avoided color as "avoided".
+3. Choose red only and build a look. Listen for the error, allow other colors and review the total and items. Try another look, simulate sold out and reset. Listen for the swap explanation and check that focus stays visible.
+4. Save a look and open Saved. Remove it, check focus on Close and dismiss the dialog. Focus should return to Saved.
+
 ## Affiliate feeds (phase 2)
 
 ```bash

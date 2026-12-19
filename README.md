@@ -6,7 +6,7 @@ Pick a budget and colors. Use ⊘ next to a color to avoid it. ONME puts togethe
 
 **Colors to avoid:** the ⊘ button next to a color in the picker keeps that color out of every look. The avoided color is shown struck through (and announced as "avoided" to screen readers). Avoided colors are saved with your preferences. A color cannot be both liked and avoided: marking one clears the other. If the avoided colors rule out every item in a category or every in-stock match for your colors and size, the app says so and offers to clear them (D33).
 
-**Legal pages:** terms of use, privacy notice and commission disclosure (Hebrew, English and Arabic), linked from the footer and at `#terms`, `#privacy`, `#commission`. The copy is a draft pending legal review (D44); counsel must approve it before real affiliate links go live.
+**Legal pages:** terms of use, privacy notice and commission disclosure (Hebrew, English and Arabic), linked from the footer and at `#terms`, `#privacy`, `#commission`. The copy is a draft pending legal review (D45); counsel must approve it before real affiliate links go live.
 
 ## Run it locally
 
@@ -138,7 +138,7 @@ The build is plain static files with relative paths, so any static host works.
 - Images are tinted category silhouettes, not product photos.
 - Hebrew, English and Arabic (RTL) are offered. The Arabic copy is a draft written without a native speaker and still needs a native-speaker review (D42). Items have only English and Hebrew names, so Arabic shows the English item name.
 - "Go to store" links are not shown: the stores are fictional. The Zara link opens the Zara Israel home page for manual checks only. Zara Israel's terms allow linking only to the home page.
-- No service worker yet, so the app needs a connection on first load (it is installable via the web manifest in browsers that allow it).
+- Offline support (D44): a hand-written service worker (`public/sw.js`, filled at build time by `scripts/sw-plugin.mjs`) caches the app shell and the bundled catalog. The first visit still needs a connection, and so do images hosted by stores. Offline, a banner shows the time the prices are from; a new deploy shows a "new catalog available, reload" prompt. The worker is registered only in production builds, so `npm run dev` is unaffected; to try it, run `npm run build && npm run preview`.
 
 ## Docs
 

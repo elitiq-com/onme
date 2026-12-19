@@ -4,6 +4,7 @@ import { clickId, trackedLink } from './ui/links.js'
 import { groupByStore } from './ui/store-groups.js'
 import { buildOutfit, revalidateOutfit, nextLook, costOf, savingOf, COLORS, STYLES, FITS, DEPARTMENTS, ONE_PIECE, SIZED_CATEGORIES } from './outfit-engine/index.js'
 import { LANGS, makeT } from './ui/i18n.js'
+import { pricesAsOf, formatAsOf, registerWorker } from './ui/pwa.js'
 import { load, save, clearProfile, minimiseProfile } from './ui/storage.js'
 import { compareSizes } from './ui/sizes.js'
 import { legalPageFromHash, legalPageHtml, legalLinksHtml } from './ui/legal.js'
@@ -27,6 +28,8 @@ let error = null
 let notice = null // { type: 'rebuilt', category, size }
 let stockOverride = {} // simulated stock changes, this tab only
 let started = false
+let offline = typeof navigator !== 'undefined' && navigator.onLine === false
+let applyUpdate = null // set when a new deploy is waiting
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -111,6 +114,7 @@ function renderShell() {
   document.documentElement.dir = L.dir
   document.title = `ONME · ${t('heroTitle')}`
   $('#app').innerHTML = `
+    <div id="pwaStatus"></div>
     <header class="top">
       <div>
         <div class="logo">ONME<span aria-hidden="true">.</span></div>
@@ -192,9 +196,21 @@ function renderShell() {
     <div class="sticky" id="sticky" aria-hidden="true"></div>
   `
   wireShell()
+  renderPwaStatus()
   syncPrefs()
   renderProfileChip()
   renderResult()
+}
+
+function renderPwaStatus() {
+  const el = $('#pwaStatus')
+  if (!el) return
+  const asOf = formatAsOf(pricesAsOf(catalog), LANGS[state.lang].locale)
+  el.innerHTML =
+    (offline ? `<div class="banner" role="status">${esc(t('offlineBanner', { time: asOf }))}</div>` : '') +
+    (applyUpdate ? `<div class="banner update" role="status"><span>${esc(t('updateReady'))}</span> <button type="button" id="btnUpdate">${esc(t('updateReload'))}</button></div>` : '')
+  const b = $('#btnUpdate')
+  if (b) b.onclick = () => applyUpdate()
 }
 
 function wireShell() {
@@ -775,6 +791,12 @@ function route() {
   }
 }
 window.addEventListener('hashchange', route)
+
+window.addEventListener('offline', () => ((offline = true), renderPwaStatus()))
+window.addEventListener('online', () => ((offline = false), renderPwaStatus()))
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  registerWorker({ onUpdate: (apply) => ((applyUpdate = apply), renderPwaStatus()) })?.catch(() => {})
+}
 
 // Broken real image → tinted placeholder silhouette.
 document.addEventListener(

@@ -1,6 +1,6 @@
 // Local-only persistence (spec: no account/backend in the MVP).
 // Everything lives under one versioned key so a future schema change can migrate it.
-import { COLORS } from '../outfit-engine/constants.js'
+import { COLORS, SIZED_CATEGORIES } from '../outfit-engine/constants.js'
 
 const KEY = 'onme.v1'
 
@@ -11,8 +11,6 @@ const blank = () => ({
   taste: {}, // itemId → -8..8
   saved: [], // [{ savedAt, totalMinor, itemIds, sizes, mode }]
 })
-
-const SIZED = ['top', 'bottom', 'outerwear', 'shoes'] // accessories are one size
 
 /**
  * Older saved profiles have no `avoidColors`; unknown ids are dropped, and a color
@@ -44,8 +42,8 @@ export function load() {
  */
 export function minimiseProfile(profile) {
   if (!profile || profile.department !== 'kids') return profile
-  const sizes = Object.fromEntries(SIZED.map((c) => [c, profile.sizes?.[c]]).filter(([, v]) => typeof v === 'string'))
-  return { department: 'kids', sizes, ...(profile.skipped ? { skipped: true } : {}), ...(profile.savedAt ? { savedAt: profile.savedAt } : {}) }
+  const sizes = Object.fromEntries(SIZED_CATEGORIES.map((c) => [c, profile.sizes?.[c]]).filter(([, v]) => typeof v === 'string'))
+  return { department: 'kids', sizes }
 }
 
 export function save(state) {
@@ -57,7 +55,14 @@ export function save(state) {
   }
 }
 
-export function clearProfile(state) {
+export function clearProfile(state, items = []) {
+  // Older likes included sizes. Age labels also identify looks whose feed items have expired.
+  const kidsIds = new Set(items.filter((i) => i.department === 'kids').map((i) => i.id))
+  for (const look of state.saved) {
+    if (look.itemIds.some((id) => kidsIds.has(id)) || look.sizes.some((s) => /^\d+(-\d+)?Y$/.test(s))) {
+      look.sizes = []
+    }
+  }
   state.profile = null
   state.taste = {}
   save(state)

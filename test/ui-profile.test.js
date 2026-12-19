@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { minimiseProfile, save, load } from '../src/ui/storage.js'
+import { minimiseProfile, save, load, clearProfile } from '../src/ui/storage.js'
 import { compareSizes } from '../src/ui/sizes.js'
 import { makeT } from '../src/ui/i18n.js'
 import { DEPARTMENTS } from '../src/outfit-engine/index.js'
@@ -18,9 +18,8 @@ describe('kids profile data minimisation (D38)', () => {
     expect(minimiseProfile(filled)).toEqual({
       department: 'kids',
       sizes: { top: '5-6Y', bottom: '5-6Y', outerwear: '7-8Y', shoes: '30' },
-      savedAt: '2026-12-18T10:00:00.000Z',
     })
-    expect(minimiseProfile({ department: 'kids', sizes: {}, fit: '', body: {}, skipped: true })).toEqual({ department: 'kids', sizes: {}, skipped: true })
+    expect(minimiseProfile({ department: 'kids', sizes: {}, fit: '', body: {}, skipped: true })).toEqual({ department: 'kids', sizes: {} })
   })
 
   it('leaves adult profiles as they are', () => {
@@ -35,7 +34,7 @@ describe('kids profile data minimisation (D38)', () => {
     save(state)
     expect(load().profile).toEqual(minimiseProfile(filled))
     expect(JSON.stringify(load())).not.toMatch(/height|weight|slim|should not be kept/)
-    save({ ...state, profile: null })
+    clearProfile(state)
     expect(load().profile).toBeNull()
   })
 

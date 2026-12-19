@@ -429,7 +429,7 @@ function act(a) {
     state.saved.unshift({
       savedAt: new Date().toISOString(),
       itemIds: ids,
-      sizes: current.items.map((x) => x.size),
+      sizes: state.profile?.department === 'kids' ? [] : current.items.map((x) => x.size),
       totalMinor: current.totalMinor,
       budgetMinor: engineInput().prefs.budgetMinor,
     })
@@ -565,7 +565,7 @@ function openProfile() {
       const clr = $('#btnClear')
       if (clr)
         clr.onclick = () => {
-          clearProfile(state)
+          clearProfile(state, catalog.items)
           dlg.close()
           renderProfileChip()
           started = false
